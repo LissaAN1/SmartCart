@@ -134,8 +134,8 @@ void main() {
       expect(find.text('4.9'), findsNothing);
     });
 
-    testWidgets('el Home parte con la disponibilidad guardada (el resto del '
-        'diseño se conserva)', (tester) async {
+    testWidgets('el Home parte con la disponibilidad guardada y el resumen '
+        'real (HU-22)', (tester) async {
       await _pump(
         tester,
         role: UserRole.repartidor,
@@ -144,9 +144,11 @@ void main() {
       );
 
       expect(find.text('Estás en línea'), findsOneWidget);
-      // Diseño original: resumen del día y pedidos de ejemplo.
+      // HU-22: el resumen del día y los pedidos ya son reales (sin datos de
+      // ejemplo).
+      expect(find.text('RESUMEN DE HOY'), findsOneWidget);
       expect(find.text('Pedidos Disponibles'), findsOneWidget);
-      expect(find.textContaining('38.400'), findsOneWidget);
+      expect(find.textContaining('38.400'), findsNothing);
     });
 
     testWidgets('el interruptor guarda la disponibilidad', (tester) async {
