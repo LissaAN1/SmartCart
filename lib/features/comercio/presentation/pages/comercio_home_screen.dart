@@ -1,11 +1,13 @@
-// lib/src/features/comercio/ui/screens/comercio_home_screen.dart
-// Home del COMERCIO ("Panel del comercio"). El nombre del comercio es real; el
-// resto (ventas, órdenes, tip) son datos de ejemplo hasta que existan las
-// tablas correspondientes.
+import 'package:smartcart/components/error_message.dart';
+import 'package:smartcart/core/utils/format_helpers.dart';
+import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
+import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/ui/roles/roles_ui.dart';
 import '../widgets/comercio_widgets.dart';
 
+/// Home del COMERCIO ("Panel del comercio"). HU-21: las ventas de hoy, los
+/// pedidos activos y las órdenes recientes son las reales.
 class ComercioHomeScreen extends StatelessWidget {
   final ValueChanged<int>? onTab;
 
@@ -25,6 +27,15 @@ class ComercioHomeScreen extends StatelessWidget {
   final String? errorUbicacion;
   final VoidCallback? onFijarUbicacion;
 
+  /// HU-21: las órdenes del comercio; las consulta el `RolShell`. Sin ellas
+  /// el Home dice "No hay información disponible".
+  final ResumenOrdenesState? ordenes;
+  final VoidCallback? onReintentarOrdenes;
+
+  /// HU-21: abre la lista de órdenes ("Ver todas").
+  final VoidCallback? onVerOrdenes;
+  final ValueChanged<OrdenComercio>? onAbrirOrden;
+
   const ComercioHomeScreen({
     super.key,
     this.onTab,
@@ -35,13 +46,11 @@ class ComercioHomeScreen extends StatelessWidget {
     this.ubicando = false,
     this.errorUbicacion,
     this.onFijarUbicacion,
+    this.ordenes,
+    this.onReintentarOrdenes,
+    this.onVerOrdenes,
+    this.onAbrirOrden,
   });
-
-  static const _ordenes = [
-    (codigo: '#108-A', estado: EstadoOrdenComercio.pendiente, hace: 'Hace 5 min', cliente: 'Carlos Rodriguez', productos: 4, total: r'$ 45.200'),
-    (codigo: '#109-C', estado: EstadoOrdenComercio.enProceso, hace: 'Hace 15 min', cliente: 'Maria Elena Gomez', productos: 2, total: r'$ 12.900'),
-    (codigo: '#110-B', estado: EstadoOrdenComercio.entregado, hace: 'Hace 1 hora', cliente: 'Supermercado Central', productos: 12, total: r'$ 156.000'),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -83,48 +92,13 @@ class ComercioHomeScreen extends StatelessWidget {
             const SizedBox(height: 16),
           ],
 
-          // ══ MÉTRICAS ══
-          const Row(
-            children: [
-              Expanded(
-                child: TarjetaMetrica(
-                  valor: r'$ 840.000',
-                  etiqueta: 'Ventas hoy',
-                  nota: '+12% vs ayer',
-                  centrada: false,
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: TarjetaMetrica(
-                  valor: '14',
-                  etiqueta: 'Pedidos activos',
-                  nota: '3 por despachar',
-                  centrada: false,
-                ),
-              ),
-            ],
+          // ══ ÓRDENES (HU-21) ══
+          _SeccionOrdenes(
+            estado: ordenes,
+            onReintentar: onReintentarOrdenes,
+            onVerOrdenes: onVerOrdenes,
+            onAbrirOrden: onAbrirOrden,
           ),
-
-          // ══ ÓRDENES ══
-          TituloSeccion(
-            titulo: 'Órdenes Recientes',
-            estilo: EstiloTitulo.grande,
-            accion: 'Ver todas',
-            onAccion: () => mostrarProximamente(context),
-          ),
-          for (final o in _ordenes) ...[
-            OrdenComercioCard(
-              codigo: o.codigo,
-              estado: o.estado,
-              hace: o.hace,
-              cliente: o.cliente,
-              productos: o.productos,
-              total: o.total,
-              onVerDetalle: () => mostrarProximamente(context),
-            ),
-            const SizedBox(height: 14),
-          ],
           const SizedBox(height: 10),
 
           // ══ TIP ══
@@ -139,6 +113,107 @@ class ComercioHomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// HU-21: las cifras y las órdenes recientes del comercio, con sus estados de
+/// carga, error y sin información.
+class _SeccionOrdenes extends StatelessWidget {
+  final ResumenOrdenesState? estado;
+  final VoidCallback? onReintentar;
+  final VoidCallback? onVerOrdenes;
+  final ValueChanged<OrdenComercio>? onAbrirOrden;
+
+  const _SeccionOrdenes({
+    this.estado,
+    this.onReintentar,
+    this.onVerOrdenes,
+    this.onAbrirOrden,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TemaRol.of(context);
+    final estado = this.estado;
+    Widget mensaje(String texto) => TarjetaSuave(
+          radio: 20,
+          padding: const EdgeInsets.all(18),
+          child: Center(
+            child: Text(texto,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: t.textoGris)),
+          ),
+        );
+
+    if (estado == null) return mensaje('No hay información disponible');
+    if (estado.status == ResumenOrdenesStatus.fallido) {
+      return TarjetaSuave(
+        radio: 20,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            ErrorMessage(
+                message:
+                    estado.errorMessage ?? 'No pudimos cargar tus órdenes.'),
+            TextButton(
+                onPressed: onReintentar, child: const Text('Reintentar')),
+          ],
+        ),
+      );
+    }
+    final resumen = estado.resumen;
+    if (resumen == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (estado.status == ResumenOrdenesStatus.cargando)
+          const LinearProgressIndicator(minHeight: 3),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: TarjetaMetrica(
+                  valor: formatoCop(resumen.totales.ventasHoy),
+                  etiqueta: 'Ventas hoy',
+                  centrada: false,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TarjetaMetrica(
+                  valor: '${resumen.totales.pedidosActivos}',
+                  etiqueta: 'Pedidos activos',
+                  centrada: false,
+                ),
+              ),
+            ],
+          ),
+        ),
+        TituloSeccion(
+          titulo: 'Órdenes Recientes',
+          estilo: EstiloTitulo.grande,
+          accion: 'Ver todas',
+          onAccion: onVerOrdenes ?? () => mostrarProximamente(context),
+        ),
+        if (resumen.recientes.isEmpty)
+          mensaje('Aún no tienes órdenes.')
+        else
+          for (final o in resumen.recientes) ...[
+            OrdenComercioCard(
+              orden: o,
+              onVerDetalle:
+                  onAbrirOrden == null ? null : () => onAbrirOrden!(o),
+            ),
+            const SizedBox(height: 14),
+          ],
+      ],
     );
   }
 }

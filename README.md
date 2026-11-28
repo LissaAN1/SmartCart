@@ -28,6 +28,7 @@ Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi)
 | HU | Título | Estado |
 |---|---|---|
 | **HU-18** | **Alternativas de carrito según el criterio** | **Implementada en la rama `feat/hu18-alternativas-carrito` y probada con dobles (981 pruebas en total). El SQL ya se ejecutó en Supabase y sus 10 pruebas dan `OK`. Falta probarla en Android. El criterio Calidad/precio queda listo y se cierra con las calificaciones de la HU-25.** Ver [docs/HU18_informe_implementacion.md](docs/HU18_informe_implementacion.md) y [docs/HU18_informe_pruebas.md](docs/HU18_informe_pruebas.md) |
+| **HU-21** | **Gestión de órdenes del comercio** | **Implementada en la rama `feat/hu21-ordenes-comercio` y probada con dobles (1252 pruebas en total). Falta ejecutar su SQL en Supabase y probarla en Android.** Ver [docs/HU21_informe_implementacion.md](docs/HU21_informe_implementacion.md) y [docs/HU21_informe_pruebas.md](docs/HU21_informe_pruebas.md) |
 | **HU-28** | **Estadísticas reales del panel del administrador** | **Implementada en la rama `feat/hu28-estadisticas-admin` y probada con dobles (1093 pruebas en total). El SQL ya se ejecutó en Supabase y sus 11 pruebas dan `OK`. Falta probarla en Android.** Ver [docs/HU28_informe_implementacion.md](docs/HU28_informe_implementacion.md) y [docs/HU28_informe_pruebas.md](docs/HU28_informe_pruebas.md) |
 | **HU-20** | **Confirmación del carrito y generación de órdenes** | **Implementada e integrada con la HU-18 y la HU-19, probada con dobles. El SQL ya se ejecutó en Supabase y sus 48 pruebas dan `OK`. Falta probarla en Android.** Ver [docs/HU20_HU25_informe_implementacion.md](docs/HU20_HU25_informe_implementacion.md) |
 | **HU-25** | **Calificaciones de comercios y repartidores** | **Implementada y probada con dobles; su SQL (el mismo de la HU-20) ya se ejecutó en Supabase y sus pruebas dan `OK`. Calificar necesita órdenes completadas (HU-21 y HU-22).** |
@@ -279,6 +280,21 @@ Para ver lo guardado, en el SQL Editor: `select * from public.reporte_precio ord
 
 **Ver detalle** muestra el mapa con los comercios y, por comercio, cada producto con su precio, fuente, fecha y confianza (HU-13).
 
+### Probar la gestión de órdenes del comercio (HU-21)
+
+1. Ejecutar `docs/sql/sprint3_hu21.sql` en Supabase (paso 25 de la tabla de scripts; necesita los de HU-24 y HU-20) y `docs/sql/pruebas_hu21_ordenes.sql` (paso 26: todas las filas en `OK`).
+2. Como **Cliente**, confirmar una compra con productos de un comercio (HU-20).
+3. Entrar con la cuenta de ese **Comercio**: aparece el aviso **Nueva orden**; la orden está en el Home y en la pestaña **Orden**.
+
+| Escenario | Cómo probarlo | Resultado esperado |
+|---|---|---|
+| 1. Aceptar y preparar | Abrir una orden → **Aceptar orden** → **Marcar en preparación** | El estado cambia en cada paso y el cliente lo ve en **Mis órdenes**, con un aviso por cambio |
+| 2. Rechazar | En una orden recién generada, **Rechazar orden** y confirmar | Queda **Rechazada** y el cliente recibe el aviso |
+| 3. Estado no permitido | Revisar las acciones de una orden generada | Solo se ofrece el estado siguiente; no se puede saltar a "Lista para recoger" (la base lo rechaza, pruebas B1 a B3) |
+| 4. Órdenes de otro comercio | Entrar con otro comercio aprobado | Solo ve las suyas |
+
+En una orden de **recogida**, después de **Lista para recoger** se toca **Confirmar recogida**; ahí el cliente ya puede calificar (HU-25) y la venta suma en **Ventas hoy**. En una orden con **entrega**, el comercio llega hasta **Lista para recoger**: los estados siguientes son del repartidor (HU-22, no implementada).
+
 ### Probar el panel del administrador (HU-28)
 
 1. Ejecutar `docs/sql/sprint3_hu28.sql` en Supabase (paso 23 de la tabla de scripts; necesita los de HU-24, HU-14 y HU-20) y `docs/sql/pruebas_hu28_estadisticas.sql` (paso 24: todas las filas en `OK`).
@@ -305,7 +321,7 @@ Las cifras se vuelven a consultar al abrir el panel, al volver de Aprobaciones y
 | 3. Entrega sin ubicación | Elegir "Entrega a domicilio" sin ubicación guardada | Pide **Configurar ubicación** (mapa de la HU-19) y no deja confirmar hasta tenerla |
 | 4. Carrito vacío | Intentar confirmar sin productos | No se generan órdenes |
 
-3. **Mis órdenes** se abre en **Perfil → Historial de compras**. El botón para calificar aparece cuando una orden está **Recogida** o **Entregada**; mientras no existan las pantallas del comercio y del repartidor, se puede cambiar a mano para probar: `update public.orden set estado = 'recogida' where numero = <número>;`. El promedio se ve en el Perfil del comercio (al volver a entrar) y en el detalle de las alternativas.
+3. **Mis órdenes** se abre en **Perfil → Historial de compras**. El botón para calificar aparece cuando una orden está **Recogida** o **Entregada**; una orden de recogida llega ahí cuando el comercio toca **Confirmar recogida** (HU-21). Para una con entrega, mientras no exista la HU-22, se puede cambiar a mano: `update public.orden set estado = 'entregada' where numero = <número>;`. El promedio se ve en el Perfil del comercio (al volver a entrar) y en el detalle de las alternativas.
 
 ### Probar la ubicación y el mapa (HU-19)
 
@@ -454,6 +470,8 @@ order by u.correo;
 | 22 | `pruebas_hu20_hu25_politicas.sql` | Pruebas de las órdenes, las calificaciones y los permisos (termina en `ROLLBACK`; devuelve una tabla de resultados) |
 | 23 | `sprint3_hu28.sql` | `estadisticas_panel()`: las cifras del panel, solo para el administrador |
 | 24 | `pruebas_hu28_estadisticas.sql` | 11 pruebas de las cifras y los permisos (termina en `ROLLBACK`; devuelve una tabla de resultados) |
+| 25 | `sprint3_hu21.sql` | `cambiar_estado_orden()`, `ordenes_de_mi_comercio()`, `resumen_ordenes_comercio()` y los avisos al comercio y al cliente |
+| 26 | `pruebas_hu21_ordenes.sql` | Pruebas de las transiciones, los avisos, las cifras y los permisos (termina en `ROLLBACK`; devuelve una tabla de resultados) |
 
 Sin el paso 3 la app no encuentra las tablas del catálogo; sin el 5 la lista del catálogo falla porque también pide el precio de cada producto; sin el 7, la búsqueda del cliente; sin el 9, las del reporte de precios, sin el 11, las del carrito y los favoritos, y sin el 13, el reporte de precio incorrecto. Los demás archivos de `docs/sql/` (`perfiles_reales.sql`, `pruebas_hu24_politicas.sql`, `verificar_esquema.sql`, `sprint2_hu24_ajuste.sql`) son de apoyo a las historias anteriores.
 
@@ -514,6 +532,7 @@ Lo que estas pruebas **no** comprueban: las políticas RLS reales de Supabase (p
 | `test/catalog/` | HU-10: validadores, lectura del CSV, casos de uso, Blocs, pantallas del catálogo y accesos desde el Home del comercio |
 | `test/busqueda/` | HU-12: búsqueda por nombre y marca, código escaneado, paginado, detalle por establecimiento y accesos desde el Home del cliente |
 | `test/comparacion/` | HU-18: algoritmo de las alternativas (los seis escenarios, empates y distancia máxima), Blocs, la comparación, el detalle y los precios del carrito (incluye 320 px) |
+| `test/orders/` | HU-20: reglas de la compra y la confirmación. HU-21: cada transición permitida y no permitida, totales del Home, Blocs, Home, lista y detalle del comercio (incluye 320 px) |
 | `test/estadisticas/` | HU-28: lectura de las cifras, permiso del caso de uso, `EstadisticasBloc` y el panel (los escenarios, recarga al volver, error, carga y 320 px) |
 | `test/ubicacion/` | HU-19: reglas del radio, casos de uso, `MapaComerciosBloc` (los tres escenarios, errores y doble toque) y la pantalla del mapa (incluye 320 px) |
 | `test/prices/`, `test/catalog/catalogo_hu11_test.dart`, `test/catalog/catalogo_diseno_test.dart` | HU-11: formato COP y de fechas, validaciones, vigencia de promociones, casos de uso, Blocs, historial y las pantallas Catálogo y Editar Producto con el diseño (incluye 320 px) |
@@ -555,7 +574,7 @@ lib/
     ├── notificaciones/            HU-24: aviso al solicitante
     ├── cart/                      HU-17: carrito del cliente (domain, data, presentation)
     ├── comparacion/               HU-18: precios del carrito y alternativas según el criterio
-    ├── orders/                    HU-20: confirmar la compra y las órdenes del cliente
+    ├── orders/                    HU-20: confirmar la compra y órdenes del cliente; HU-21: órdenes del comercio
     ├── calificaciones/            HU-25: calificar al comercio y al repartidor
     ├── estadisticas/              HU-28: cifras reales del panel del administrador
     ├── favoritos/                 HU-17: favoritos de productos y comercios
@@ -657,7 +676,7 @@ grep -rn -E "(=>|=|return|\(|,|:)\s*(const )?[A-Z][A-Za-z]*(Bloc|UseCase|Reposit
 ## Limitaciones conocidas y pasos pendientes
 
 - **Continuar con Google** y **¿Olvidaste tu contraseña?** están en el diseño pero no están implementados: muestran un aviso. Google requiere configurar el proveedor y los enlaces de retorno en Supabase.
-- Varios botones de los Home y Perfil muestran "próximamente": son funciones de sprints siguientes. Siguen siendo **datos de ejemplo**: las ventas y órdenes del Home del comercio, los pedidos disponibles del repartidor, las "Misiones" del colaborador y las tarjetas "Ofertas cerca de ti" del cliente. Lo que sí es real en el Sprint 2: el registro y la aprobación de comercios y repartidores, el catálogo y los precios, la búsqueda y el detalle del precio, el carrito y los favoritos, y los reportes del colaborador.
+- Varios botones de los Home y Perfil muestran "próximamente": son funciones de sprints siguientes. Siguen siendo **datos de ejemplo**: los pedidos disponibles del repartidor, las "Misiones" del colaborador y las tarjetas "Ofertas cerca de ti" del cliente. Lo que sí es real en el Sprint 2: el registro y la aprobación de comercios y repartidores, el catálogo y los precios, la búsqueda y el detalle del precio, el carrito y los favoritos, y los reportes del colaborador.
 - **HU-07, HU-08 y HU-24 (registro y aprobación):**
   - Un comercio o un repartidor rechazado no puede volver a enviar su registro desde la app.
   - La decisión del administrador le llega a la persona cuando vuelve a entrar al Home: no hay notificaciones push ni en tiempo real.
@@ -708,6 +727,11 @@ grep -rn -E "(=>|=|return|\(|,|:)\s*(const )?[A-Z][A-Za-z]*(Bloc|UseCase|Reposit
   - **Calidad/precio depende de la HU-25.** Lee `calificacion_promedio` y `total_calificaciones` del dueño del comercio en `usuario`; mientras no existan, todos los comercios cuentan como neutros y se muestra "Sin calificaciones". La fórmula (`ComparacionReglas`): `precio × (1 + 0,20 × (5 − calificación) / 4)`, y un comercio sin calificaciones cuenta como 3.
   - El ahorro se calcula sobre los productos que tienen precio en el carrito actual y en la alternativa; nunca es negativo.
   - Una alternativa se elige en su detalle y se confirma con la HU-20. La distancia es en línea recta.
+- **HU-21 (órdenes del comercio):**
+  - Necesita `docs/sql/sprint3_hu21.sql` en Supabase. Todavía no se ha ejecutado ni probado en un dispositivo: las pruebas automáticas usan dobles.
+  - Las órdenes con entrega se quedan en "Lista para recoger" hasta que exista la HU-22.
+  - "Ventas hoy" suma las órdenes que pasaron a recogida o entregada hoy (fecha de Colombia), no las creadas hoy.
+  - El aviso de una orden nueva se ve al entrar a la app (como en la HU-24): no hay notificaciones push ni en tiempo real. La lista se actualiza al abrirla, al volver o con el botón **Actualizar**.
 - **HU-28 (panel del administrador):**
   - Necesita `docs/sql/sprint3_hu28.sql` en Supabase; en nuestro proyecto ya se ejecutó y `pruebas_hu28_estadisticas.sql` dio las 11 líneas en `OK`. Falta probarla en un dispositivo Android.
   - "Reportes de precio" pendientes cuenta la tabla `reporte_precio`, como cita el backlog; los reportes de precio incorrecto de los clientes (HU-13) se revisan en la HU-27 y no se suman.
@@ -716,7 +740,7 @@ grep -rn -E "(=>|=|return|\(|,|:)\s*(const )?[A-Z][A-Za-z]*(Bloc|UseCase|Reposit
 - **HU-20 y HU-25 (órdenes y calificaciones):**
   - Necesitan `docs/sql/sprint3_hu20_hu25.sql` en Supabase (después del de la HU-19); en nuestro proyecto ya se ejecutó y `pruebas_hu20_hu25_politicas.sql` dio las 48 líneas en `OK`. Falta probarlas en un dispositivo Android.
   - La entrega usa como destino la ubicación guardada del cliente (HU-19). "Confirmar compra" del carrito compra el carrito tal cual; las alternativas se confirman desde su detalle.
-  - Los estados de la orden solo cambian cuando existan la gestión del comercio (HU-21) y la entrega (HU-22); avisar al comercio de una orden nueva es de la HU-21.
+  - El comercio cambia los estados y recibe el aviso de cada orden nueva (HU-21). "En camino" y "Entregada" esperan la entrega del repartidor (HU-22).
   - Si una cuenta fuera a la vez dueña de un comercio y repartidora, sus dos promedios se mezclarían (se guardan en `usuario`).
 - **HU-19 (ubicación, radio y mapa):**
   - Necesita `docs/sql/sprint3_hu19.sql` en Supabase; en nuestro proyecto ya se ejecutó y `pruebas_hu19_politicas.sql` dio las 16 líneas en `OK`. La primera ejecución reveló que `comercio.latitud` y `longitud` son `numeric` en nuestra base; `comercios_en_radio()` ya las convierte. Falta probarla en un dispositivo Android.

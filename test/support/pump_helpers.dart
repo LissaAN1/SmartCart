@@ -21,6 +21,8 @@ Route<dynamic>? stubRoutes(RouteSettings settings) {
     AppRoutes.colaboradorOnboarding => 'ONBOARDING COLABORADOR',
     AppRoutes.adminSolicitudes => 'SOLICITUDES',
     AppRoutes.catalogo => 'CATALOGO',
+    AppRoutes.ordenesComercio => 'ORDENES',
+    AppRoutes.ordenComercioDetalle => 'DETALLE ORDEN',
     AppRoutes.reporteEstablecimiento => 'REPORTE',
     AppRoutes.misReportes => 'MIS REPORTES',
     AppRoutes.misPuntos => 'MIS PUNTOS',

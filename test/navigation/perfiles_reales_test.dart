@@ -194,8 +194,9 @@ void main() {
 
       expect(find.text('Panel del comercio'), findsOneWidget);
       expect(find.byType(FloatingActionButton), findsOneWidget);
-      expect(find.textContaining('840.000'), findsOneWidget);
-      expect(find.text('Órdenes Recientes'), findsOneWidget);
+      // HU-21: ya no hay ventas de ejemplo; sin consulta no se muestran cifras.
+      expect(find.textContaining('840.000'), findsNothing);
+      expect(find.text('No hay información disponible'), findsOneWidget);
     });
 
     testWidgets('el perfil muestra los datos registrados del comercio',
