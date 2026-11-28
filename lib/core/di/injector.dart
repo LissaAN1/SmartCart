@@ -175,6 +175,13 @@ import 'package:smartcart/features/seguimiento/domain/usecases/seguimiento_useca
 import 'package:smartcart/features/seguimiento/presentation/bloc/detalle_orden_bloc.dart';
 import 'package:smartcart/features/seguimiento/presentation/bloc/ordenes_cliente_bloc.dart';
 import 'package:smartcart/features/seguimiento/presentation/bloc/push_bloc.dart';
+import 'package:smartcart/features/entregas/data/repository/entregas_repository_impl.dart';
+import 'package:smartcart/features/entregas/data/source/supabase_entregas_data_source.dart';
+import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
+import 'package:smartcart/features/entregas/domain/repository/entregas_repository.dart';
+import 'package:smartcart/features/entregas/domain/usecases/entregas_usecases.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/panel_repartidor_bloc.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/ruta_entrega_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Localizador de servicios (patrón Service Locator) de la app.
@@ -255,6 +262,10 @@ void setupDependencies() {
   sl.registerLazySingleton<NotificacionesPush>(
     () => FirebaseNotificacionesPush(),
   );
+  // HU-22: entregas del repartidor.
+  sl.registerLazySingleton<SupabaseEntregasDataSource>(
+    () => SupabaseEntregasDataSource(client: sl()),
+  );
   sl.registerLazySingleton<SupabaseCalificacionesDataSource>(
     () => SupabaseCalificacionesDataSource(client: sl()),
   );
@@ -326,6 +337,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<DispositivosRepository>(
     () => DispositivosRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<EntregasRepository>(
+    () => EntregasRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<CalificacionesRepository>(
     () => CalificacionesRepositoryImpl(dataSource: sl()),
@@ -538,6 +552,25 @@ void setupDependencies() {
     () => ActivarNotificacionesPushUseCase(
         auth: sl(), push: sl(), dispositivos: sl()),
   );
+  // HU-22: entregas del repartidor.
+  sl.registerLazySingleton(
+    () => GetSolicitudesEntregaUseCase(auth: sl(), entregas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetPanelRepartidorUseCase(auth: sl(), entregas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => AceptarEntregaUseCase(auth: sl(), entregas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetEntregaEnCursoUseCase(auth: sl(), entregas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => ConfirmarRecogidaEntregaUseCase(auth: sl(), entregas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => ConfirmarEntregaUseCase(auth: sl(), entregas: sl()),
+  );
   // HU-25: calificar una orden completada.
   sl.registerLazySingleton(
     () => CalificarOrdenUseCase(cliente: sl(), calificaciones: sl()),
@@ -708,6 +741,18 @@ void setupDependencies() {
         DetalleOrdenBloc(idOrden: idOrden, detalle: sl(), confirmar: sl()),
   );
   sl.registerFactory(() => PushBloc(activar: sl(), push: sl()));
+  // HU-22: el Home del repartidor (resumen, entrega en curso y aceptar),
+  // sus "Pedidos disponibles" paginados y la ruta de la entrega.
+  sl.registerFactory(() => PanelRepartidorBloc(panel: sl(), aceptar: sl()));
+  sl.registerFactory<PaginatedBloc<SolicitudEntrega>>(
+    () => PaginatedBloc<SolicitudEntrega>(
+      fetchPage: (request) => sl<GetSolicitudesEntregaUseCase>()(request),
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
+  sl.registerFactory(
+    () => RutaEntregaBloc(enCurso: sl(), recoger: sl(), entregar: sl()),
+  );
   // HU-25: la orden y a quién se califica llegan de la pantalla.
   sl.registerFactoryParam<CalificarOrdenBloc, String, TipoCalificacion>(
     (idOrden, tipo) => CalificarOrdenBloc(
