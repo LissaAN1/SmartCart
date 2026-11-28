@@ -1,5 +1,8 @@
-// lib/src/features/comercio/ui/widgets/comercio_widgets.dart
 import 'package:flutter/material.dart';
+import 'package:smartcart/core/utils/format_helpers.dart';
+import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
+import 'package:smartcart/features/orders/presentation/widgets/etiqueta_estado_orden.dart';
+import 'package:smartcart/features/reportes/presentation/reporte_formato.dart';
 import '../../../../core/ui/roles/roles_ui.dart';
 
 /// Pestañas del comercio:
@@ -13,35 +16,14 @@ const navComercio = [
   ItemNav(Icons.chat_bubble_outline, 'Quejas', iconoActivo: Icons.chat_bubble),
 ];
 
-enum EstadoOrdenComercio { pendiente, enProceso, entregado, cancelado }
-
-extension EstadoOrdenComercioUI on EstadoOrdenComercio {
-  Widget get etiqueta => switch (this) {
-        EstadoOrdenComercio.pendiente => const EtiquetaEstado.pendiente('Pendiente'),
-        EstadoOrdenComercio.enProceso => const EtiquetaEstado.info('En Proceso'),
-        EstadoOrdenComercio.entregado => const EtiquetaEstado.exito('Entregado'),
-        EstadoOrdenComercio.cancelado => const EtiquetaEstado.error('Cancelado'),
-      };
-}
-
 /// Tarjeta de orden reciente del comercio.
 class OrdenComercioCard extends StatelessWidget {
-  final String codigo;
-  final EstadoOrdenComercio estado;
-  final String hace; // "Hace 5 min"
-  final String cliente;
-  final int productos;
-  final String total;
+  final OrdenComercio orden;
   final VoidCallback? onVerDetalle;
 
   const OrdenComercioCard({
     super.key,
-    required this.codigo,
-    required this.estado,
-    required this.hace,
-    required this.cliente,
-    required this.productos,
-    required this.total,
+    required this.orden,
     this.onVerDetalle,
   });
 
@@ -56,8 +38,8 @@ class OrdenComercioCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Flexible(
-                child: Text(codigo,
+              Expanded(
+                child: Text('#${orden.numero}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -66,25 +48,20 @@ class OrdenComercioCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: t.texto)),
               ),
-              const SizedBox(width: 10),
-              estado.etiqueta,
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Icon(Icons.schedule, size: 15, color: t.textoGris),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(hace,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              TextStyle(fontSize: 13, color: t.textoGris)),
-                    ),
-                  ],
-                ),
+              Icon(Icons.schedule, size: 15, color: t.textoGris),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(formatoFechaHora(orden.creadoEn),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: t.textoGris)),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: EtiquetaEstadoOrden(orden.estado),
           ),
           const SizedBox(height: 14),
           Row(
@@ -94,7 +71,7 @@ class OrdenComercioCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(cliente,
+                    Text(orden.cliente.isEmpty ? 'Cliente' : orden.cliente,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -102,7 +79,8 @@ class OrdenComercioCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             color: t.texto)),
                     const SizedBox(height: 2),
-                    Text('$productos ${productos == 1 ? 'producto' : 'productos'}',
+                    Text(
+                        '${orden.unidades} ${orden.unidades == 1 ? 'unidad' : 'unidades'}',
                         style: TextStyle(fontSize: 14, color: t.textoGris)),
                   ],
                 ),
@@ -110,7 +88,7 @@ class OrdenComercioCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(total,
+                  Text(formatoCop(orden.total),
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,

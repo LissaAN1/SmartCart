@@ -1,6 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartcart/core/di/injector.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
+import 'package:smartcart/features/orders/domain/entities/estado_orden.dart';
+import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
+import 'package:smartcart/features/orders/domain/entities/tipo_entrega.dart';
+import 'package:smartcart/features/orders/domain/repository/ordenes_comercio_repository.dart';
+import 'package:smartcart/features/orders/domain/usecases/ordenes_comercio_usecases.dart';
+import 'package:smartcart/features/orders/presentation/bloc/orden_comercio_bloc.dart';
+import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
 import 'package:smartcart/features/estadisticas/data/repository/estadisticas_repository_impl.dart';
 import 'package:smartcart/features/estadisticas/domain/repository/estadisticas_repository.dart';
 import 'package:smartcart/features/estadisticas/domain/usecases/get_estadisticas_usecase.dart';
@@ -638,19 +646,50 @@ void main() {
         identical(sl<EstadisticasBloc>(), sl<EstadisticasBloc>()), isFalse);
   });
 
-  test('HU-23: seguimiento de órdenes y push con los tipos del contrato', () {
+
+  test('HU-21 y HU-23: órdenes del comercio, seguimiento y push se '
+      'arman con los repositorios reales', () {
     setupDependencies();
     sl.unregister<SupabaseClient>();
     sl.registerLazySingleton<SupabaseClient>(
       () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
     );
 
+    // HU-21: órdenes del comercio.
+    expect(sl<OrdenesComercioRepository>(),
+        isA<OrdenesComercioRepositoryImpl>());
+    expect(sl<GetOrdenesComercioUseCase>(),
+        same(sl<GetOrdenesComercioUseCase>()));
+    expect(sl.isRegistered<CambiarEstadoOrdenUseCase>(), isTrue);
+    expect(sl.isRegistered<GetResumenOrdenesUseCase>(), isTrue);
+    expect(identical(sl<ResumenOrdenesBloc>(), sl<ResumenOrdenesBloc>()),
+        isFalse);
+    expect(sl<PaginatedBloc<OrdenComercio>>(),
+        isA<PaginatedBloc<OrdenComercio>>());
+
+    final orden = OrdenComercio(
+      id: 'o1',
+      numero: 1,
+      cliente: 'Ana',
+      estado: EstadoOrden.generada,
+      tipoEntrega: TipoEntrega.recogida,
+      total: 1000,
+      creadoEn: DateTime(2026, 11, 28),
+    );
+    expect(sl<OrdenComercioBloc>(param1: orden).state.orden, same(orden));
+
+    // HU-23: seguimiento de órdenes y notificaciones push.
     expect(sl<SeguimientoRepository>(), isA<SeguimientoRepositoryImpl>());
     expect(sl<DispositivosRepository>(), isA<DispositivosRepositoryImpl>());
+
     // Solo el inyector conoce Firebase.
     expect(sl<NotificacionesPush>(), isA<FirebaseNotificacionesPush>());
-    expect(sl<ConfirmarRecepcionUseCase>(), same(sl<ConfirmarRecepcionUseCase>()));
+    expect(
+      sl<ConfirmarRecepcionUseCase>(),
+      same(sl<ConfirmarRecepcionUseCase>()),
+    );
     expect(sl.isRegistered<ActivarNotificacionesPushUseCase>(), isTrue);
+
     // "Mis órdenes" ahora tiene pestañas.
     expect(sl<PaginatedBloc<Orden>>(), isA<OrdenesClienteBloc>());
     expect(sl<ConteoOrdenesBloc>(), isNot(same(sl<ConteoOrdenesBloc>())));
@@ -658,9 +697,10 @@ void main() {
     expect(sl.isRegistered<PushBloc>(), isTrue);
   });
 
-  test('llamar dos veces a setupDependencies no duplica los registros', () {
-    setupDependencies();
 
-    expect(setupDependencies, returnsNormally);
-  });
+  test('llamar dos veces a setupDependencies no duplica los registros', () {
+  setupDependencies();
+
+  expect(setupDependencies, returnsNormally);
+});
 }

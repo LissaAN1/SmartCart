@@ -1,5 +1,12 @@
 import 'package:get_it/get_it.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
+import 'package:smartcart/features/orders/data/source/supabase_ordenes_comercio_data_source.dart';
+import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
+import 'package:smartcart/features/orders/domain/repository/ordenes_comercio_repository.dart';
+import 'package:smartcart/features/orders/domain/usecases/ordenes_comercio_usecases.dart';
+import 'package:smartcart/features/orders/presentation/bloc/orden_comercio_bloc.dart';
+import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
 import 'package:smartcart/features/estadisticas/data/repository/estadisticas_repository_impl.dart';
 import 'package:smartcart/features/estadisticas/data/source/supabase_estadisticas_data_source.dart';
 import 'package:smartcart/features/estadisticas/domain/repository/estadisticas_repository.dart';
@@ -290,6 +297,10 @@ void setupDependencies() {
   sl.registerLazySingleton<SupabaseComparacionDataSource>(
     () => SupabaseComparacionDataSource(client: sl()),
   );
+  // HU-21: órdenes del comercio.
+  sl.registerLazySingleton<SupabaseOrdenesComercioDataSource>(
+    () => SupabaseOrdenesComercioDataSource(client: sl()),
+  );
   // HU-28: estadísticas del panel del administrador.
   sl.registerLazySingleton<SupabaseEstadisticasDataSource>(
     () => SupabaseEstadisticasDataSource(client: sl()),
@@ -359,6 +370,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<ComparacionRepository>(
     () => ComparacionRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<OrdenesComercioRepository>(
+    () => OrdenesComercioRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<EstadisticasRepository>(
     () => EstadisticasRepositoryImpl(dataSource: sl()),
@@ -492,6 +506,16 @@ void setupDependencies() {
     () => GetOfertasCarritoUseCase(cliente: sl(), repositorio: sl()),
   );
   sl.registerLazySingleton(() => CompararCarritoUseCase());
+  // HU-21: todos parten del comercio aprobado.
+  sl.registerLazySingleton(
+    () => GetOrdenesComercioUseCase(comercio: sl(), ordenes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => CambiarEstadoOrdenUseCase(comercio: sl(), ordenes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetResumenOrdenesUseCase(comercio: sl(), ordenes: sl()),
+  );
   sl.registerLazySingleton(
     () => GetEstadisticasUseCase(auth: sl(), profiles: sl(), estadisticas: sl()),
   );
@@ -654,6 +678,18 @@ void setupDependencies() {
     () => ComparacionBloc(ofertas: sl(), miUbicacion: sl(), comparar: sl()),
   );
   sl.registerFactory(() => PreciosCarritoBloc(ofertas: sl()));
+  // HU-21: el Home, la lista y el detalle de órdenes del comercio. El
+  // detalle recibe la orden: `sl<OrdenComercioBloc>(param1: orden)`.
+  sl.registerFactory(() => ResumenOrdenesBloc(obtener: sl()));
+  sl.registerFactoryParam<OrdenComercioBloc, OrdenComercio, void>(
+    (orden, _) => OrdenComercioBloc(orden: orden, cambiar: sl()),
+  );
+  sl.registerFactory<PaginatedBloc<OrdenComercio>>(
+    () => PaginatedBloc<OrdenComercio>(
+      fetchPage: sl<GetOrdenesComercioUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
   // HU-28: el panel del administrador.
   sl.registerFactory(() => EstadisticasBloc(obtener: sl()));
   // HU-19: el mapa de comercios del cliente.

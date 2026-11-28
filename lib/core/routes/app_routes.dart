@@ -88,6 +88,12 @@ abstract final class AppRoutes {
   /// Recibe un `CalificarOrdenArgs` y devuelve `true` si se envió.
   static const calificarOrden = '/cliente/ordenes/calificar';
 
+  /// HU-21: las órdenes del comercio (lista paginada).
+  static const ordenesComercio = '/comercio/ordenes';
+
+  /// HU-21: detalle de una orden del comercio. Recibe la `OrdenComercio`.
+  static const ordenComercioDetalle = '/comercio/ordenes/detalle';
+
   /// HU-19: ubicación y radio del cliente, con los comercios cercanos en un
   /// mapa.
   static const mapaComercios = '/cliente/mapa';
