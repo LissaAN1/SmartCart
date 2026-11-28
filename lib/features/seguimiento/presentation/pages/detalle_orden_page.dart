@@ -265,6 +265,33 @@ class _Confirmacion extends StatelessWidget {
                 color: t.superficie,
               ),
             ),
+          // HU-22: el código que el cliente le dice al repartidor.
+          if (!recogida && detalle.codigoEntrega != null) ...[
+            const SizedBox(height: 14),
+            Text(
+              'CÓDIGO PARA EL REPARTIDOR',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.1,
+                color: t.superficie.withValues(alpha: 0.85),
+              ),
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                detalle.codigoEntrega!,
+                key: const Key('codigo-entrega'),
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 8,
+                  color: t.superficie,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 6),
           Text(
             cerrada != null
@@ -273,7 +300,10 @@ class _Confirmacion extends StatelessWidget {
                 : recogida
                     ? 'Muestra este código en el comercio cuando vayas por tu '
                         'pedido.'
-                    : 'El repartidor llevará tu pedido a esta dirección.',
+                    : detalle.codigoEntrega != null
+                        ? 'Dale este código al repartidor cuando recibas tu '
+                            'pedido.'
+                        : 'El repartidor llevará tu pedido a esta dirección.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,

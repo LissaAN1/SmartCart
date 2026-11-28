@@ -1,8 +1,15 @@
 // lib/src/features/repartidor/ui/screens/repartidor_home_screen.dart
-// Home del REPARTIDOR ("Panel del Mensajero"). La disponibilidad es real; el
-// resto (ganancias, pedidos, tips) son datos de ejemplo hasta que existan las
-// tablas correspondientes.
+// Home del REPARTIDOR ("Panel del Mensajero"), con datos reales: la
+// disponibilidad (HU-08) y, desde la HU-22, el resumen de hoy, la entrega en
+// curso y los pedidos disponibles.
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/core/ui/pagination/paginated_list_view.dart';
+import 'package:smartcart/core/utils/format_helpers.dart';
+import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
+import 'package:smartcart/features/entregas/domain/entregas_reglas.dart';
+import 'package:smartcart/features/entregas/presentation/widgets/entrega_widgets.dart';
 import '../../../../core/ui/roles/roles_ui.dart';
 import '../widgets/repartidor_widgets.dart';
 
@@ -17,95 +24,134 @@ class RepartidorHomeScreen extends StatelessWidget {
   /// `null` mientras se guarda el cambio (el interruptor queda inactivo).
   final ValueChanged<bool>? onCambioDisponible;
 
+  /// HU-22: lo hecho hoy.
+  final ResumenRepartidor resumen;
+
+  /// HU-22: la entrega que tiene en curso. Mientras la tenga no acepta otra.
+  final EntregaEnCurso? enCurso;
+  final VoidCallback? onAbrirRuta;
+
+  /// HU-22: hay un `PaginatedBloc<SolicitudEntrega>` arriba con los pedidos
+  /// disponibles. Sin él (por ejemplo en las pruebas de navegación) la
+  /// sección muestra el mensaje de lista vacía.
+  final bool conSolicitudes;
+
+  /// La solicitud que se está aceptando (su botón queda inactivo).
+  final String? aceptando;
+  final ValueChanged<SolicitudEntrega>? onAceptar;
+
   const RepartidorHomeScreen({
     super.key,
     this.onTab,
     this.enLinea = false,
     this.onCambioDisponible,
+    this.resumen = const ResumenRepartidor(),
+    this.enCurso,
+    this.onAbrirRuta,
+    this.conSolicitudes = false,
+    this.aceptando,
+    this.onAceptar,
   });
 
-  static const _pedidos = [
-    (comercio: 'Mercado Local Centro', orden: '#SC-4029', tarifa: r'$ 4.500', origen: 'Carrera 7 # 12-45, Centro', destino: 'Calle 19 # 4-82, Las Aguas', km: '1.2 km', min: '12 min'),
-    (comercio: 'Panadería La Estancia', orden: '#SC-4031', tarifa: r'$ 6.200', origen: 'Calle 45 # 24-10, Palermo', destino: 'Carrera 13 # 60-15, Chapinero', km: '3.4 km', min: '22 min'),
-  ];
+  static const _padding = EdgeInsets.fromLTRB(16, 18, 16, 32);
 
   @override
   Widget build(BuildContext context) {
+    final mostrarLista = conSolicitudes && enLinea && enCurso == null;
     return PantallaRol(
       tema: TemaRol.repartidor,
       navItems: navRepartidor,
       tabActiva: 0,
       onTab: onTab,
       barraSuperior: const BarraTituloRol(titulo: 'Panel del Mensajero'),
-      cuerpo: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
-        children: [
-          // ══ DISPONIBILIDAD ══
-          TarjetaDisponibilidad(
-            enLinea: enLinea,
-            onCambio: onCambioDisponible,
-          ),
-          const SizedBox(height: 14),
-
-          // ══ RESUMEN DEL DÍA ══
-          const Row(
-            children: [
-              Expanded(
-                child: TarjetaMetrica(
-                  valor: r'$ 38.400',
-                  etiqueta: 'Ganancias hoy',
-                  icono: Icons.account_balance_wallet_outlined,
-                  centrada: false,
+      cuerpo: mostrarLista
+          ? PaginatedListView<SolicitudEntrega>(
+              padding: _padding,
+              encabezado: _encabezado(context),
+              emptyMessage: EntregasReglas.sinSolicitudes,
+              itemBuilder: (context, s) => Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: PedidoDisponibleCard(
+                  key: ValueKey('solicitud-${s.idOrden}'),
+                  comercio: s.comercio,
+                  codigoOrden: '#${EntregasReglas.codigoOrden(s.numero)}',
+                  tarifa: formatoCop(s.tarifa),
+                  origen: s.direccionComercio,
+                  destino: s.direccionEntrega ?? 'Ubicación guardada del cliente',
+                  distancia: EntregasReglas.distancia(s.distanciaM),
+                  tiempo: EntregasReglas.tiempo(s.distanciaM),
+                  onAceptar: aceptando == null && onAceptar != null
+                      ? () => onAceptar!(s)
+                      : null,
                 ),
               ),
-              SizedBox(width: 12),
-              Expanded(
-                child: TarjetaMetrica(
-                  valor: '7',
-                  etiqueta: 'Entregas hoy',
-                  icono: Icons.inventory_2_outlined,
-                  centrada: false,
+            )
+          : ListView(
+              padding: _padding,
+              children: [
+                _encabezado(context),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    !enLinea
+                        ? EntregasReglas.sinDisponibilidad
+                        : enCurso != null
+                            ? 'Termina tu entrega en curso para aceptar otra.'
+                            : EntregasReglas.sinSolicitudes,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: TemaRol.repartidor.textoGris,
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-
-          // ══ PEDIDOS ══
-          TituloSeccion(
-            titulo: 'Pedidos Disponibles',
-            icono: Icons.bolt,
-            estilo: EstiloTitulo.grande,
-            accion: '${_pedidos.length} cerca',
-          ),
-          for (final p in _pedidos) ...[
-            PedidoDisponibleCard(
-              comercio: p.comercio,
-              codigoOrden: p.orden,
-              tarifa: p.tarifa,
-              origen: p.origen,
-              destino: p.destino,
-              distancia: p.km,
-              tiempo: p.min,
-              onAceptar: () => mostrarProximamente(context),
+              ],
             ),
-            const SizedBox(height: 16),
-          ],
-
-          // ══ TIP ══
-          const BannerPromo(
-            titulo: 'Tip de Ganancias',
-            descripcion: 'Hoy hay alta demanda en el sector de Chapinero. '
-                '¡Dirígete allí para ganar bonos!',
-          ),
-          const SizedBox(height: 12),
-          AvisoDestacado(
-            icono: Icons.notifications_none,
-            titulo: 'Nueva tarifa dinámica activa (+15%)',
-            descripcion: 'Válido para las próximas 2 horas',
-            onTap: () => mostrarProximamente(context),
-          ),
-        ],
-      ),
     );
   }
+
+  Widget _encabezado(BuildContext context) {
+    final entrega = enCurso;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // ══ DISPONIBILIDAD ══
+        TarjetaDisponibilidad(
+          enLinea: enLinea,
+          onCambio: onCambioDisponible,
+        ),
+
+        // ══ RESUMEN DEL DÍA ══
+        const TituloSeccion(
+          titulo: 'RESUMEN DE HOY',
+          icono: Icons.trending_up,
+        ),
+        ResumenHoy(resumen: resumen),
+
+        // ══ ENTREGA EN CURSO ══
+        if (entrega != null) ...[
+          const SizedBox(height: 16),
+          TarjetaEntregaEnCurso(entrega: entrega, onAbrir: onAbrirRuta),
+        ],
+
+        // ══ PEDIDOS ══
+        if (conSolicitudes)
+          BlocBuilder<PaginatedBloc<SolicitudEntrega>,
+              PaginatedState<SolicitudEntrega>>(
+            builder: (context, state) => _tituloPedidos(
+              enLinea && entrega == null ? state.items.length : 0,
+            ),
+          )
+        else
+          _tituloPedidos(0),
+      ],
+    );
+  }
+
+  Widget _tituloPedidos(int cuantos) => TituloSeccion(
+        titulo: 'Pedidos Disponibles',
+        icono: Icons.bolt,
+        estilo: EstiloTitulo.grande,
+        accion: cuantos > 0 ? '$cuantos cerca' : null,
+      );
 }

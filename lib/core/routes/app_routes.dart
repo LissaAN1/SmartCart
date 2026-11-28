@@ -84,6 +84,10 @@ abstract final class AppRoutes {
   /// `true` si el cliente la confirmó (la lista debe recargarse).
   static const detalleOrden = '/cliente/ordenes/detalle';
 
+  /// HU-22: "Ruta en curso" del repartidor (recoger, entregar y "¡Entrega
+  /// completada!").
+  static const rutaEntrega = '/repartidor/ruta';
+
   /// HU-25: calificar al comercio o al repartidor de una orden completada.
   /// Recibe un `CalificarOrdenArgs` y devuelve `true` si se envió.
   static const calificarOrden = '/cliente/ordenes/calificar';

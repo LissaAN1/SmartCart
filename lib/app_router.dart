@@ -47,6 +47,11 @@ import 'package:smartcart/features/profile_selection/presentation/pages/profile_
 import 'package:smartcart/features/register/ui/bloc/register_bloc.dart';
 import 'package:smartcart/features/register/ui/screens/register_screen.dart';
 import 'package:smartcart/features/repartidor/presentation/bloc/disponibilidad_bloc.dart';
+import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/panel_repartidor_bloc.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/ruta_entrega_bloc.dart';
+import 'package:smartcart/features/entregas/presentation/pages/ruta_entrega_page.dart';
+import 'package:smartcart/features/entregas/presentation/repartidor_blocs.dart';
 import 'package:smartcart/features/calificaciones/presentation/bloc/calificar_orden_bloc.dart';
 import 'package:smartcart/features/calificaciones/presentation/pages/calificar_orden_args.dart';
 import 'package:smartcart/features/calificaciones/presentation/pages/calificar_orden_page.dart';
@@ -163,6 +168,13 @@ abstract final class AppRouter {
                 crearMisReportes: args.role == UserRole.colaborador
                     ? () => sl<PaginatedBloc<MiReporte>>(
                           param1: ColaboradorHomeScreen.reportesEnHome,
+                        )
+                    : null,
+                // HU-22: resumen, entrega en curso y pedidos disponibles.
+                crearRepartidor: args.role == UserRole.repartidor
+                    ? () => RepartidorBlocs(
+                          panel: sl<PanelRepartidorBloc>(),
+                          solicitudes: sl<PaginatedBloc<SolicitudEntrega>>(),
                         )
                     : null,
               ),
@@ -292,6 +304,11 @@ abstract final class AppRouter {
           create: (_) =>
               sl<DetalleOrdenBloc>(param1: args)..add(DetalleOrdenStarted()),
           child: const DetalleOrdenPage(),
+        ),
+      // HU-22: la ruta de la entrega en curso del repartidor.
+      AppRoutes.rutaEntrega => BlocProvider(
+          create: (_) => sl<RutaEntregaBloc>()..add(RutaIniciada()),
+          child: const RutaEntregaPage(),
         ),
       // HU-25: calificar al comercio o al repartidor.
       AppRoutes.calificarOrden when args is CalificarOrdenArgs => BlocProvider(
