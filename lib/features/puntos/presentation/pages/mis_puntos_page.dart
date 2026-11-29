@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smartcart/components/error_message.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/core/routes/app_routes.dart';
 import 'package:smartcart/core/ui/pagination/paginated_list_view.dart';
 import 'package:smartcart/core/ui/roles/roles_ui.dart';
 import 'package:smartcart/features/colaborador/presentation/widgets/colaborador_widgets.dart';
@@ -20,6 +21,13 @@ class MisPuntosPage extends StatelessWidget {
   void _recargar(BuildContext context) {
     context.read<ResumenPuntosBloc>().add(ResumenPuntosStarted());
     context.read<PaginatedBloc<MovimientoPuntos>>().add(PaginatedStarted());
+  }
+
+  /// HU-26: al volver de los incentivos el saldo y el historial pudieron
+  /// cambiar.
+  Future<void> _abrirIncentivos(BuildContext context) async {
+    await Navigator.of(context).pushNamed(AppRoutes.incentivos);
+    if (context.mounted) _recargar(context);
   }
 
   @override
@@ -43,7 +51,10 @@ class MisPuntosPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: BlocBuilder<ResumenPuntosBloc, ResumenPuntosState>(
-              builder: (context, state) => _Resumen(state: state),
+              builder: (context, state) => _Resumen(
+                state: state,
+                onCanjear: () => _abrirIncentivos(context),
+              ),
             ),
           ),
           const TituloSeccion(
@@ -66,8 +77,9 @@ class MisPuntosPage extends StatelessWidget {
 
 class _Resumen extends StatelessWidget {
   final ResumenPuntosState state;
+  final VoidCallback onCanjear;
 
-  const _Resumen({required this.state});
+  const _Resumen({required this.state, required this.onCanjear});
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +102,7 @@ class _Resumen extends StatelessWidget {
           siguienteNivel:
               resumen.siguienteNivel?.nombre ?? 'el nivel máximo',
           progreso: resumen.progreso,
-          onCanjear: () => mostrarProximamente(context),
+          onCanjear: onCanjear,
         ),
         const SizedBox(height: 12),
         _FilaDato(

@@ -35,6 +35,7 @@ Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi)
 | **HU-22** | **Entregas con repartidor** | **Implementada en la rama `feat/hu22-entregas-repartidor` con el diseño del prototipo (Inicio, Ruta y recogida, Confirmar entrega y Entrega completada) y probada con dobles (1320 pruebas en total, ya con la HU-21). Falta ejecutar su SQL en Supabase y probarla en Android.** Ver [docs/HU22_informe_implementacion.md](docs/HU22_informe_implementacion.md) |
 | **HU-23** | **Seguimiento y notificaciones de órdenes** | **Implementada en la rama `feat/hu23-seguimiento-ordenes` con el diseño del prototipo (Mis órdenes y Detalle de orden) y probada con dobles (1110 pruebas en total). Falta ejecutar su SQL en Supabase, configurar Firebase para el push y probarla en Android.** Ver [docs/HU23_informe_implementacion.md](docs/HU23_informe_implementacion.md) |
 | **HU-19** | **Ubicación, radio de búsqueda y mapa** | **Implementada en la rama `feat/hu19-ubicacion-mapa` y probada con dobles (933 pruebas en total). El SQL ya se ejecutó en Supabase y sus 16 pruebas de políticas dan `OK`. Falta probarla en Android.** Ver [docs/HU19_informe_implementacion.md](docs/HU19_informe_implementacion.md) y [docs/HU19_informe_pruebas.md](docs/HU19_informe_pruebas.md) |
+| **HU-26** | **Canje de puntos por incentivos** | **Implementada en la rama `feat/hu26-canje-puntos` y probada con dobles. Falta ejecutar su SQL en Supabase, ver sus pruebas en `OK` y probarla en Android.** Ver [docs/HU26_informe_implementacion.md](docs/HU26_informe_implementacion.md) |
 
 **Para probar las diez historias en orden**, seguir el [recorrido para probar el Sprint 2](#recorrido-para-probar-el-sprint-2).
 
@@ -340,6 +341,19 @@ Las cifras se vuelven a consultar al abrir el panel, al volver de Aprobaciones y
 4. En el detalle vemos el código de recogida, la línea de tiempo con las horas y los productos. **Confirmar recogida** cierra la orden y la pasa al Historial, donde se puede calificar (HU-25).
 5. El push necesita configurar Firebase y la Edge Function `enviar-push`: los pasos están en [docs/HU23_informe_implementacion.md](docs/HU23_informe_implementacion.md#5-cómo-ponerla-en-marcha). Sin eso la app funciona igual, con los avisos dentro de la app.
 
+### Probar el canje de puntos (HU-26)
+
+1. Ejecutar `docs/sql/sprint3_hu26.sql` en Supabase (paso 31 de la tabla de scripts; necesita los de HU-15 y HU-16) y `docs/sql/pruebas_hu26_politicas.sql` (paso 32: todas las filas en `OK`).
+2. Entrar con un **Colaborador** que tenga puntos (los gana con reportes validados, HU-15 y HU-16) y tocar **Canjear** en la tarjeta de puntos del Home o de **Mis puntos**.
+3. Se abre **Canjear puntos** con el saldo y los incentivos por página. Los que el saldo no alcanza dicen "Te faltan N pts" y no se pueden tocar.
+4. **Canjear** pide confirmación. Al aceptar, aparece "Canjeaste ... Te quedan N puntos.", el saldo baja y el movimiento queda en el historial de **Mis puntos**.
+5. El icono del reloj abre **Mis canjes** con el historial paginado.
+
+| Escenario | Qué hacer | Resultado esperado |
+|---|---|---|
+| 1. Canje exitoso | Canjear un incentivo con saldo suficiente | Se descuentan los puntos y el canje aparece en el historial |
+| 2. Saldo insuficiente | Intentar un incentivo más caro que el saldo | La app y la base lo rechazan e indican cuántos puntos faltan |
+
 ### Probar la ubicación y el mapa (HU-19)
 
 1. Ejecutar `docs/sql/sprint3_hu19.sql` en Supabase (paso 15 de la tabla de scripts) y correr `flutter pub get` (se agregaron `flutter_map`, `latlong2` y `geocoding`).
@@ -495,6 +509,8 @@ order by u.correo;
 | 28 | `pruebas_hu21_ordenes.sql` | Pruebas de las transiciones, los avisos, las cifras y los permisos (termina en `ROLLBACK`; devuelve una tabla de resultados) |
 | 29 | `sprint3_hu22.sql` | Entregas con repartidor: solicitudes, aceptar (solo uno), recoger, entregar con el código del cliente, resumen de hoy y tarifa del viaje |
 | 30 | `pruebas_hu22_politicas.sql` | Pruebas de las entregas y sus permisos (termina en `ROLLBACK`) |
+| 31 | `sprint3_hu26.sql` | `incentivo` y `canje` con RLS, los incentivos de ejemplo, `incentivos_disponibles()`, `canjear_incentivo()` (descuenta los puntos de forma atómica) y `mis_canjes()` |
+| 32 | `pruebas_hu26_politicas.sql` | Pruebas del canje, el saldo insuficiente y los permisos (termina en `ROLLBACK`; devuelve una tabla de resultados) |
 
 Sin el paso 3 la app no encuentra las tablas del catálogo; sin el 5 la lista del catálogo falla porque también pide el precio de cada producto; sin el 7, la búsqueda del cliente; sin el 9, las del reporte de precios, sin el 11, las del carrito y los favoritos, y sin el 13, el reporte de precio incorrecto. Los demás archivos de `docs/sql/` (`perfiles_reales.sql`, `pruebas_hu24_politicas.sql`, `verificar_esquema.sql`, `sprint2_hu24_ajuste.sql`) son de apoyo a las historias anteriores.
 
@@ -604,6 +620,8 @@ lib/
     ├── seguimiento/               HU-23: seguimiento de las órdenes del cliente y notificaciones push
     ├── calificaciones/            HU-25: calificar al comercio y al repartidor
     ├── estadisticas/              HU-28: cifras reales del panel del administrador
+    ├── puntos/                    HU-16: puntos, nivel y reputación del colaborador
+    ├── canje/                     HU-26: incentivos y canje de puntos del colaborador
     ├── favoritos/                 HU-17: favoritos de productos y comercios
     ├── explorar/                  HU-17: lista provisional de productos y comercios para el cliente
     └── admin | cliente | colaborador | comercio | repartidor
@@ -783,6 +801,11 @@ grep -rn -E "(=>|=|return|\(|,|:)\s*(const )?[A-Z][A-Za-z]*(Bloc|UseCase|Reposit
   - El radio va de 1 a 20 km (`RadioReglas` y el SQL); empieza en 5 km.
   - Buscar una dirección usa el geocodificador del teléfono: no funciona en Windows y puede fallar en emuladores sin Google Play.
   - El mapa descarga las teselas de OpenStreetMap: sin internet se ven el círculo y los puntos, pero no las calles.
+- **HU-26 (canje de puntos):**
+  - Necesita `docs/sql/sprint3_hu26.sql` en Supabase (después del de la HU-15 y HU-16); `pruebas_hu26_politicas.sql` debe dar todas las líneas en `OK`. Todavía no se ha ejecutado ni probado en un dispositivo: las pruebas automáticas usan dobles.
+  - Los cuatro incentivos y sus costos (100, 150, 200 y 500 puntos) son de ejemplo, definidos por nosotros: el backlog no los fija. Se cambian en la tabla `incentivo`.
+  - El canje descuenta del saldo pero no del nivel, que sale de los puntos acumulados por reportes validados.
+  - El canje queda registrado en el historial; la entrega del incentivo en sí (el bono o el domicilio) no está dentro de la app.
 - La app declara el permiso `INTERNET` en el manifiesto de Android: sin él, una versión *release* no se conecta a Supabase.
 - `pubspec.lock` se regenera con `flutter pub get` (se agregaron `flutter_bloc`, `get_it`, `file_picker` en la HU-10, `mobile_scanner` en la HU-12 y `geolocator`, `image_picker` y `permission_handler` en la HU-14).
 

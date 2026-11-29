@@ -31,6 +31,10 @@ class ColaboradorHomeScreen extends StatelessWidget {
   final CollaboratorStats stats;
   final VoidCallback? onVerPuntos;
 
+  /// HU-26: abre los incentivos que se canjean por puntos. Sin él avisa
+  /// "próximamente".
+  final VoidCallback? onCanjear;
+
   /// Cuántos reportes se muestran en el Home; el resto está en el historial.
   static const reportesEnHome = 3;
 
@@ -46,6 +50,7 @@ class ColaboradorHomeScreen extends StatelessWidget {
     this.onVerHistorial,
     this.stats = CollaboratorStats.initial,
     this.onVerPuntos,
+    this.onCanjear,
   });
 
   static const _misiones = [
@@ -86,7 +91,7 @@ class ColaboradorHomeScreen extends StatelessWidget {
                   'el nivel máximo',
               progreso:
                   NivelColaborador.desdePuntos(stats.points).progreso(stats.points),
-              onCanjear: () => mostrarProximamente(context),
+              onCanjear: onCanjear ?? () => mostrarProximamente(context),
             ),
           ),
           const SizedBox(height: 16),

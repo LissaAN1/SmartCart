@@ -50,6 +50,12 @@ abstract final class AppRoutes {
   /// HU-16: puntos, nivel, reputación e historial de puntos del colaborador.
   static const misPuntos = '/colaborador/puntos';
 
+  /// HU-26: incentivos que el colaborador puede canjear por sus puntos.
+  static const incentivos = '/colaborador/incentivos';
+
+  /// HU-26: historial de canjes del colaborador (lista paginada).
+  static const misCanjes = '/colaborador/canjes';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 
