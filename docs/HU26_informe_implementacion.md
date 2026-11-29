@@ -63,6 +63,6 @@ Mismas capas que el resto del proyecto: la presentación pide casos de uso, los 
 
 ## 7. Pendiente
 
-- **Verificación:** `flutter analyze` y `flutter test` no se han ejecutado sobre esta rama; hay que correrlos antes de integrar.
+- **Verificación:** `flutter test` pasa las 1347 pruebas (con `--concurrency=1`) y `flutter analyze` no reporta errores.
 - **Base de datos:** el SQL y sus pruebas no se han ejecutado en Supabase.
 - **Dispositivo:** no se ha probado en Android.
