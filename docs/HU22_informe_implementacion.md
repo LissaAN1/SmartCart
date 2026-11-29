@@ -62,7 +62,7 @@ Los tres escenarios tienen prueba automática en la app (`test/entregas/`) y en 
 
 ## 5. Cómo ponerla en marcha
 
-1. En Supabase → SQL Editor, ejecutar `docs/sql/sprint3_hu22.sql` (después de `sprint3_hu23.sql`).
+1. En Supabase → SQL Editor, ejecutar `docs/sql/sprint3_hu22.sql` (después de `sprint3_hu23.sql` y `sprint3_hu21.sql`).
 2. Ejecutar `docs/sql/pruebas_hu22_politicas.sql`: todas las filas deben decir "OK". Necesita un comercio aprobado y tres usuarios que no sean dueños de un comercio.
 3. `flutter pub get`.
 4. Entrar con un repartidor aprobado y activar la disponibilidad.

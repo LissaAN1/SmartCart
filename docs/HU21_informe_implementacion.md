@@ -15,7 +15,7 @@ Informe de implementación. Rama: `feat/hu21-ordenes-comercio`, creada desde `de
 | Con entrega, el comercio llega hasta "Lista para recoger" | Implementado | Ni la app ni la base le permiten "En camino" ni "Entregada". |
 | Rechazar en "Orden generada" | Implementado | "Rechazar orden" con confirmación, solo en ese estado. |
 | No se puede saltar un estado | Implementado | La pantalla solo ofrece el siguiente; el caso de uso y la función lo rechazan. |
-| Cada cambio de estado y cada rechazo avisan al cliente | Implementado | Trigger `orden_avisar_cliente`: cubre también los cambios que haga el repartidor (HU-22). |
+| Cada cambio de estado y cada rechazo avisan al cliente | Implementado | Trigger `orden_registrar_estado` de la HU-23, que también cubre los cambios del repartidor (HU-22) y envía el push. `sprint3_hu21.sql` ya no crea su propio aviso al cliente (`orden_avisar_cliente`): con los dos, el cliente recibía cada aviso dos veces. |
 | El comercio solo ve las órdenes de su establecimiento | Implementado | `ordenes_de_mi_comercio()` y `cambiar_estado_orden()` parten del comercio aprobado de quien llama; la tabla no se escribe directo. |
 | La lista se carga por páginas | Implementado | `PaginatedBloc<OrdenComercio>` y límite/desplazamiento en la función. |
 | El Home usa datos reales: "Ventas hoy", "Pedidos activos" y órdenes recientes; sin porcentajes | Implementado | `resumen_ordenes_comercio()` y las 3 órdenes más recientes. |
@@ -41,7 +41,7 @@ Escenarios 1 (aceptar y preparar), 2 (rechazar), 3 (estado no permitido) y 4 (ó
 
 | Archivo | Qué hace |
 |---|---|
-| `docs/sql/sprint3_hu21.sql` | Fecha del cambio, avisos, `cambiar_estado_orden()`, `ordenes_de_mi_comercio()` y `resumen_ordenes_comercio()`. Idempotente. |
+| `docs/sql/sprint3_hu21.sql` | Fecha del cambio, aviso al comercio de cada orden nueva, `cambiar_estado_orden()`, `ordenes_de_mi_comercio()` y `resumen_ordenes_comercio()`. Idempotente. |
 | `docs/sql/pruebas_hu21_ordenes.sql` | Pruebas de avisos, aislamiento entre comercios, paginado, cada salto prohibido, el camino completo, rechazo, cifras y permisos. Termina en `ROLLBACK`. |
 | `lib/features/orders/domain/transiciones_orden.dart` | Reglas de cambio de estado, puras. |
 | `lib/features/orders/domain/entities/orden_comercio.dart` | Orden vista por el comercio, sus productos y las cifras. |

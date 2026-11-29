@@ -1,6 +1,7 @@
 -- =====================================================================
 -- SmartCart · HU-21 · Prueba de la gestión de órdenes del comercio
--- Ejecutar en Supabase → SQL Editor después de sprint3_hu21.sql.
+-- Ejecutar en Supabase → SQL Editor después de sprint3_hu23.sql y
+-- sprint3_hu21.sql (los avisos al cliente, G1 y G2, son los de la HU-23).
 --
 -- Corre todo dentro de una transacción que termina en ROLLBACK: no deja
 -- datos cambiados. Cada prueba anota "OK ..." o se detiene con "FALLO ...".
@@ -248,14 +249,14 @@ do $$
 declare
   v_cli uuid := current_setting('pruebas.cli')::uuid;
 begin
-  -- 4 cambios de o1, 3 de o2 y 1 de o3.
+  -- 4 cambios de o1, 3 de o2 y 1 de o3, un solo aviso por cambio.
   perform public.pruebas_ok(
     (select count(*) from public.notificacion where id_usuario = v_cli)
       = current_setting('pruebas.avisos_cli')::int + 8,
-    'G1: cada cambio de estado avisa al cliente');
+    'G1: cada cambio de estado avisa al cliente una sola vez');
   perform public.pruebas_ok(
     exists (select 1 from public.notificacion
-             where id_usuario = v_cli and titulo = 'Orden rechazada'
+             where id_usuario = v_cli and titulo like 'Orden #% rechazada'
                and mensaje like '%Comercio A HU-21%'),
     'G2: el rechazo avisa al cliente con el comercio');
 end $$;
