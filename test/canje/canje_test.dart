@@ -399,20 +399,20 @@ void main() {
     testWidgets('el historial se carga por páginas al desplazarse',
         (tester) async {
       await pump(tester, pageSize: 6, prepare: (env) {
-        for (var i = 1; i <= 14; i++) {
+        for (var i = 1; i <= 40; i++) {
           env.canje.canjesLista.add(canje(i));
         }
       });
-      expect(find.text('Incentivo 14'), findsNothing);
+      expect(find.text('Incentivo 40'), findsNothing);
 
       await tester.dragUntilVisible(
-        find.text('Incentivo 14'),
+        find.text('Incentivo 40'),
         find.byType(Scrollable).last,
         const Offset(0, -300),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Incentivo 14'), findsOneWidget);
+      expect(find.text('Incentivo 40'), findsOneWidget);
     });
   });
 }
