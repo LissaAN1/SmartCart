@@ -78,6 +78,9 @@ import 'package:smartcart/features/canje/domain/entities/incentivo.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
 import 'package:smartcart/features/canje/presentation/pages/incentivos_page.dart';
 import 'package:smartcart/features/canje/presentation/pages/mis_canjes_page.dart';
+import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
+import 'package:smartcart/features/moderacion/presentation/bloc/moderar_reporte_bloc.dart';
+import 'package:smartcart/features/moderacion/presentation/pages/moderacion_page.dart';
 import 'package:smartcart/features/puntos/domain/entities/movimiento_puntos.dart';
 import 'package:smartcart/features/puntos/presentation/bloc/resumen_puntos_bloc.dart';
 import 'package:smartcart/features/puntos/presentation/pages/mis_puntos_page.dart';
@@ -197,6 +200,17 @@ abstract final class AppRouter {
         ),
       AppRoutes.adminSolicitudes => AdminSolicitudesPage(
           crearLista: (tipo) => sl<PaginatedBloc<Solicitud>>(param1: tipo),
+        ),
+      // HU-27: bandeja de reportes disputados o sospechosos.
+      AppRoutes.adminModeracion => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<PaginatedBloc<ReporteModeracion>>()
+                ..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<ModerarReporteBloc>()),
+          ],
+          child: const ModeracionPage(),
         ),
       AppRoutes.adminSolicitudDetalle when args is Solicitud => BlocProvider(
           create: (_) => sl<DecisionSolicitudBloc>(param1: args),

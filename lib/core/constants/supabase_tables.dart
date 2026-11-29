@@ -114,6 +114,12 @@ class SupabaseFunctions {
   static const canjearIncentivo = 'canjear_incentivo';
   static const misCanjes = 'mis_canjes';
 
+  /// HU-27: la bandeja de reportes disputados o sospechosos del administrador
+  /// y sus acciones. Ver docs/sql/sprint3_hu27.sql.
+  static const reportesAModerar = 'reportes_a_moderar';
+  static const moderarReporte = 'moderar_reporte';
+  static const revisarReporteIncorrecto = 'revisar_reporte_incorrecto';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -348,6 +354,16 @@ class SupabaseColumns {
   static const canjePuntos = 'puntos';
   static const canjeSaldoNuevo = 'saldo_nuevo';
   static const canjeCreadoEn = 'creado_en';
+
+  // Columnas que devuelve reportes_a_moderar (HU-27)
+  static const moderacionTipo = 'tipo';
+  static const moderacionId = 'id_reporte';
+  static const moderacionProducto = 'producto';
+  static const moderacionComercio = 'comercio';
+  static const moderacionPrecio = 'precio';
+  static const moderacionPrecioActual = 'precio_actual';
+  static const moderacionMotivo = 'motivo';
+  static const moderacionCreadoEn = 'creado_en';
 
   // Columnas que devuelve previsualizar_compra (HU-20)
   static const lineaProducto = 'id_producto';
