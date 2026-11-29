@@ -52,6 +52,11 @@ import 'package:smartcart/features/profile_selection/presentation/pages/profile_
 import 'package:smartcart/features/register/ui/bloc/register_bloc.dart';
 import 'package:smartcart/features/register/ui/screens/register_screen.dart';
 import 'package:smartcart/features/repartidor/presentation/bloc/disponibilidad_bloc.dart';
+import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/panel_repartidor_bloc.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/ruta_entrega_bloc.dart';
+import 'package:smartcart/features/entregas/presentation/pages/ruta_entrega_page.dart';
+import 'package:smartcart/features/entregas/presentation/repartidor_blocs.dart';
 import 'package:smartcart/features/calificaciones/presentation/bloc/calificar_orden_bloc.dart';
 import 'package:smartcart/features/calificaciones/presentation/pages/calificar_orden_args.dart';
 import 'package:smartcart/features/calificaciones/presentation/pages/calificar_orden_page.dart';
@@ -145,38 +150,45 @@ abstract final class AppRouter {
             if (args.role == UserRole.cliente)
               BlocProvider(create: (_) => sl<PushBloc>()..add(PushIniciado())),
           ],
-
-            child: AvisoNotificaciones(
-              child: _conPushSiCliente(
-                args.role,
-                RolShell(
-                  rol: args.role,
-                  profile: args.profile,
-                  // HU-21: órdenes reales del Home del comercio.
-                  crearResumenOrdenes: args.role == UserRole.comercio
-                      ? () => sl<ResumenOrdenesBloc>()
-                      : null,
-                  // HU-28: estadísticas reales del administrador.
-                  crearEstadisticas: args.role == UserRole.administrador
-                      ? () => sl<EstadisticasBloc>()
-                      : null,
-                  // HU-14: últimos reportes del colaborador.
-                  // HU-17: carrito y favoritos compartidos del cliente.
-                  crearCliente: args.role == UserRole.cliente
-                      ? () => ClienteBlocs(
-                            carrito: sl<CarritoBloc>(),
-                            favoritos: sl<FavoritosBloc>(),
-                          )
-                      : null,
-                  crearMisReportes: args.role == UserRole.colaborador
-                      ? () => sl<PaginatedBloc<MiReporte>>(
-                            param1: ColaboradorHomeScreen.reportesEnHome,
-                          )
-                      : null,
-                ),
+          child: AvisoNotificaciones(
+            child: _conPushSiCliente(
+              args.role,
+              RolShell(
+                rol: args.role,
+                profile: args.profile,
+                // HU-21: órdenes reales del Home del comercio.
+                crearResumenOrdenes: args.role == UserRole.comercio
+                    ? () => sl<ResumenOrdenesBloc>()
+                    : null,
+                // HU-28: las cifras reales del panel del administrador.
+                crearEstadisticas: args.role == UserRole.administrador
+                    ? () => sl<EstadisticasBloc>()
+                    : null,
+                // HU-14: el Home del colaborador muestra sus últimos reportes
+                // reales (los más recientes).
+                // HU-17: el carrito y los favoritos del cliente, compartidos por
+                // todas sus pantallas.
+                crearCliente: args.role == UserRole.cliente
+                    ? () => ClienteBlocs(
+                          carrito: sl<CarritoBloc>(),
+                          favoritos: sl<FavoritosBloc>(),
+                        )
+                    : null,
+                crearMisReportes: args.role == UserRole.colaborador
+                    ? () => sl<PaginatedBloc<MiReporte>>(
+                          param1: ColaboradorHomeScreen.reportesEnHome,
+                        )
+                    : null,
+                // HU-22: resumen, entrega en curso y pedidos disponibles.
+                crearRepartidor: args.role == UserRole.repartidor
+                    ? () => RepartidorBlocs(
+                          panel: sl<PanelRepartidorBloc>(),
+                          solicitudes: sl<PaginatedBloc<SolicitudEntrega>>(),
+                        )
+                    : null,
               ),
             ),
-
+          ),
         ),
       AppRoutes.adminSolicitudes => AdminSolicitudesPage(
           crearLista: (tipo) => sl<PaginatedBloc<Solicitud>>(param1: tipo),
@@ -314,6 +326,11 @@ abstract final class AppRouter {
           create: (_) =>
               sl<DetalleOrdenBloc>(param1: args)..add(DetalleOrdenStarted()),
           child: const DetalleOrdenPage(),
+        ),
+      // HU-22: la ruta de la entrega en curso del repartidor.
+      AppRoutes.rutaEntrega => BlocProvider(
+          create: (_) => sl<RutaEntregaBloc>()..add(RutaIniciada()),
+          child: const RutaEntregaPage(),
         ),
       // HU-25: calificar al comercio o al repartidor.
       AppRoutes.calificarOrden when args is CalificarOrdenArgs => BlocProvider(

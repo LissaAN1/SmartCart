@@ -1,15 +1,16 @@
 -- =====================================================================
 -- SmartCart · Sprint 3 · HU-21 · Gestión de órdenes del comercio
--- Ejecutar en Supabase → SQL Editor, DESPUÉS de sprint2_hu24.sql y
--- sprint3_hu20_hu25.sql (usa notificacion y orden).
+-- Ejecutar en Supabase → SQL Editor, DESPUÉS de sprint2_hu24.sql,
+-- sprint3_hu20_hu25.sql y sprint3_hu23.sql (usa notificacion y orden; el
+-- aviso al cliente de cada cambio de estado es el de la HU-23).
 -- Es idempotente: se puede ejecutar más de una vez.
 --
 -- Qué agrega:
 --   1. orden.actualizado_en pasa a ser la fecha del último cambio de estado:
 --      "Ventas hoy" cuenta las órdenes completadas ese día.
---   2. Avisos en `notificacion`: al comercio por cada orden nueva y al
---      cliente por cada cambio de estado o rechazo. Son triggers, así que
---      valen también para los cambios que haga el repartidor (HU-22).
+--   2. Aviso en `notificacion` al comercio por cada orden nueva (trigger).
+--      Al cliente le avisa el trigger de la HU-23 en cada cambio de estado
+--      o rechazo, también los del repartidor (HU-22).
 --   3. cambiar_estado_orden(): única forma de que el comercio cambie el
 --      estado; no deja saltar estados.
 --   4. ordenes_de_mi_comercio() y resumen_ordenes_comercio(): la lista
@@ -85,68 +86,12 @@ create trigger orden_avisar_comercio
   for each row execute function public.orden_avisar_comercio();
 
 
-create or replace function public.orden_avisar_cliente()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_comercio text;
-  v_titulo   text;
-  v_mensaje  text;
-begin
-  select coalesce(c.nombre::text, 'El comercio') into v_comercio
-    from public.comercio c where c.id_comercio = new.id_comercio;
-
-  case new.estado
-    when 'aceptada' then
-      v_titulo := 'Orden aceptada';
-      v_mensaje := format('%s aceptó tu orden #%s.', v_comercio, new.numero);
-    when 'en_preparacion' then
-      v_titulo := 'Orden en preparación';
-      v_mensaje := format('%s está preparando tu orden #%s.', v_comercio, new.numero);
-    when 'lista_para_recoger' then
-      if new.tipo_entrega = 'recogida' then
-        v_titulo := 'Tu orden está lista';
-        v_mensaje := format('Tu orden #%s está lista para recoger en %s.',
-                            new.numero, v_comercio);
-      else
-        v_titulo := 'Tu orden está lista';
-        v_mensaje := format('Tu orden #%s de %s está lista para que la recoja el repartidor.',
-                            new.numero, v_comercio);
-      end if;
-    when 'en_camino' then
-      v_titulo := 'Orden en camino';
-      v_mensaje := format('Tu orden #%s de %s va en camino.', new.numero, v_comercio);
-    when 'recogida' then
-      v_titulo := 'Orden recogida';
-      v_mensaje := format('Registramos que recogiste tu orden #%s en %s.',
-                          new.numero, v_comercio);
-    when 'entregada' then
-      v_titulo := 'Orden entregada';
-      v_mensaje := format('Tu orden #%s de %s fue entregada.', new.numero, v_comercio);
-    when 'rechazada' then
-      v_titulo := 'Orden rechazada';
-      v_mensaje := format('%s no pudo atender tu orden #%s.', v_comercio, new.numero);
-    else
-      return null;
-  end case;
-
-  insert into public.notificacion (id_usuario, titulo, mensaje)
-  values (new.id_cliente, v_titulo, v_mensaje);
-  return null;
-end;
-$$;
-
-revoke all on function public.orden_avisar_cliente() from public, anon, authenticated;
-
+-- El aviso al cliente en cada cambio de estado lo escribe el trigger de la
+-- HU-23 (orden_registrar_estado), que además envía el push y no avisa al
+-- cliente de lo que hace él mismo. Esta versión tenía su propio aviso y el
+-- cliente lo recibía dos veces: lo quitamos si ya estaba creado.
 drop trigger if exists orden_avisar_cliente on public.orden;
-create trigger orden_avisar_cliente
-  after update of estado on public.orden
-  for each row
-  when (old.estado is distinct from new.estado)
-  execute function public.orden_avisar_cliente();
+drop function if exists public.orden_avisar_cliente();
 
 
 -- ---------------------------------------------------------------------

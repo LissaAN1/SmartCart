@@ -28,6 +28,10 @@ import 'package:smartcart/features/auth/domain/entities/collaborator_stats.dart'
 import 'package:smartcart/features/session/ui/bloc/session_event.dart';
 import 'package:smartcart/features/session/ui/bloc/session_state.dart';
 import 'package:smartcart/features/estadisticas/presentation/bloc/estadisticas_bloc.dart';
+import 'package:smartcart/core/ui/aviso_ui.dart';
+import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/panel_repartidor_bloc.dart';
+import 'package:smartcart/features/entregas/presentation/repartidor_blocs.dart';
 
 /// Aloja el Home y el Perfil del perfil con el que entró la persona y alterna
 /// entre ellos según la pestaña tocada. Las demás pestañas no tienen pantalla
@@ -54,6 +58,10 @@ class RolShell extends StatefulWidget {
   /// panel muestra "No hay información disponible".
   final EstadisticasBloc Function()? crearEstadisticas;
 
+  /// HU-22: crea el panel y los pedidos disponibles del repartidor. Sin él
+  /// (por ejemplo en las pruebas de navegación) el Home muestra la lista
+  /// vacía.
+  final RepartidorBlocs Function()? crearRepartidor;
   /// HU-21: crea las cifras y las órdenes recientes del Home del comercio.
   final ResumenOrdenesBloc Function()? crearResumenOrdenes;
 
@@ -64,6 +72,7 @@ class RolShell extends StatefulWidget {
     this.crearMisReportes,
     this.crearCliente,
     this.crearEstadisticas,
+    this.crearRepartidor,
     this.crearResumenOrdenes,
   });
 
@@ -87,6 +96,9 @@ class _RolShellState extends State<RolShell> {
   /// abre el panel o se vuelve a él.
   EstadisticasBloc? _estadisticas;
 
+  /// HU-22: el panel y los pedidos del repartidor. Se crean la primera vez
+  /// que se muestra su Home (ya aprobado) y se cierran aquí.
+  RepartidorBlocs? _repartidor;
   /// HU-21: el resumen de órdenes del comercio. Se vuelve a consultar cada
   /// vez que se abre su Home o se vuelve a él.
   ResumenOrdenesBloc? _resumenOrdenes;
@@ -113,6 +125,7 @@ class _RolShellState extends State<RolShell> {
     _misReportes?.close();
     _cliente?.cerrar();
     _estadisticas?.close();
+    _repartidor?.cerrar();
     _resumenOrdenes?.close();
     super.dispose();
   }
@@ -148,6 +161,9 @@ class _RolShellState extends State<RolShell> {
   /// Pestaña "Carrito" del cliente (HU-17).
   static const _tabCarritoCliente = 1;
 
+  /// Pestaña "Ruta" del repartidor (HU-22).
+  static const _tabRutaRepartidor = 1;
+
   void _onTab(int i) {
     if (_tema == RolTema.admin && i == _tabAprobarAdmin) {
       _abrirAprobaciones();
@@ -169,6 +185,12 @@ class _RolShellState extends State<RolShell> {
         i == _tabCarritoCliente &&
         _cliente != null) {
       _abrirCarrito();
+      return;
+    }
+    if (_tema == RolTema.repartidor &&
+        i == _tabRutaRepartidor &&
+        widget.crearRepartidor != null) {
+      _abrirRuta();
       return;
     }
     final perfil = i == _tabPerfil;
@@ -241,6 +263,13 @@ class _RolShellState extends State<RolShell> {
 
   /// HU-20: las órdenes del cliente (y desde ahí, calificarlas, HU-25).
   void _abrirOrdenes() => Navigator.of(context).pushNamed(AppRoutes.misOrdenes);
+
+  /// HU-22: "Ruta en curso". Al volver se recargan el panel y los pedidos
+  /// (la entrega pudo terminar).
+  Future<void> _abrirRuta() async {
+    await Navigator.of(context).pushNamed(AppRoutes.rutaEntrega);
+    if (mounted) _repartidor?.cargar();
+  }
 
   /// HU-19: ubicación, radio y comercios cercanos del cliente.
   void _abrirMapa() => Navigator.of(context).pushNamed(AppRoutes.mapaComercios);
@@ -382,9 +411,7 @@ class _RolShellState extends State<RolShell> {
           onVerHistorial: _abrirMisReportes,
           onPorConfirmar: _abrirPorConfirmar),
       // Aquí solo llega un repartidor aprobado (ver `build`).
-      (RolTema.repartidor, false) => _conDisponibilidad((disponible, cambiar) =>
-          RepartidorHomeScreen(
-              onTab: _onTab, enLinea: disponible, onCambioDisponible: cambiar)),
+      (RolTema.repartidor, false) => _conDisponibilidad(_panelRepartidor),
       (RolTema.repartidor, true) => RepartidorPerfilScreen(
           onTab: _onTab, onCerrarSesion: _salir, profile: p),
       (RolTema.comercio, false) => _conComercioHome(),
@@ -439,6 +466,66 @@ class _RolShellState extends State<RolShell> {
             : (v) => context
                 .read<DisponibilidadBloc>()
                 .add(DisponibilidadCambiada(v)),
+      ),
+    );
+  }
+
+  /// HU-22: el Home del repartidor con su resumen, la entrega en curso y los
+  /// pedidos disponibles. Aceptar uno abre la ruta; si ya no estaba
+  /// disponible, la lista se recarga.
+  Widget _panelRepartidor(bool disponible, ValueChanged<bool>? cambiar) {
+    var blocs = _repartidor;
+    if (blocs == null && widget.crearRepartidor != null) {
+      blocs = _repartidor = widget.crearRepartidor!()..cargar();
+    }
+    if (blocs == null) {
+      return RepartidorHomeScreen(
+          onTab: _onTab, enLinea: disponible, onCambioDisponible: cambiar);
+    }
+    final r = blocs;
+    return BlocProvider<PaginatedBloc<SolicitudEntrega>>.value(
+      value: r.solicitudes,
+      child: MultiBlocListener(
+        listeners: [
+          // Al activar o desactivar la disponibilidad cambian los pedidos.
+          BlocListener<DisponibilidadBloc, DisponibilidadState>(
+            listenWhen: (antes, ahora) => antes.disponible != ahora.disponible,
+            listener: (context, state) => r.cargar(),
+          ),
+          BlocListener<PanelRepartidorBloc, PanelRepartidorState>(
+            bloc: r.panel,
+            listenWhen: (antes, ahora) =>
+                ahora.aviso != null && antes.aviso?.id != ahora.aviso?.id,
+            listener: (context, state) {
+              if (esPantallaActual(context)) mostrarAviso(context, state.aviso!);
+            },
+          ),
+          BlocListener<PanelRepartidorBloc, PanelRepartidorState>(
+            bloc: r.panel,
+            listenWhen: (antes, ahora) => antes.recargas != ahora.recargas,
+            listener: (context, state) => r.solicitudes.add(PaginatedStarted()),
+          ),
+          BlocListener<PanelRepartidorBloc, PanelRepartidorState>(
+            bloc: r.panel,
+            listenWhen: (antes, ahora) =>
+                antes.rutasAbiertas != ahora.rutasAbiertas,
+            listener: (context, state) => _abrirRuta(),
+          ),
+        ],
+        child: BlocBuilder<PanelRepartidorBloc, PanelRepartidorState>(
+          bloc: r.panel,
+          builder: (context, state) => RepartidorHomeScreen(
+            onTab: _onTab,
+            enLinea: disponible,
+            onCambioDisponible: cambiar,
+            resumen: state.resumen,
+            enCurso: state.enCurso,
+            onAbrirRuta: _abrirRuta,
+            conSolicitudes: true,
+            aceptando: state.aceptando,
+            onAceptar: (s) => r.panel.add(SolicitudAceptada(s)),
+          ),
+        ),
       ),
     );
   }

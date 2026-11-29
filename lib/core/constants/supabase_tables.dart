@@ -127,6 +127,17 @@ class SupabaseFunctions {
   static const registrarDispositivo = 'registrar_dispositivo';
   static const quitarDispositivo = 'quitar_dispositivo';
 
+  /// HU-22: las solicitudes de entrega, aceptarlas, la entrega en curso,
+  /// recogerla y entregarla, el resumen de hoy del repartidor y el código
+  /// que ve el cliente. Ver docs/sql/sprint3_hu22.sql.
+  static const solicitudesEntrega = 'solicitudes_entrega';
+  static const aceptarEntrega = 'aceptar_entrega';
+  static const entregaEnCurso = 'entrega_en_curso';
+  static const confirmarRecogidaEntrega = 'confirmar_recogida_entrega';
+  static const confirmarEntrega = 'confirmar_entrega';
+  static const resumenRepartidorHoy = 'resumen_repartidor_hoy';
+  static const codigoEntrega = 'codigo_entrega';
+
   /// HU-25: califica al comercio o al repartidor de una orden completada y
   /// devuelve su promedio y su total de calificaciones.
   static const calificarOrden = 'calificar_orden';
@@ -367,6 +378,25 @@ class SupabaseColumns {
   static const ordenComercioCiudad = 'comercio_ciudad';
   static const ordenComercioLatitud = 'comercio_latitud';
   static const ordenComercioLongitud = 'comercio_longitud';
+
+  // Columnas de las funciones de entregas (HU-22)
+  static const entregaComercio = 'comercio';
+  static const entregaComercioDireccion = 'comercio_direccion';
+  static const entregaComercioTelefono = 'comercio_telefono';
+  static const entregaDistancia = 'distancia_m';
+  static const entregaTarifa = 'tarifa';
+  static const entregaAsignadaEn = 'asignada_en';
+  static const entregaRecogidaEn = 'recogida_en';
+  static const entregaCliente = 'cliente';
+  static const entregaClienteTelefono = 'cliente_telefono';
+  static const entregaLatitud = 'latitud_entrega';
+  static const entregaLongitud = 'longitud_entrega';
+  static const entregaMinutos = 'minutos';
+  static const entregaEntregadaEn = 'entregada_en';
+  static const resumenEntregas = 'entregas';
+  static const resumenGanancias = 'ganancias';
+  static const resumenCalificacion = 'calificacion';
+  static const resumenCalificaciones = 'calificaciones';
 
   // orden_item (HU-20) y orden_estado (HU-23).
   static const itemOrden = 'id_orden';

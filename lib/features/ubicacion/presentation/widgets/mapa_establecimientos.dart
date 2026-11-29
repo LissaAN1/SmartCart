@@ -33,12 +33,21 @@ class MapaEstablecimientos extends StatelessWidget {
   final List<PuntoMapa> puntos;
   final double alto;
 
+  /// HU-22: lo que representa el punto del centro (por defecto, la
+  /// ubicación de quien mira el mapa).
+  final String etiquetaCentro;
+
+  /// HU-22: una línea que une estos puntos (el trayecto del repartidor).
+  final List<Ubicacion> ruta;
+
   const MapaEstablecimientos({
     super.key,
     required this.centro,
     this.radioM,
     this.puntos = const [],
     this.alto = 280,
+    this.etiquetaCentro = 'Tu ubicación',
+    this.ruta = const [],
   });
 
   static LatLng _latLng(Ubicacion u) => LatLng(u.latitud, u.longitud);
@@ -94,6 +103,14 @@ class MapaEstablecimientos extends StatelessWidget {
                   borderStrokeWidth: 2,
                 ),
               ]),
+            if (ruta.length >= 2)
+              PolylineLayer(polylines: [
+                Polyline(
+                  points: [for (final u in ruta) _latLng(u)],
+                  strokeWidth: 4,
+                  color: t.primario,
+                ),
+              ]),
             MarkerLayer(markers: [
               for (final p in puntos)
                 Marker(
@@ -112,7 +129,7 @@ class MapaEstablecimientos extends StatelessWidget {
                 width: 22,
                 height: 22,
                 child: Semantics(
-                  label: 'Tu ubicación',
+                  label: etiquetaCentro,
                   child: Container(
                     decoration: BoxDecoration(
                       color: t.primario,

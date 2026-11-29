@@ -42,6 +42,11 @@ class DetalleOrden {
   /// Del más antiguo al más reciente.
   final List<CambioEstado> historial;
 
+  /// HU-22: el código de 4 dígitos que el cliente le dice al repartidor al
+  /// recibir. Solo mientras la entrega tiene repartidor y no se ha
+  /// entregado.
+  final String? codigoEntrega;
+
   const DetalleOrden({
     required this.orden,
     this.comercioDireccion,
@@ -51,6 +56,7 @@ class DetalleOrden {
     this.direccionEntrega,
     this.items = const [],
     this.historial = const [],
+    this.codigoEntrega,
   });
 
   int get unidades => items.fold(0, (suma, i) => suma + i.cantidad);

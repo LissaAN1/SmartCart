@@ -131,6 +131,12 @@ import 'package:smartcart/features/seguimiento/domain/usecases/seguimiento_useca
 import 'package:smartcart/features/seguimiento/presentation/bloc/detalle_orden_bloc.dart';
 import 'package:smartcart/features/seguimiento/presentation/bloc/ordenes_cliente_bloc.dart';
 import 'package:smartcart/features/seguimiento/presentation/bloc/push_bloc.dart';
+import 'package:smartcart/features/entregas/data/repository/entregas_repository_impl.dart';
+import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
+import 'package:smartcart/features/entregas/domain/repository/entregas_repository.dart';
+import 'package:smartcart/features/entregas/domain/usecases/entregas_usecases.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/panel_repartidor_bloc.dart';
+import 'package:smartcart/features/entregas/presentation/bloc/ruta_entrega_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:smartcart/features/comparacion/data/repository/comparacion_repository_impl.dart';
 import 'package:smartcart/features/comparacion/domain/repository/comparacion_repository.dart';
@@ -697,10 +703,25 @@ void main() {
     expect(sl.isRegistered<PushBloc>(), isTrue);
   });
 
+  test('HU-22: entregas del repartidor con los tipos del contrato', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<EntregasRepository>(), isA<EntregasRepositoryImpl>());
+    expect(sl<AceptarEntregaUseCase>(), same(sl<AceptarEntregaUseCase>()));
+    expect(sl.isRegistered<ConfirmarEntregaUseCase>(), isTrue);
+    expect(sl<PaginatedBloc<SolicitudEntrega>>(),
+        isNot(same(sl<PaginatedBloc<SolicitudEntrega>>())));
+    expect(sl<PanelRepartidorBloc>(), isNot(same(sl<PanelRepartidorBloc>())));
+    expect(sl<RutaEntregaBloc>(), isNot(same(sl<RutaEntregaBloc>())));
+  });
 
   test('llamar dos veces a setupDependencies no duplica los registros', () {
-  setupDependencies();
+    setupDependencies();
 
-  expect(setupDependencies, returnsNormally);
-});
+    expect(setupDependencies, returnsNormally);
+  });
 }

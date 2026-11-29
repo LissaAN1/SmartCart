@@ -145,20 +145,24 @@ create trigger orden_estado_historial
   after insert or update of estado on public.orden
   for each row execute function public.orden_registrar_estado();
 
--- actualizado_en sigue cada cambio, venga de donde venga.
+-- actualizado_en es la fecha del último cambio de estado, venga de donde
+-- venga ("Ventas hoy" de la HU-21 la usa). Otros cambios (asignar el
+-- repartidor, cerrar la orden) no la mueven.
 create or replace function public.orden_antes_de_actualizar()
 returns trigger
 language plpgsql
 as $$
 begin
-  new.actualizado_en := now();
+  if new.estado is distinct from old.estado then
+    new.actualizado_en := now();
+  end if;
   return new;
 end;
 $$;
 
 drop trigger if exists orden_fecha_actualizacion on public.orden;
 create trigger orden_fecha_actualizacion
-  before update on public.orden
+  before update of estado on public.orden
   for each row execute function public.orden_antes_de_actualizar();
 
 

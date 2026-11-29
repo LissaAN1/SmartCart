@@ -67,8 +67,25 @@ class SupabaseSeguimientoDataSource {
           .eq(SupabaseColumns.ordenEstadoOrden, idOrden)
           .order(SupabaseColumns.ordenEstadoCreadoEn, ascending: true);
 
+      final orden =
+          _toOrden({...row, SupabaseColumns.ordenComercio: row['comercio']});
+
+      // HU-22: el código para el repartidor, solo si lo hay.
+      String? codigoEntrega;
+      if (orden.tipoEntrega == TipoEntrega.entrega &&
+          orden.tieneRepartidor &&
+          (orden.estado == EstadoOrden.listaParaRecoger ||
+              orden.estado == EstadoOrden.enCamino)) {
+        final valor = await _client.rpc(
+          SupabaseFunctions.codigoEntrega,
+          params: {'p_id_orden': idOrden},
+        );
+        if (valor is String && valor.isNotEmpty) codigoEntrega = valor;
+      }
+
       return DetalleOrden(
-        orden: _toOrden({...row, SupabaseColumns.ordenComercio: row['comercio']}),
+        orden: orden,
+        codigoEntrega: codigoEntrega,
         comercioDireccion: row[SupabaseColumns.ordenComercioDireccion] as String?,
         comercioCiudad: row[SupabaseColumns.ordenComercioCiudad] as String?,
         comercioLatitud: parseDouble(row[SupabaseColumns.ordenComercioLatitud]),
