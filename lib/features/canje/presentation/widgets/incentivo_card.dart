@@ -4,10 +4,12 @@ import 'package:smartcart/features/canje/domain/canje_reglas.dart';
 import 'package:smartcart/features/canje/domain/entities/incentivo.dart';
 
 /// Un incentivo con su costo en puntos y el botón para canjearlo. Si el saldo
-/// no alcanza, el botón queda deshabilitado y dice cuántos puntos faltan.
+/// no alcanza, el botón queda deshabilitado y dice cuántos puntos faltan. Si
+/// todavía no se conoce el saldo ([saldo] es `null`), el botón queda
+/// deshabilitado.
 class IncentivoCard extends StatelessWidget {
   final Incentivo incentivo;
-  final int saldo;
+  final int? saldo;
   final bool cargando;
   final VoidCallback? onCanjear;
 
@@ -22,10 +24,13 @@ class IncentivoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = TemaRol.of(context);
-    final faltan = CanjeReglas.puntosQueFaltan(
-      saldo: saldo,
-      costo: incentivo.costoPuntos,
-    );
+    final saldoConocido = saldo;
+    final faltan = saldoConocido == null
+        ? 0
+        : CanjeReglas.puntosQueFaltan(
+            saldo: saldoConocido,
+            costo: incentivo.costoPuntos,
+          );
     return TarjetaSuave(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,7 +71,7 @@ class IncentivoCard extends StatelessWidget {
           BotonPrimario(
             texto: faltan == 0 ? 'Canjear' : 'Te faltan $faltan pts',
             cargando: cargando,
-            onTap: faltan == 0 ? onCanjear : null,
+            onTap: saldoConocido != null && faltan == 0 ? onCanjear : null,
           ),
         ],
       ),

@@ -92,7 +92,7 @@ class IncentivosPage extends StatelessWidget {
                 return BlocBuilder<ResumenPuntosBloc, ResumenPuntosState>(
                   builder: (context, puntos) => IncentivoCard(
                     incentivo: incentivo,
-                    saldo: puntos.resumen?.saldo ?? 0,
+                    saldo: puntos.resumen?.saldo,
                     cargando: ocupado && estado.idEnProceso == incentivo.id,
                     onCanjear:
                         ocupado ? null : () => _confirmar(context, incentivo),
@@ -110,6 +110,15 @@ class IncentivosPage extends StatelessWidget {
 class _Saldo extends StatelessWidget {
   const _Saldo();
 
+  String _texto(ResumenPuntosState state) {
+    final resumen = state.resumen;
+    if (resumen != null) return '${resumen.saldo} pts';
+    if (state.status == ResumenPuntosStatus.failure) {
+      return state.errorMessage ?? 'No pudimos cargar tus puntos.';
+    }
+    return '...';
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = TemaRol.of(context);
@@ -125,7 +134,7 @@ class _Saldo extends StatelessWidget {
             const Spacer(),
             BlocBuilder<ResumenPuntosBloc, ResumenPuntosState>(
               builder: (context, state) => Text(
-                '${state.resumen?.saldo ?? 0} pts',
+                _texto(state),
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
