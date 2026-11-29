@@ -2,6 +2,8 @@
 
 Informe de implementación. Rama: `feature/hu20-hu25`. Rutas relativas a la raíz del proyecto.
 
+> **Actualización al cierre del Sprint 3: domicilio contraentrega.** `previsualizar_compra()` devuelve, por cada comercio que ofrece entrega, el domicilio calculado desde la ubicación guardada del cliente con `tarifa_entrega()` ($3.000 + $800 por km). `confirmar_compra()` lo guarda en `orden.tarifa_entrega` de cada orden con entrega y lo devuelve. La pantalla de confirmación lo muestra ("Domicilio $ … · lo pagas al recibir"), lo suma al total y lo vuelve a pedir al regresar del mapa con una ubicación nueva. El total de la orden sigue siendo solo de productos, que es la venta del comercio. Las pruebas SQL A2b, B0, B11 y B12 lo comprueban. Con el script nuevo ejecutado, `pruebas_hu20_hu25_politicas.sql` dio sus 52 filas en `OK` (29 de noviembre de 2026). En esa ejecución B11 y B12 todavía se llamaban B9 y B10, y la primera coincidía con la B9 de la alternativa.
+
 ## 1. Objetivo
 
 > **HU-20.** Como cliente, quiero confirmar mi carrito eligiendo recogida o entrega por comercio, para que se generen mis órdenes.
@@ -94,4 +96,4 @@ Al unir la rama con las HU-18 y HU-19 se resolvieron conflictos en `app_router.d
 | "Atrás" tras confirmar volvía a pantallas con el carrito anterior | Lleva al inicio |
 | Una prueba montaba el carrito sin los precios de la HU-18 | Se actualizó su montaje |
 
-**Pruebas tras la integración:** `flutter analyze` sin problemas y `flutter test --concurrency=1` con 1071 pruebas aprobadas y 0 fallidas. La sección 6 describe la medición anterior en la rama. El SQL con estos cambios se ejecutó en Supabase y `pruebas_hu20_hu25_politicas.sql` dio las 48 filas en `OK`. **Falta la prueba en Android.**
+**Pruebas tras la integración:** `flutter analyze` sin problemas y `flutter test --concurrency=1` con 1071 pruebas aprobadas y 0 fallidas. La sección 6 describe la medición anterior en la rama. El SQL con estos cambios se ejecutó en Supabase y `pruebas_hu20_hu25_politicas.sql` dio las 48 filas en `OK`. La prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.

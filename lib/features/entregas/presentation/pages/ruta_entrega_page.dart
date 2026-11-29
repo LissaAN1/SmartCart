@@ -203,7 +203,8 @@ class _Ruta extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           '${entrega.productos == 1 ? '1 producto' : '${entrega.productos} productos'}'
-          ' · Total del pedido ${formatoCop(entrega.total)}',
+          // Contraentrega: cobra los productos y el domicilio.
+          ' · Cobrar al cliente ${formatoCop(entrega.total + entrega.tarifa)}',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5, color: t.textoGris),
         ),
@@ -494,10 +495,13 @@ class _EntregaCompletada extends StatelessWidget {
           radio: 20,
           child: Column(
             children: [
-              _Linea('Total del pedido', formatoCop(finalizada.total)),
+              _Linea('Productos', formatoCop(finalizada.total)),
               const SizedBox(height: 10),
-              _Linea('Tarifa del viaje', formatoCop(finalizada.tarifa),
+              _Linea('Domicilio (tu ganancia)', formatoCop(finalizada.tarifa),
                   negrita: true),
+              const SizedBox(height: 10),
+              _Linea('Cobrado al cliente',
+                  formatoCop(finalizada.total + finalizada.tarifa)),
               if ((finalizada.direccionEntrega ?? '').isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Container(

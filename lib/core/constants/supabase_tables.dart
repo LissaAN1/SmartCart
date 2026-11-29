@@ -114,6 +114,10 @@ class SupabaseFunctions {
   static const canjearIncentivo = 'canjear_incentivo';
   static const misCanjes = 'mis_canjes';
 
+  /// Ofertas reales del Home y de la pestaña "Ofertas" del cliente. Ver
+  /// docs/sql/sprint3_ofertas_home.sql.
+  static const ofertasCerca = 'ofertas_cerca';
+
   /// HU-27: la bandeja de reportes disputados o sospechosos del administrador
   /// y sus acciones. Ver docs/sql/sprint3_hu27.sql.
   static const reportesAModerar = 'reportes_a_moderar';
@@ -343,6 +347,19 @@ class SupabaseColumns {
   static const movimientoMotivo = 'motivo';
   static const movimientoCreadoEn = 'creado_en';
 
+  // Columnas que devuelve ofertas_cerca (ofertas del Home del cliente)
+  static const ofertaHomeClave = 'clave';
+  static const ofertaHomeProducto = 'id_producto';
+  static const ofertaHomeNombre = 'nombre';
+  static const ofertaHomeMarca = 'marca';
+  static const ofertaHomeCategoria = 'categoria';
+  static const ofertaHomeFoto = 'foto_url';
+  static const ofertaHomeComercioId = 'id_comercio';
+  static const ofertaHomeComercio = 'comercio';
+  static const ofertaHomePrecio = 'precio';
+  static const ofertaHomePrecioNormal = 'precio_normal';
+  static const ofertaHomeDistancia = 'distancia_m';
+
   // Columnas que devuelven incentivos_disponibles, canjear_incentivo y
   // mis_canjes (HU-26)
   static const incentivoId = 'id_incentivo';
@@ -375,6 +392,9 @@ class SupabaseColumns {
   static const lineaServicio = 'tipo_servicio';
   static const lineaPrecio = 'precio';
   static const lineaDisponible = 'disponible';
+  /// Domicilio contraentrega si el cliente pide entrega (null si el
+  /// comercio no la ofrece o el cliente no ha guardado su ubicación).
+  static const lineaDomicilio = 'domicilio';
 
   // Columnas que devuelve confirmar_compra (HU-20)
   static const compraOrdenId = 'id_orden';
@@ -383,6 +403,7 @@ class SupabaseColumns {
   static const compraComercio = 'comercio';
   static const compraTipoEntrega = 'tipo_entrega';
   static const compraTotal = 'total';
+  static const compraDomicilio = 'domicilio';
 
   // Columnas que devuelve mis_ordenes (HU-20 y HU-25)
   static const ordenId = 'id_orden';
@@ -395,6 +416,8 @@ class SupabaseColumns {
   static const ordenTieneRepartidor = 'tiene_repartidor';
   static const ordenCalificadaComercio = 'calificada_comercio';
   static const ordenCalificadaRepartidor = 'calificada_repartidor';
+  /// Lo devuelven ordenes_cliente y detalle_orden (HU-23).
+  static const ordenDomicilio = 'domicilio';
 
   // Columnas propias de ordenes_de_mi_comercio y claves de
   // resumen_ordenes_comercio (HU-21).

@@ -55,10 +55,24 @@ class AvisoNotificaciones extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<NotificacionesBloc, NotificacionesState>(
-      listenWhen: (previous, current) =>
-          previous.porMostrar.isEmpty && current.porMostrar.isNotEmpty,
-      listener: (context, state) => _mostrar(context, state.porMostrar),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<NotificacionesBloc, NotificacionesState>(
+          listenWhen: (previous, current) =>
+              previous.porMostrar.isEmpty && current.porMostrar.isNotEmpty,
+          listener: (context, state) => _mostrar(context, state.porMostrar),
+        ),
+        // La campana no encontró avisos nuevos: lo decimos para que el toque
+        // no quede sin respuesta.
+        BlocListener<NotificacionesBloc, NotificacionesState>(
+          listenWhen: (previous, current) =>
+              previous.revisiones != current.revisiones &&
+              current.resultadoRevision != null,
+          listener: (context, state) => ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(state.resultadoRevision!))),
+        ),
+      ],
       child: child,
     );
   }

@@ -12,8 +12,12 @@ class Orden {
   final EstadoOrden estado;
   final TipoEntrega tipoEntrega;
 
-  /// Total en pesos (COP).
+  /// Total de los productos en pesos (COP): la venta del comercio.
   final int total;
+
+  /// El domicilio contraentrega que el cliente paga al recibir; 0 en una
+  /// recogida (y en las órdenes anteriores al domicilio).
+  final int domicilio;
   final DateTime creadoEn;
 
   /// La entrega ya tiene repartidor asignado (HU-22).
@@ -41,6 +45,7 @@ class Orden {
     required this.tipoEntrega,
     required this.total,
     required this.creadoEn,
+    this.domicilio = 0,
     this.tieneRepartidor = false,
     this.calificadaComercio = false,
     this.calificadaRepartidor = false,
@@ -48,6 +53,9 @@ class Orden {
     this.cerradaEn,
     this.productos = 0,
   });
+
+  /// Lo que el cliente paga: los productos más el domicilio.
+  int get totalAPagar => total + domicilio;
 
   /// Solo una orden completada se califica, y una sola vez.
   bool get puedeCalificarComercio => estado.completada && !calificadaComercio;
@@ -64,7 +72,12 @@ class OrdenGenerada {
   final String idComercio;
   final String comercio;
   final TipoEntrega tipoEntrega;
+
+  /// Total de los productos.
   final int total;
+
+  /// El domicilio que se paga al recibir; `null` en una recogida.
+  final int? domicilio;
 
   /// La lista de compra de este comercio.
   final List<LineaCompra> lineas;
@@ -79,8 +92,12 @@ class OrdenGenerada {
     required this.comercio,
     required this.tipoEntrega,
     required this.total,
+    this.domicilio,
     this.lineas = const [],
   });
+
+  /// Lo que el cliente paga por esta orden.
+  int get totalAPagar => total + (domicilio ?? 0);
 
   OrdenGenerada conLineas(List<LineaCompra> lineas) => OrdenGenerada(
         id: id,
@@ -89,6 +106,7 @@ class OrdenGenerada {
         comercio: comercio,
         tipoEntrega: tipoEntrega,
         total: total,
+        domicilio: domicilio,
         lineas: lineas,
       );
 }
@@ -106,4 +124,7 @@ class ComprobanteCompra {
   });
 
   int get total => ordenes.fold(0, (suma, o) => suma + o.total);
+
+  /// Los productos más los domicilios: lo que el cliente paga en total.
+  int get totalAPagar => ordenes.fold(0, (suma, o) => suma + o.totalAPagar);
 }

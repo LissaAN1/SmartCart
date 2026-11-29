@@ -59,9 +59,11 @@ begin
   returning id_compra into v_compra;
 
   -- Dos entregas listas para recoger (como las dejaría la HU-21).
+  -- La primera ya trae el domicilio que el cliente aceptó al comprar (HU-20);
+  -- la segunda es como las anteriores al domicilio contraentrega.
   insert into public.orden (id_compra, id_comercio, id_cliente, tipo_entrega,
-                            direccion_entrega, total)
-  values (v_compra, v_comercio, v_cliente, 'entrega', 'Calle 1 # 2-3', 20000)
+                            direccion_entrega, total, tarifa_entrega)
+  values (v_compra, v_comercio, v_cliente, 'entrega', 'Calle 1 # 2-3', 20000, 4200)
   returning id_orden into v_orden;
   insert into public.orden_item (id_orden, nombre, cantidad, precio_unitario)
   values (v_orden, 'Arroz de prueba', 2, 10000);
@@ -115,6 +117,14 @@ begin
   perform public.cambiar_disponibilidad(true);
   perform public.pruebas_log('OK B2: sin disponibilidad no ve ni acepta solicitudes');
 
+  -- El repartidor ve el domicilio que pagará el cliente; la orden antigua,
+  -- uno calculado con la misma fórmula.
+  if (select tarifa from public.solicitudes_entrega() where id_orden = v_orden) <> 4200
+     or (select tarifa from public.solicitudes_entrega() where id_orden = v_otra) < 3000 then
+    raise exception 'FALLO B2b: la solicitud no muestra el domicilio de la orden';
+  end if;
+  perform public.pruebas_log('OK B2b: la solicitud muestra el domicilio que el cliente aceptó al comprar');
+
   -- Escenario 1: acepta y la orden queda a su nombre.
   perform public.aceptar_entrega(v_orden);
   select count(*) into v_rows from public.orden
@@ -127,6 +137,11 @@ begin
     raise exception 'FALLO B3: la entrega aceptada no aparece en curso';
   end if;
   perform public.pruebas_log('OK B3: aceptar asigna la orden y la deja en curso');
+
+  if (select tarifa from public.entrega_en_curso() where id_orden = v_orden) <> 4200 then
+    raise exception 'FALLO B3b: aceptar cambió el domicilio acordado con el cliente';
+  end if;
+  perform public.pruebas_log('OK B3b: aceptar no cambia el domicilio acordado con el cliente');
 
   -- El código no se lee directo.
   begin

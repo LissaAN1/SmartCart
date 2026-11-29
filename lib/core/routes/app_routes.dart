@@ -69,6 +69,9 @@ abstract final class AppRoutes {
   /// HU-17: el carrito del cliente. Recibe un `ClienteBlocs`.
   static const carrito = '/cliente/carrito';
 
+  /// Ofertas reales del cliente (pestaña "Ofertas" y "Ver todas" del Home).
+  static const ofertas = '/cliente/ofertas';
+
   /// HU-17: favoritos del cliente (productos y comercios). Recibe un
   /// `ClienteBlocs`.
   static const favoritos = '/cliente/favoritos';

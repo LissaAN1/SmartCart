@@ -11,7 +11,7 @@ Rama `feat/hu18-alternativas-carrito`. Rutas relativas a la raíz del proyecto.
 
 | `sprint3_hu18.sql` + `pruebas_hu18_ofertas.sql` en Supabase (28 nov) | Las 10 pruebas en `OK` a la primera |
 
-**No ejecutado:** la prueba en Android con datos reales.
+**Prueba en el dispositivo:** se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
 
 ## 2. Escenarios del backlog y su verificación
 

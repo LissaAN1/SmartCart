@@ -641,6 +641,28 @@ class _Resumen extends StatelessWidget {
                 ),
                 Divider(height: 24, color: t.borde),
               ],
+              // HU-20: el domicilio contraentrega, que se paga al recibir.
+              if (detalle.orden.domicilio > 0) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Domicilio (se paga al recibir)',
+                        style: TextStyle(fontSize: 14, color: t.texto),
+                      ),
+                    ),
+                    Text(
+                      formatoCop(detalle.orden.domicilio),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: t.texto,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
               Row(
                 children: [
                   Expanded(
@@ -654,7 +676,7 @@ class _Resumen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    formatoCop(detalle.orden.total),
+                    formatoCop(detalle.orden.totalAPagar),
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,

@@ -41,7 +41,7 @@ class ColaboradorPerfilScreen extends StatelessWidget {
     return PantallaRol(
       tema: t,
       navItems: navColaborador(),
-      tabActiva: 3,
+      tabActiva: 2,
       onTab: onTab,
       // El perfil es una pestaña del shell, no una ruta apilada: "atrás"
       // vuelve a la pestaña Home en lugar de intentar cerrar la pantalla.
@@ -95,25 +95,13 @@ class ColaboradorPerfilScreen extends StatelessWidget {
                   titulo: 'Reportes por confirmar',
                   subtitulo: 'Ayuda a validar precios dudosos',
                   onTap: onPorConfirmar ?? () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.share_outlined,
-                  titulo: 'Referir a un amigo',
-                  onTap: () => mostrarProximamente(context)),
             ],
           ),
 
-          // ══ CONFIGURACIÓN ══
-          const TituloSeccion(titulo: 'CONFIGURACIÓN'),
+          // ══ CUENTA ══
+          const TituloSeccion(titulo: 'CUENTA'),
           GrupoMenu(
             items: [
-              ItemMenu(
-                  icono: Icons.settings_outlined,
-                  titulo: 'Ajustes de cuenta',
-                  onTap: () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.help_outline,
-                  titulo: 'Ayuda y Soporte',
-                  onTap: () => mostrarProximamente(context)),
               ItemMenu(
                 icono: Icons.logout,
                 titulo: 'Cerrar sesión',

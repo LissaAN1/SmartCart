@@ -64,5 +64,5 @@ Mismas capas que el resto del proyecto: la presentación pide casos de uso, los 
 ## 7. Pendiente
 
 - **Verificación:** `flutter test` pasa las 1347 pruebas (con `--concurrency=1`) y `flutter analyze` no reporta errores.
-- **Base de datos:** el SQL y sus pruebas no se han ejecutado en Supabase.
-- **Dispositivo:** no se ha probado en Android.
+- **Base de datos:** el SQL ya se ejecutó en Supabase y `pruebas_hu26_politicas.sql` dio sus 23 filas en `OK` (29 de noviembre de 2026).
+- **Dispositivo:** la prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.

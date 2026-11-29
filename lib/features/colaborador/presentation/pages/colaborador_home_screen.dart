@@ -1,10 +1,11 @@
-// lib/src/features/colaborador/ui/screens/colaborador_home_screen.dart
-// Home del COLABORADOR. Solo UI con datos de ejemplo.
+// Home del COLABORADOR: puntos y nivel reales (HU-16), canje (HU-26) y los
+// últimos reportes (HU-14 y HU-15).
 import 'package:flutter/material.dart';
 import '../../../../core/ui/roles/roles_ui.dart';
 import '../widgets/colaborador_widgets.dart';
 import 'package:smartcart/components/error_message.dart';
 import 'package:smartcart/features/auth/domain/entities/collaborator_stats.dart';
+import 'package:smartcart/features/puntos/domain/entities/resumen_puntos.dart';
 import 'package:smartcart/features/puntos/domain/nivel_colaborador.dart';
 import 'package:smartcart/features/reportes/domain/entities/mi_reporte.dart';
 import 'package:smartcart/features/reportes/presentation/widgets/reporte_historial_item.dart';
@@ -31,9 +32,19 @@ class ColaboradorHomeScreen extends StatelessWidget {
   final CollaboratorStats stats;
   final VoidCallback? onVerPuntos;
 
+  /// HU-16 y HU-26: el resumen leído de la base, con los puntos acumulados.
+  /// El nivel y su progreso salen de los acumulados y no del saldo, porque
+  /// canjear puntos baja el saldo pero no el nivel. Mientras no llega se
+  /// usan [stats].
+  final ResumenPuntos? resumen;
+
   /// HU-26: abre los incentivos que se canjean por puntos. Sin él avisa
   /// "próximamente".
   final VoidCallback? onCanjear;
+
+  /// HU-21 y HU-23: la campana vuelve a revisar los avisos sin leer. Sin él
+  /// avisa "próximamente".
+  final VoidCallback? onAvisos;
 
   /// Cuántos reportes se muestran en el Home; el resto está en el historial.
   static const reportesEnHome = 3;
@@ -50,17 +61,17 @@ class ColaboradorHomeScreen extends StatelessWidget {
     this.onVerHistorial,
     this.stats = CollaboratorStats.initial,
     this.onVerPuntos,
+    this.resumen,
     this.onCanjear,
+    this.onAvisos,
   });
-
-  static const _misiones = [
-    (titulo: 'Verifica precios de lácteos', tienda: 'Éxito Calle 80', km: '1.2 km', pts: 150, hechos: 2, total: 5),
-    (titulo: 'Fotografía la góndola de café', tienda: 'Carulla Calle 85', km: '2.4 km', pts: 90, hechos: 0, total: 3),
-    (titulo: 'Confirma ofertas de aseo', tienda: 'D1 Chapinero', km: '0.8 km', pts: 60, hechos: 1, total: 4),
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final r = resumen;
+    final nivel = r?.nivel ?? NivelColaborador.desdeNumero(stats.level);
+    final saldo = r?.saldo ?? stats.points;
+    final progreso = r?.progreso ?? nivel.progreso(stats.points);
     return PantallaRol(
       tema: TemaRol.colaborador,
       navItems: navColaborador(),
@@ -69,9 +80,9 @@ class ColaboradorHomeScreen extends StatelessWidget {
       barraSuperior: EncabezadoSaludo(
         nombre: nombre,
         acciones: [
-          BotonCircular(icono: Icons.search, onTap: () => mostrarProximamente(context)),
           BotonCircular(
-              icono: Icons.notifications_none, conPunto: true, onTap: () => mostrarProximamente(context)),
+              icono: Icons.notifications_none,
+              onTap: onAvisos ?? () => mostrarProximamente(context)),
         ],
       ),
       cuerpo: ListView(
@@ -82,15 +93,10 @@ class ColaboradorHomeScreen extends StatelessWidget {
           GestureDetector(
             onTap: onVerPuntos,
             child: TarjetaPuntos(
-              puntos: stats.points,
-              nivel:
-                  'Nivel ${NivelColaborador.desdeNumero(stats.level).nombre}',
-              siguienteNivel: NivelColaborador.desdePuntos(stats.points)
-                      .siguiente
-                      ?.nombre ??
-                  'el nivel máximo',
-              progreso:
-                  NivelColaborador.desdePuntos(stats.points).progreso(stats.points),
+              puntos: saldo,
+              nivel: 'Nivel ${nivel.nombre}',
+              siguienteNivel: nivel.siguiente?.nombre ?? 'el nivel máximo',
+              progreso: progreso,
               onCanjear: onCanjear ?? () => mostrarProximamente(context),
             ),
           ),
@@ -118,25 +124,6 @@ class ColaboradorHomeScreen extends StatelessWidget {
               ),
             ],
           ),
-
-          // ══ MISIONES ══
-          TituloSeccion(
-            titulo: 'MISIONES CERCA DE TI',
-            accion: 'Ver todas',
-            onAccion: () => mostrarProximamente(context),
-          ),
-          for (final m in _misiones) ...[
-            MisionCard(
-              titulo: m.titulo,
-              tienda: m.tienda,
-              distancia: m.km,
-              recompensa: m.pts,
-              completados: m.hechos,
-              total: m.total,
-              onTap: () => mostrarProximamente(context),
-            ),
-            const SizedBox(height: 12),
-          ],
 
           // ══ ÚLTIMOS REPORTES ══
           TituloSeccion(

@@ -16,6 +16,9 @@
 --      destinatario (comercio o repartidor), solo de órdenes completadas.
 --      El promedio queda en usuario.calificacion_promedio.
 --   4. mis_ordenes(): las órdenes del cliente, paginadas.
+--   5. El domicilio contraentrega: tarifa_entrega() y domicilio_para().
+--      La vista previa lo muestra por comercio y confirmar_compra() lo
+--      guarda en orden.tarifa_entrega de cada orden con entrega.
 -- Las pruebas están en pruebas_hu20_hu25_politicas.sql.
 --
 -- ESTADOS DE LA ORDEN (la HU-21 define las transiciones entre ellos):
@@ -82,6 +85,18 @@ alter table public.orden add constraint orden_direccion_check
 
 alter table public.orden drop constraint if exists orden_total_check;
 alter table public.orden add constraint orden_total_check check (total > 0);
+
+
+-- Domicilio contraentrega. Lo calcula la base al confirmar la compra, el
+-- cliente lo ve antes de confirmar, queda en la orden y se paga al recibir,
+-- junto con los productos. Es lo que gana el repartidor (HU-22). El total de
+-- la orden sigue siendo solo de productos: es la venta del comercio (HU-21).
+alter table public.orden add column if not exists tarifa_entrega integer;
+
+alter table public.orden drop constraint if exists orden_tarifa_entrega_check;
+alter table public.orden add constraint orden_tarifa_entrega_check
+  check (tarifa_entrega is null
+         or (tipo_entrega = 'entrega' and tarifa_entrega >= 0));
 
 create index if not exists orden_cliente_idx
   on public.orden (id_cliente, creado_en desc);
@@ -210,9 +225,52 @@ $$;
 
 revoke all on function public.lineas_compra(jsonb) from public, anon, authenticated;
 
+-- Domicilio en COP: $3.000 de base más $800 por kilómetro entre el comercio
+-- y el cliente, redondeado a la centena. Si el comercio no guardó su
+-- ubicación, la base. El backlog no la define: la fijamos nosotros y se
+-- cambia solo aquí (la usa también sprint3_hu22.sql).
+create or replace function public.tarifa_entrega(p_metros double precision)
+returns integer
+language sql
+immutable
+as $$
+  select case
+    when p_metros is null then 3000
+    else (round((3000 + p_metros / 1000.0 * 800) / 100.0) * 100)::integer
+  end;
+$$;
+
+-- Interna: el domicilio desde la ubicación guardada de quien llama (HU-19)
+-- hasta el comercio. Sin ubicación guardada no hay domicilio que calcular.
+create or replace function public.domicilio_para(p_id_comercio uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.tarifa_entrega(
+           case when c.latitud is null or c.longitud is null then null
+                else public.distancia_metros(
+                       c.latitud::double precision, c.longitud::double precision,
+                       u.latitud, u.longitud)
+           end)
+    from public.ubicacion_cliente u
+    join public.comercio c on c.id_comercio = p_id_comercio
+   where u.id_usuario = auth.uid();
+$$;
+
+revoke all on function public.domicilio_para(uuid) from public, anon, authenticated;
+
+
 
 -- Lo que la app muestra antes de confirmar: por cada línea, el comercio, lo
--- que ofrece (recogida, entrega o ambos) y el precio de hoy.
+-- que ofrece (recogida, entrega o ambos), el precio de hoy y el domicilio si
+-- el cliente pide entrega (null si el comercio no la ofrece o si el cliente
+-- todavía no guardó su ubicación).
+-- Cambió de columnas (se agregó domicilio): por eso se borra antes.
+drop function if exists public.previsualizar_compra(jsonb);
+
 create or replace function public.previsualizar_compra(p_lineas jsonb)
 returns table (
   id_producto   uuid,
@@ -223,7 +281,8 @@ returns table (
   comercio      text,
   tipo_servicio text,
   precio        integer,
-  disponible    boolean
+  disponible    boolean,
+  domicilio     integer
 )
 language plpgsql
 stable
@@ -239,7 +298,11 @@ begin
     raise exception 'Tu carrito está vacío. Agrega productos para continuar.';
   end if;
 
-  return query select * from public.lineas_compra(p_lineas);
+  return query
+    select l.*,
+           case when l.tipo_servicio in ('entrega', 'ambos')
+                then public.domicilio_para(l.id_comercio) end
+      from public.lineas_compra(p_lineas) l;
 end;
 $$;
 
@@ -249,6 +312,8 @@ grant execute on function public.previsualizar_compra(jsonb) to authenticated;
 
 -- Genera la compra con una orden por cada comercio, todo o nada.
 drop function if exists public.confirmar_compra(jsonb, jsonb);
+-- Cambió de columnas (se agregó domicilio).
+drop function if exists public.confirmar_compra(jsonb, jsonb, uuid[]);
 
 create or replace function public.confirmar_compra(
   p_lineas             jsonb,
@@ -262,7 +327,8 @@ returns table (
   id_comercio  uuid,
   comercio     text,
   tipo_entrega text,
-  total        integer
+  total        integer,
+  domicilio    integer
 )
 language plpgsql
 security definer
@@ -277,6 +343,7 @@ declare
   v_tipo      text;
   v_resueltas jsonb;
   v_ubicacion public.ubicacion_cliente%rowtype;
+  v_domicilio integer;
   g           record;
 begin
   if auth.uid() is null or not public.es_cliente() then
@@ -359,15 +426,19 @@ begin
       raise exception 'Configura tu ubicación antes de pedir entrega a domicilio.';
     end if;
 
+    -- El domicilio se fija al confirmar: es el que el cliente vio y aceptó.
+    v_domicilio := case when v_tipo = 'entrega'
+                        then public.domicilio_para(g.id_comercio) end;
+
     insert into public.orden
       (id_compra, id_comercio, id_cliente, tipo_entrega, direccion_entrega,
-       latitud_entrega, longitud_entrega, total)
+       latitud_entrega, longitud_entrega, total, tarifa_entrega)
     values
       (v_compra, g.id_comercio, auth.uid(), v_tipo,
        case when v_tipo = 'entrega' then v_ubicacion.direccion end,
        case when v_tipo = 'entrega' then v_ubicacion.latitud end,
        case when v_tipo = 'entrega' then v_ubicacion.longitud end,
-       g.subtotal)
+       g.subtotal, v_domicilio)
     returning orden.id_orden, orden.numero into v_orden, v_numero;
 
     insert into public.orden_item
@@ -379,7 +450,7 @@ begin
      where l.id_comercio = g.id_comercio;
 
     return query select v_compra, v_orden, v_numero, g.id_comercio,
-                        g.nombre::text, v_tipo, g.subtotal;
+                        g.nombre::text, v_tipo, g.subtotal, v_domicilio;
   end loop;
 
   -- Lo comprado sale del carrito (solo el de quien compra).

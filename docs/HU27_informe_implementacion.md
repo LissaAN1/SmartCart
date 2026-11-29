@@ -2,6 +2,8 @@
 
 Informe de implementación. Rama: `feat/hu27-moderacion-reportes`, creada desde `develop`. Rutas relativas a la raíz del proyecto.
 
+> **Actualización al cierre del Sprint 3 (30 de noviembre de 2026).** La pestaña **Reportes** del administrador también abre la bandeja de moderación (antes decía "Pantalla aún no disponible"). Ver el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3).
+
 ## 1. Objetivo
 
 > Como administrador, quiero revisar reportes de precios disputados o sospechosos, para mantener la calidad de la información de la plataforma. (Sprint Backlog 3, HU-27, 1 punto, Could.)
@@ -72,5 +74,5 @@ Mismas capas que el resto del proyecto: la presentación pide casos de uso, los 
 ## 8. Pendiente
 
 - **Verificación:** `flutter test` pasa las 1352 pruebas (con `--concurrency=1`) y `flutter analyze` no reporta errores.
-- **Base de datos:** el SQL y sus pruebas no se han ejecutado en Supabase.
-- **Dispositivo:** no se ha probado en Android.
+- **Base de datos:** el SQL ya se ejecutó en Supabase y `pruebas_hu27_politicas.sql` dio sus 26 filas en `OK` (29 de noviembre de 2026), incluidas la resta de 5 al rechazar y de 10 al sancionar.
+- **Dispositivo:** la prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.

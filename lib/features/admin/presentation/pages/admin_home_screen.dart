@@ -82,20 +82,6 @@ class AdminHomeScreen extends StatelessWidget {
             subtitulo: 'Revisión de productos reportados',
             onTap: onAbrirModeracion ?? () => mostrarProximamente(context),
           ),
-          const SizedBox(height: 12),
-          AccesoRapidoCard(
-            icono: Icons.error_outline,
-            titulo: 'Quejas',
-            subtitulo: 'Gestión de reclamos activos',
-            onTap: () => mostrarProximamente(context),
-          ),
-          const SizedBox(height: 12),
-          AccesoRapidoCard(
-            icono: Icons.card_giftcard,
-            titulo: 'Incentivos',
-            subtitulo: 'Configuración de puntos y niveles',
-            onTap: () => mostrarProximamente(context),
-          ),
           const SizedBox(height: 24),
 
           // ══ ACCIÓN REQUERIDA ══

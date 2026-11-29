@@ -36,6 +36,10 @@ class ComercioHomeScreen extends StatelessWidget {
   final VoidCallback? onVerOrdenes;
   final ValueChanged<OrdenComercio>? onAbrirOrden;
 
+  /// HU-21: la campana vuelve a revisar los avisos sin leer (por ejemplo,
+  /// "Nueva orden"). Sin él avisa "próximamente".
+  final VoidCallback? onAvisos;
+
   const ComercioHomeScreen({
     super.key,
     this.onTab,
@@ -50,6 +54,7 @@ class ComercioHomeScreen extends StatelessWidget {
     this.onReintentarOrdenes,
     this.onVerOrdenes,
     this.onAbrirOrden,
+    this.onAvisos,
   });
 
   @override
@@ -65,7 +70,8 @@ class ComercioHomeScreen extends StatelessWidget {
         acciones: [
           IconButton(
             icon: Icon(Icons.notifications_none, color: t.texto),
-            onPressed: () => mostrarProximamente(context),
+            tooltip: 'Avisos',
+            onPressed: onAvisos ?? () => mostrarProximamente(context),
           ),
           Padding(
             padding: const EdgeInsets.only(left: 4),

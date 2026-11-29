@@ -90,7 +90,7 @@ En el SQL Editor: `select * from public.ubicacion_cliente;`.
 
 ## 7. Pendientes y limitaciones
 
-- El SQL ya se ejecutó en Supabase y sus 16 pruebas dan `OK`. **Falta probarla en un dispositivo Android**: las pruebas de Flutter usan dobles para el GPS, el geocodificador y el mapa.
+- El SQL ya se ejecutó en Supabase y sus 16 pruebas dan `OK`. Las pruebas de Flutter usan dobles para el GPS, el geocodificador y el mapa; la prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
 - La geocodificación depende del servicio del teléfono: en emuladores sin Google Play puede no encontrar direcciones, y en Windows no está disponible.
 - El mapa necesita internet para las teselas; sin conexión se ve el fondo, el círculo y los puntos, sin calles.
 - El encabezado del Home todavía no muestra la dirección guardada (lo haría leer la ubicación al abrir el Home).

@@ -2,6 +2,8 @@
 
 Informe de implementación. Rama: `feat/hu13-detalle-precio`, creada desde `feat/hu17-carrito-compras-favoritos` porque necesita los precios (HU-11), el detalle del producto (HU-12) y el carrito y los favoritos (HU-17). Rutas relativas a la raíz del proyecto.
 
+> **Actualización al cierre del Sprint 3 (30 de noviembre de 2026).** Lo que este informe deja para después ya existe: la HU-15 valida los reportes de los colaboradores y publica sus precios con la fuente Comunidad; la HU-18 muestra la fuente, la fecha y la confianza de cada precio en el detalle de las alternativas, y la HU-27 revisa los reportes de precio incorrecto. Lo que sigue es el informe tal como lo escribimos al cerrar la HU-13.
+
 ## 1. Objetivo
 
 > Como cliente, quiero ver, en cada precio, su fuente, su fecha de actualización y su nivel de confianza, para saber qué tan confiable es la información con la que decido. (Product Backlog, HU-13, 3 puntos.)

@@ -108,7 +108,7 @@ class PedidoDisponibleCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Comercio + tarifa
+          // Comercio + domicilio que cobra al entregar
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -148,7 +148,7 @@ class PedidoDisponibleCard extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                             color: t.primario)),
                     const SizedBox(height: 4),
-                    Text('TARIFA ESTIMADA',
+                    Text('DOMICILIO',
                         style: TextStyle(fontSize: 10.5, color: t.textoGris)),
                   ],
                 ),

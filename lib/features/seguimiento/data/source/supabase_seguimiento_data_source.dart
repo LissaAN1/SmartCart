@@ -159,6 +159,7 @@ class SupabaseSeguimientoDataSource {
         tipoEntrega: TipoEntrega.fromDbName(
             row[SupabaseColumns.ordenTipoEntrega] as String?),
         total: parseInt(row[SupabaseColumns.ordenTotal]) ?? 0,
+        domicilio: parseInt(row[SupabaseColumns.ordenDomicilio]) ?? 0,
         creadoEn: _fecha(row[SupabaseColumns.ordenCreadoEn]) ?? DateTime.now(),
         actualizadoEn: _fecha(row[SupabaseColumns.ordenActualizadoEn]),
         cerradaEn: _fecha(row[SupabaseColumns.ordenCerradaEn]),

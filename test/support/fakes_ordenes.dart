@@ -98,6 +98,11 @@ class FakeComprasRepository implements ComprasRepository {
   /// Las órdenes del cliente, de la más reciente a la más antigua.
   final ordenes = <Orden>[];
 
+  /// El domicilio que calcularía la base por comercio (id → pesos). Solo
+  /// se aplica a los comercios que ofrecen entrega; vacío simula un cliente
+  /// sin ubicación guardada.
+  final domicilios = <String, int>{};
+
   Object? previsualizarError;
   Object? confirmarError;
   Object? ordenesError;
@@ -125,6 +130,9 @@ class FakeComprasRepository implements ComprasRepository {
             idComercio: previa.idComercio,
             establecimiento: previa.establecimiento,
             servicio: previa.servicio,
+            domicilio: previa.servicio == ServicioComercio.recogida
+                ? null
+                : domicilios[previa.idComercio],
             linea: LineaCompra(
               idProducto: l.idProducto,
               nombre: previa.linea.nombre,
@@ -166,6 +174,8 @@ class FakeComprasRepository implements ComprasRepository {
         comercio: nombres[e.key]!,
         tipoEntrega: eleccion.tipo,
         total: e.value,
+        domicilio:
+            eleccion.tipo == TipoEntrega.entrega ? domicilios[e.key] : null,
       );
       generadas.add(orden);
       ordenes.insert(

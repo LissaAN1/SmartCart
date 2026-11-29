@@ -11,7 +11,7 @@ Rama `feat/hu28-estadisticas-admin`. Rutas relativas a la raíz del proyecto.
 
 | `sprint3_hu28.sql` + `pruebas_hu28_estadisticas.sql` en Supabase (28 nov) | Las 11 pruebas en `OK` a la primera |
 
-**No ejecutado:** la prueba en Android.
+**Prueba en el dispositivo:** se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
 
 ## 2. Escenarios del backlog y su verificación
 

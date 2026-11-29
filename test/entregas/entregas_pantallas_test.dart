@@ -115,6 +115,8 @@ void main() {
       expect(find.text('Mercado Local Centro'), findsOneWidget);
       expect(find.text('ORDEN #SC-4029'), findsOneWidget);
       expect(find.text(r'$ 4.000'), findsOneWidget);
+      // El domicilio que pagará el cliente al recibir (HU-20).
+      expect(find.text('DOMICILIO'), findsNWidgets(2));
       expect(find.text('1.2 km'), findsOneWidget);
       expect(find.text('4 min'), findsOneWidget);
       expect(find.text('Panadería La Estancia'), findsOneWidget);
@@ -215,6 +217,8 @@ void main() {
       expect(e.repo.actual?.estado, EstadoOrden.enCamino);
       expect(find.text('Confirmar entrega'), findsOneWidget);
       expect(find.text('Recogido · 9:30 AM'), findsOneWidget);
+      // Contraentrega: los productos ($ 17.100) más el domicilio ($ 4.000).
+      expect(find.textContaining(r'Cobrar al cliente $ 21.100'), findsOneWidget);
       // El aviso de la recogida se va solo y deja libre el botón.
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
@@ -247,6 +251,9 @@ void main() {
       expect(find.text('¡Entrega completada!'), findsOneWidget);
       expect(find.text(r'$ 4.000 COP'), findsOneWidget);
       expect(find.text('24 min'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Cobrado al cliente'), 200);
+      expect(find.text('Domicilio (tu ganancia)'), findsOneWidget);
+      expect(find.text(r'$ 21.100'), findsOneWidget);
 
       // Volver al inicio: el resumen ya cuenta la entrega.
       await tester.scrollUntilVisible(find.text('Volver al inicio'), 200);

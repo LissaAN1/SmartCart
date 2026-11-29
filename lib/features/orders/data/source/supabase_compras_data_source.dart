@@ -82,6 +82,7 @@ class SupabaseComprasDataSource {
         servicio: ServicioComercio.fromDbName(
           row[SupabaseColumns.lineaServicio] as String?,
         ),
+        domicilio: (row[SupabaseColumns.lineaDomicilio] as num?)?.toInt(),
         linea: _toLinea(row),
       );
 
@@ -109,6 +110,7 @@ class SupabaseComprasDataSource {
         row[SupabaseColumns.compraTipoEntrega] as String?,
       ),
       total: (row[SupabaseColumns.compraTotal] as num).toInt(),
+      domicilio: (row[SupabaseColumns.compraDomicilio] as num?)?.toInt(),
     );
   }
 

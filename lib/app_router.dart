@@ -107,6 +107,8 @@ import 'package:smartcart/features/ubicacion/presentation/bloc/ubicacion_bloc.da
 import 'package:smartcart/features/ubicacion/presentation/pages/mapa_comercios_page.dart';
 import 'package:smartcart/features/session/ui/bloc/session_bloc.dart';
 import 'package:smartcart/features/session/ui/bloc/session_event.dart';
+import 'package:smartcart/features/ofertas/domain/entities/oferta_cercana.dart';
+import 'package:smartcart/features/ofertas/presentation/pages/ofertas_page.dart';
 
 /// BLoC no es una pantalla ni una base de datos. 
 /// Es un componente que administra la lógica y los cambios de estado de una funcionalidad.
@@ -186,6 +188,16 @@ abstract final class AppRouter {
                     ? () => sl<PaginatedBloc<MiReporte>>(
                           param1: ColaboradorHomeScreen.reportesEnHome,
                         )
+                    : null,
+                // Ofertas reales del Home del cliente, por categoría.
+                crearOfertas: args.role == UserRole.cliente
+                    ? (categoria) =>
+                        sl<PaginatedBloc<OfertaCercana>>(param1: categoria)
+                    : null,
+                // HU-16 y HU-26: el nivel de la tarjeta de puntos sale de los
+                // puntos acumulados, que canjear no baja.
+                crearResumenPuntos: args.role == UserRole.colaborador
+                    ? () => sl<ResumenPuntosBloc>()
                     : null,
                 // HU-22: resumen, entrega en curso y pedidos disponibles.
                 crearRepartidor: args.role == UserRole.repartidor
@@ -359,6 +371,9 @@ abstract final class AppRouter {
           ),
           child: CalificarOrdenPage(args: args),
         ),
+      AppRoutes.ofertas => args is ClienteBlocs
+          ? _conBlocsDelCliente(args, _ofertasPage())
+          : _ofertasPage(),
       AppRoutes.favoritos when args is ClienteBlocs => _conBlocsDelCliente(
           args,
           FavoritosPage(
@@ -527,6 +542,12 @@ abstract final class AppRouter {
   /// `PushBloc` solo se crea para el cliente).
   static Widget _conPushSiCliente(UserRole rol, Widget home) =>
       rol == UserRole.cliente ? AvisosPush(child: home) : home;
+
+  /// Las ofertas reales del cliente, con una lista paginada por categoría.
+  static Widget _ofertasPage() => OfertasPage(
+        crearLista: (categoria) =>
+            sl<PaginatedBloc<OfertaCercana>>(param1: categoria),
+      );
 
   static Widget _conBlocsDelCliente(ClienteBlocs blocs, Widget pagina) {
     return MultiBlocProvider(

@@ -12,7 +12,7 @@ Rama `feat/hu19-ubicacion-mapa`. Rutas relativas a la raíz del proyecto.
 
 | `sprint3_hu19.sql` + `pruebas_hu19_politicas.sql` en Supabase (28 nov) | Las 16 pruebas en `OK`. La primera ejecución falló en B1 (error 42804: `comercio.latitud` es `numeric(9,6)` en nuestra base); se corrigió con una conversión en `comercios_en_radio()` y la segunda ejecución dio todo `OK` |
 
-**No ejecutado:** `flutter build apk` y la prueba en un dispositivo Android (GPS, permiso, geocodificación y teselas reales).
+**No ejecutado en esta medición:** `flutter build apk`. La prueba en el dispositivo (GPS, permiso, geocodificación y teselas reales) se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
 
 ## 2. Criterios de aceptación y su verificación
 

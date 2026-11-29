@@ -2,15 +2,13 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/roles/roles_ui.dart';
 
-/// Pestañas del colaborador:
-/// 0 Inicio, 1 Misiones, 2 Reportar Precio, 3 Perfil, 4 Quejas.
-List<ItemNav> navColaborador({int misionesNuevas = 0}) => [
-      const ItemNav(Icons.home_outlined, 'Inicio', iconoActivo: Icons.home),
-      ItemNav(Icons.event_available_outlined, 'Misiones',
-          iconoActivo: Icons.event_available, badge: misionesNuevas),
-      const ItemNav(Icons.notification_add_outlined, 'Reportar Precio'),
-      const ItemNav(Icons.person_outline, 'Perfil', iconoActivo: Icons.person),
-      const ItemNav(Icons.sentiment_dissatisfied_outlined, 'Quejas'),
+/// Pestañas del colaborador: 0 Inicio, 1 Reportar Precio (HU-14) y 2 Perfil.
+/// Quitamos "Misiones" y "Quejas" del prototipo porque ninguna historia los
+/// cubre.
+List<ItemNav> navColaborador() => const [
+      ItemNav(Icons.home_outlined, 'Inicio', iconoActivo: Icons.home),
+      ItemNav(Icons.notification_add_outlined, 'Reportar Precio'),
+      ItemNav(Icons.person_outline, 'Perfil', iconoActivo: Icons.person),
     ];
 
 /// Tarjeta de SmartPoints con nivel y progreso al siguiente nivel.
@@ -172,95 +170,6 @@ class AccionRapida extends StatelessWidget {
           if (subtitulo != null)
             Text(subtitulo!,
                 style: TextStyle(fontSize: 12.5, color: t.textoGris)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Misión disponible para el colaborador.
-class MisionCard extends StatelessWidget {
-  final String titulo;
-  final String tienda;
-  final String distancia;
-  final int recompensa; // puntos
-  final int completados;
-  final int total;
-  final VoidCallback? onTap;
-
-  const MisionCard({
-    super.key,
-    required this.titulo,
-    required this.tienda,
-    required this.distancia,
-    required this.recompensa,
-    this.completados = 0,
-    required this.total,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final t = TemaRol.of(context);
-    final progreso = total == 0 ? 0.0 : completados / total;
-
-    return TarjetaSuave(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                    color: t.suave, borderRadius: BorderRadius.circular(12)),
-                child: Icon(Icons.flag_outlined, color: t.primario),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(titulo,
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: t.texto)),
-                    const SizedBox(height: 3),
-                    Text('$tienda • $distancia',
-                        style: TextStyle(fontSize: 12.5, color: t.textoGris)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              EtiquetaEstado.marca('+$recompensa pts'),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: progreso,
-                    minHeight: 6,
-                    backgroundColor: t.suave,
-                    valueColor: AlwaysStoppedAnimation(t.primario),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text('$completados/$total',
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: t.textoGris)),
-            ],
-          ),
         ],
       ),
     );

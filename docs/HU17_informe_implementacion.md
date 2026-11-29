@@ -2,6 +2,8 @@
 
 Informe de implementación. Rama: `feat/hu17-carrito-compras-favoritos`, creada con los cambios de la HU-14. Rutas relativas a la raíz del proyecto.
 
+> **Actualización al cierre del Sprint 3 (30 de noviembre de 2026).** Las decisiones pendientes de este informe se resolvieron en el Sprint 3: la HU-18 reconoce el mismo producto por código de barras o, si no tiene, por nombre y marca, y muestra precios y totales en el carrito; la HU-20 confirma la compra. Las tarjetas "Ofertas cerca de ti" del Home ya son promociones reales, con su botón de agregar al carrito (`docs/sql/sprint3_ofertas_home.sql`). Lo que sigue es el informe tal como lo escribimos al cerrar la HU-17.
+
 ## 1. Objetivo
 
 > Como cliente, quiero agregar productos a un carrito, ajustar las cantidades y guardar mis favoritos, para preparar mi compra y volver a ella después. (Product Backlog, HU-17, 3 puntos, Must.)
