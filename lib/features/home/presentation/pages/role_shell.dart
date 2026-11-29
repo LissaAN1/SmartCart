@@ -5,6 +5,8 @@ import 'package:smartcart/core/domain/approval_status.dart';
 import 'package:smartcart/core/routes/app_navigation.dart';
 import 'package:smartcart/core/routes/app_routes.dart';
 import 'package:smartcart/core/ui/roles/roles_ui.dart';
+import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
+import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
 import 'package:smartcart/features/admin/admin.dart';
 import 'package:smartcart/features/auth/domain/entities/profile.dart';
 import 'package:smartcart/features/cart/presentation/bloc/carrito_bloc.dart';
@@ -60,6 +62,8 @@ class RolShell extends StatefulWidget {
   /// (por ejemplo en las pruebas de navegación) el Home muestra la lista
   /// vacía.
   final RepartidorBlocs Function()? crearRepartidor;
+  /// HU-21: crea las cifras y las órdenes recientes del Home del comercio.
+  final ResumenOrdenesBloc Function()? crearResumenOrdenes;
 
   const RolShell({
     super.key,
@@ -69,6 +73,7 @@ class RolShell extends StatefulWidget {
     this.crearCliente,
     this.crearEstadisticas,
     this.crearRepartidor,
+    this.crearResumenOrdenes,
   });
 
   @override
@@ -94,6 +99,9 @@ class _RolShellState extends State<RolShell> {
   /// HU-22: el panel y los pedidos del repartidor. Se crean la primera vez
   /// que se muestra su Home (ya aprobado) y se cierran aquí.
   RepartidorBlocs? _repartidor;
+  /// HU-21: el resumen de órdenes del comercio. Se vuelve a consultar cada
+  /// vez que se abre su Home o se vuelve a él.
+  ResumenOrdenesBloc? _resumenOrdenes;
 
   @override
   void initState() {
@@ -102,7 +110,12 @@ class _RolShellState extends State<RolShell> {
     _cliente = widget.crearCliente?.call()?..iniciar();
     _estadisticas = widget.crearEstadisticas?.call();
     _consultarEstadisticas();
+    _resumenOrdenes = widget.crearResumenOrdenes?.call();
+    _consultarOrdenes();
   }
+
+  void _consultarOrdenes() =>
+      _resumenOrdenes?.add(ResumenOrdenesSolicitado());
 
   void _consultarEstadisticas() =>
       _estadisticas?.add(EstadisticasSolicitadas());
@@ -113,6 +126,7 @@ class _RolShellState extends State<RolShell> {
     _cliente?.cerrar();
     _estadisticas?.close();
     _repartidor?.cerrar();
+    _resumenOrdenes?.close();
     super.dispose();
   }
 
@@ -135,6 +149,9 @@ class _RolShellState extends State<RolShell> {
   /// Pestaña "Aprobar" del administrador (HU-24).
   static const _tabAprobarAdmin = 1;
 
+  /// Pestaña "Orden" del comercio (HU-21).
+  static const _tabOrdenesComercio = 1;
+
   /// Pestaña "Catálogo" del comercio (HU-10).
   static const _tabCatalogoComercio = 2;
 
@@ -150,6 +167,10 @@ class _RolShellState extends State<RolShell> {
   void _onTab(int i) {
     if (_tema == RolTema.admin && i == _tabAprobarAdmin) {
       _abrirAprobaciones();
+      return;
+    }
+    if (_tema == RolTema.comercio && i == _tabOrdenesComercio) {
+      _abrirOrdenesComercio();
       return;
     }
     if (_tema == RolTema.comercio && i == _tabCatalogoComercio) {
@@ -181,7 +202,10 @@ class _RolShellState extends State<RolShell> {
       return;
     }
     setState(() => _enPerfil = perfil);
-    if (!perfil) _consultarEstadisticas();
+    if (!perfil) {
+      _consultarEstadisticas();
+      _consultarOrdenes();
+    }
   }
 
   /// HU-06: abre el onboarding y, si la persona activó el modo, se queda con
@@ -199,6 +223,20 @@ class _RolShellState extends State<RolShell> {
   Future<void> _abrirAprobaciones() async {
     await Navigator.of(context).pushNamed(AppRoutes.adminSolicitudes);
     if (mounted) _consultarEstadisticas();
+  }
+
+  /// HU-21: la lista de órdenes del comercio; al volver se releen las
+  /// cifras.
+  Future<void> _abrirOrdenesComercio() async {
+    await Navigator.of(context).pushNamed(AppRoutes.ordenesComercio);
+    if (mounted) _consultarOrdenes();
+  }
+
+  /// HU-21: el detalle de una orden reciente.
+  Future<void> _abrirOrdenComercio(OrdenComercio orden) async {
+    await Navigator.of(context)
+        .pushNamed(AppRoutes.ordenComercioDetalle, arguments: orden);
+    if (mounted) _consultarOrdenes();
   }
 
   /// HU-17: el carrito, la exploración y los favoritos del cliente. Las
@@ -541,20 +579,37 @@ class _RolShellState extends State<RolShell> {
       builder: (context, state) {
         final comercio = state.comercio;
         if (comercio == null) return const SizedBox.shrink();
-        return ComercioHomeScreen(
-          onTab: _onTab,
-          nombreComercio: comercio.nombre,
-          onAbrirCatalogo: _abrirCatalogo,
-          onNuevoProducto: _nuevoProducto,
-          sinUbicacion: !comercio.tieneUbicacion,
-          ubicando: state.status == ComercioStatus.locating,
-          errorUbicacion: state.status == ComercioStatus.locationFailed
-              ? state.errorMessage
-              : null,
-          onFijarUbicacion: () =>
-              context.read<ComercioBloc>().add(ComercioUbicacionSolicitada()),
+        return _conResumenOrdenes(
+          (ordenes) => ComercioHomeScreen(
+            onTab: _onTab,
+            nombreComercio: comercio.nombre,
+            onAbrirCatalogo: _abrirCatalogo,
+            onNuevoProducto: _nuevoProducto,
+            sinUbicacion: !comercio.tieneUbicacion,
+            ubicando: state.status == ComercioStatus.locating,
+            errorUbicacion: state.status == ComercioStatus.locationFailed
+                ? state.errorMessage
+                : null,
+            onFijarUbicacion: () => context
+                .read<ComercioBloc>()
+                .add(ComercioUbicacionSolicitada()),
+            ordenes: ordenes,
+            onReintentarOrdenes: _consultarOrdenes,
+            onVerOrdenes: _abrirOrdenesComercio,
+            onAbrirOrden: _abrirOrdenComercio,
+          ),
         );
       },
+    );
+  }
+
+  /// HU-21: entrega el resumen de órdenes al Home del comercio.
+  Widget _conResumenOrdenes(Widget Function(ResumenOrdenesState?) builder) {
+    final bloc = _resumenOrdenes;
+    if (bloc == null) return builder(null);
+    return BlocBuilder<ResumenOrdenesBloc, ResumenOrdenesState>(
+      bloc: bloc,
+      builder: (context, estado) => builder(estado),
     );
   }
 

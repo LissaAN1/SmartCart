@@ -3,6 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smartcart/core/domain/approval_status.dart';
 import 'package:smartcart/core/domain/user_role.dart';
 import 'package:smartcart/core/di/injector.dart';
+import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
+import 'package:smartcart/features/orders/presentation/bloc/orden_comercio_bloc.dart';
+import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
+import 'package:smartcart/features/orders/presentation/pages/orden_comercio_detalle_page.dart';
+import 'package:smartcart/features/orders/presentation/pages/ordenes_comercio_page.dart';
 import 'package:smartcart/features/estadisticas/presentation/bloc/estadisticas_bloc.dart';
 import 'package:smartcart/features/aprobaciones/domain/entities/solicitud.dart';
 import 'package:smartcart/features/aprobaciones/presentation/bloc/decision_solicitud_bloc.dart';
@@ -151,6 +156,10 @@ abstract final class AppRouter {
               RolShell(
                 rol: args.role,
                 profile: args.profile,
+                // HU-21: órdenes reales del Home del comercio.
+                crearResumenOrdenes: args.role == UserRole.comercio
+                    ? () => sl<ResumenOrdenesBloc>()
+                    : null,
                 // HU-28: las cifras reales del panel del administrador.
                 crearEstadisticas: args.role == UserRole.administrador
                     ? () => sl<EstadisticasBloc>()
@@ -286,7 +295,19 @@ abstract final class AppRouter {
             child: const ConfirmarCompraPage(),
           ),
         ),
-      // HU-23: pestañas "En curso" / "Historial" y cuántas hay en curso.
+
+      // HU-21: órdenes del comercio y su detalle.
+      AppRoutes.ordenesComercio => BlocProvider(
+          create: (_) =>
+              sl<PaginatedBloc<OrdenComercio>>()..add(PaginatedStarted()),
+          child: const OrdenesComercioPage(),
+        ),
+      AppRoutes.ordenComercioDetalle when args is OrdenComercio =>
+          BlocProvider(
+            create: (_) => sl<OrdenComercioBloc>(param1: args),
+            child: const OrdenComercioDetallePage(),
+          ),
+      // HU-23: órdenes del cliente y conteo de las que están en curso.
       AppRoutes.misOrdenes => MultiBlocProvider(
           providers: [
             BlocProvider(
@@ -300,6 +321,7 @@ abstract final class AppRouter {
           ],
           child: const MisOrdenesPage(),
         ),
+
       AppRoutes.detalleOrden when args is String => BlocProvider(
           create: (_) =>
               sl<DetalleOrdenBloc>(param1: args)..add(DetalleOrdenStarted()),

@@ -57,6 +57,12 @@ class SupabaseFunctions {
   /// Ver docs/sql/sprint3_hu28.sql.
   static const estadisticasPanel = 'estadisticas_panel';
 
+  /// HU-21: las órdenes del comercio, el cambio de estado y las cifras de su
+  /// Home. Ver docs/sql/sprint3_hu21.sql.
+  static const ordenesDeMiComercio = 'ordenes_de_mi_comercio';
+  static const cambiarEstadoOrden = 'cambiar_estado_orden';
+  static const resumenOrdenesComercio = 'resumen_ordenes_comercio';
+
   /// HU-14: guarda un reporte de precio pendiente si el colaborador está en
   /// el establecimiento.
   static const enviarReportePrecio = 'enviar_reporte_precio';
@@ -356,10 +362,17 @@ class SupabaseColumns {
   static const ordenCalificadaComercio = 'calificada_comercio';
   static const ordenCalificadaRepartidor = 'calificada_repartidor';
 
-  // Columnas extra de ordenes_cliente y detalle_orden (HU-23)
+  // Columnas propias de ordenes_de_mi_comercio y claves de
+  // resumen_ordenes_comercio (HU-21).
+  static const ordenCliente = 'cliente';
+  static const ordenProductos = 'productos';
+  static const ordenPrecioUnitario = 'precio_unitario';
+  static const resumenVentasHoy = 'ventas_hoy';
+  static const resumenPedidosActivos = 'pedidos_activos';
+
+  // Columnas extra de ordenes_cliente y detalle_orden (HU-23).
   static const ordenActualizadoEn = 'actualizado_en';
   static const ordenCerradaEn = 'cerrada_en';
-  static const ordenProductos = 'productos';
   static const ordenDireccionEntrega = 'direccion_entrega';
   static const ordenComercioDireccion = 'comercio_direccion';
   static const ordenComercioCiudad = 'comercio_ciudad';
@@ -385,7 +398,7 @@ class SupabaseColumns {
   static const resumenCalificacion = 'calificacion';
   static const resumenCalificaciones = 'calificaciones';
 
-  // orden_item (HU-20) y orden_estado (HU-23)
+  // orden_item (HU-20) y orden_estado (HU-23).
   static const itemOrden = 'id_orden';
   static const itemNombre = 'nombre';
   static const itemMarca = 'marca';

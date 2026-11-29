@@ -67,9 +67,5 @@ Los tres escenarios tienen prueba automática en la app (`test/entregas/`) y en 
 3. `flutter pub get`.
 4. Entrar con un repartidor aprobado y activar la disponibilidad.
 
-### Probar sin la HU-21
-Mientras no exista la pantalla del comercio, una orden con entrega se deja lista desde el SQL Editor:
-```sql
-update public.orden set estado = 'lista_para_recoger' where numero = 105;
-```
-El cliente ve el código en **Mis órdenes → Detalle** cuando el repartidor la acepta.
+### Probar con la HU-21
+El comercio lleva la orden con entrega hasta **Lista para recoger** en su pestaña **Orden** (HU-21); desde ahí aparece en **Pedidos Disponibles** del repartidor. El cliente ve el código en **Mis órdenes → Detalle** cuando el repartidor la acepta.
