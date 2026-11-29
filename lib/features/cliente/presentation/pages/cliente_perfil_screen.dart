@@ -122,11 +122,6 @@ class ClientePerfilScreen extends StatelessWidget {
                   titulo: 'Historial de compras',
                   subtitulo: 'Tus órdenes y calificaciones',
                   onTap: onAbrirOrdenes ?? () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.chat_bubble_outline,
-                  titulo: 'Reportar una queja',
-                  subtitulo: 'Soporte técnico e incidencias',
-                  onTap: () => mostrarProximamente(context)),
             ],
           ),
 
@@ -141,20 +136,6 @@ class ClientePerfilScreen extends StatelessWidget {
                   subtitulo: 'Dirección y radio de búsqueda',
                   onTap:
                       onAbrirUbicacion ?? () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.notifications_none,
-                  titulo: 'Notificaciones',
-                  subtitulo: 'Alertas y promociones',
-                  onTap: () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.settings_outlined,
-                  titulo: 'Ajustes de cuenta',
-                  subtitulo: 'Privacidad y seguridad',
-                  onTap: () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.help_outline,
-                  titulo: 'Ayuda y Soporte',
-                  onTap: () => mostrarProximamente(context)),
               ItemMenu(
                 icono: Icons.logout,
                 titulo: 'Cerrar sesión',

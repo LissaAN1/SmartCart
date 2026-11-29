@@ -2,6 +2,8 @@
 
 Informe de implementación. Rama: `feat/validation-reputation`, creada desde `main`. Rutas relativas a la raíz del proyecto.
 
+> **Actualización al cierre del Sprint 3 (30 de noviembre de 2026).** El script `sprint3_hu15_hu16.sql` ya se ejecutó en Supabase y `pruebas_hu15_hu16_politicas.sql` dio sus 42 filas en `OK` (29 de noviembre de 2026), así que el pendiente "No se ejecutó el SQL contra Supabase" de la sección 8 quedó resuelto. Al cerrar el sprint quitamos del Home del colaborador las misiones de ejemplo y la tarjeta de puntos pasó a calcular el nivel y el progreso con los puntos acumulados (`resumen_puntos()`), así que un canje (HU-26) ya no los descuadra. La pestaña **Comunidad** del comercio abre los reportes de la comunidad y la campana del Home muestra los avisos de validado o rechazado sin salir de la app. Ver el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3).
+
 ## 1. Objetivo
 
 > **HU-15.** Como colaborador, quiero que mis reportes se validen y poder ver su estado, para que la información sea confiable y saber si gané puntos.

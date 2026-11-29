@@ -102,8 +102,8 @@ class ComercioPerfilScreen extends StatelessWidget {
             ),
           ),
 
-          // ══ CONFIGURACIÓN ══
-          const TituloSeccion(titulo: 'CONFIGURACIÓN'),
+          // ══ COMUNIDAD (HU-15) ══
+          const TituloSeccion(titulo: 'COMUNIDAD'),
           GrupoMenu(
             items: [
               ItemMenu(
@@ -112,15 +112,6 @@ class ComercioPerfilScreen extends StatelessWidget {
                   subtitulo: 'Confirma o corrige precios reportados',
                   onTap: onReportesComunidad ??
                       () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.store_mall_directory_outlined,
-                  titulo: 'Ajustes del Negocio',
-                  subtitulo: 'Nombre, dirección y horario',
-                  onTap: () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.help_outline,
-                  titulo: 'Ayuda y Soporte',
-                  onTap: () => mostrarProximamente(context)),
             ],
           ),
           const SizedBox(height: 24),

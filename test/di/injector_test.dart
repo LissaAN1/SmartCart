@@ -119,6 +119,10 @@ import 'package:smartcart/features/canje/domain/usecases/get_incentivos_usecase.
 import 'package:smartcart/features/canje/domain/usecases/get_mis_canjes_usecase.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
+import 'package:smartcart/features/ofertas/data/repository/ofertas_repository_impl.dart';
+import 'package:smartcart/features/ofertas/domain/entities/oferta_cercana.dart';
+import 'package:smartcart/features/ofertas/domain/repository/ofertas_repository.dart';
+import 'package:smartcart/features/ofertas/domain/usecases/get_ofertas_cerca_usecase.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
 import 'package:smartcart/features/moderacion/domain/repository/moderacion_repository.dart';
 import 'package:smartcart/features/moderacion/domain/usecases/get_administrador_activo_usecase.dart';
@@ -602,6 +606,21 @@ void main() {
     expect(identical(sl<CanjearBloc>(), sl<CanjearBloc>()), isFalse);
     expect(sl<PaginatedBloc<Incentivo>>(), isA<PaginatedBloc<Incentivo>>());
     expect(sl<PaginatedBloc<Canje>>(), isA<PaginatedBloc<Canje>>());
+  });
+
+  test('las ofertas del cliente se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<OfertasRepository>(), isA<OfertasRepositoryImpl>());
+    expect(sl<GetOfertasCercaUseCase>(), same(sl<GetOfertasCercaUseCase>()));
+    // Una lista por categoría, y `null` para todas.
+    final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
+    final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
+    expect(identical(todas, cafe), isFalse);
   });
 
   test('HU-27: la moderación de reportes se arma con el repositorio real', () {

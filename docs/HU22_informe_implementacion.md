@@ -25,13 +25,15 @@ Los tres escenarios tienen prueba automática en la app (`test/entregas/`) y en 
 
 | Tema | Decisión | Por qué |
 |---|---|---|
-| Tarifa del viaje | $3.000 de base + $800 por km entre comercio y cliente, redondeada a la centena (`tarifa_entrega()`). | El diseño muestra "Tarifa estimada" y "Ganancia de este viaje". Está en una sola función SQL para que el equipo la cambie sin tocar la app. |
+| Domicilio (lo que gana el repartidor) | $3.000 de base + $800 por km entre comercio y cliente, redondeado a la centena (`tarifa_entrega()`). Desde el cierre del sprint lo fija la HU-20 al confirmar la compra: el cliente lo ve y lo acepta, queda en `orden.tarifa_entrega`, lo paga al recibir y el repartidor lo cobra. | Al principio era una tarifa estimada que nadie pagaba. Con el domicilio contraentrega la cifra que ve el repartidor es real y coincide con la que ve el cliente. La fórmula vive en una sola función SQL. |
 | Entregas a la vez | Una por repartidor. | El flujo del diseño es una ruta en curso; evita que acapare pedidos. |
 | Código de entrega | 4 dígitos al azar al aceptar, en la tabla `entrega_codigo` sin acceso directo. El cliente lo ve en su Detalle de orden ("Código para el repartidor"). | El diseño de "Confirmar entrega" pide un código; así nadie marca entregado sin el cliente. Va aparte de `orden` porque el repartidor puede leer su orden y no debe ver el código. |
 | Quién avisa al cliente | Nadie nuevo: el trigger de la HU-23 avisa en cada cambio de estado ("va en camino", "fue entregada") y envía el push. | Evita duplicar avisos. |
 | Minutos estimados | Distancia en línea recta a 20 km/h. | No hay servicio de rutas; es una estimación honesta y sin llaves. |
 | Datos de ejemplo del Home | Se quitaron (ganancias, pedidos, "Tip de ganancias", "tarifa dinámica"). El resumen ahora es real: entregas, km y calificación de hoy. | Eran datos falsos. |
 | Con la HU-21 | El comercio lleva la orden hasta "Lista para recoger"; el repartidor, de ahí en adelante, con funciones propias. | No se pisan. |
+
+**Diferencia con el Sprint Backlog.** El criterio de aceptación dice que no se muestran ganancias ni tarifas porque SmartCart no define comisiones ni tarifas de entrega. Primero mostramos una tarifa estimada que seguía el prototipo, pero nadie la pagaba. Al cerrar el sprint decidimos definirla: el domicilio contraentrega de la fila de arriba. El repartidor ve "DOMICILIO" en cada pedido y "Cobrar al cliente" (productos más domicilio) en la ruta. Al terminar ve "Domicilio (tu ganancia)" y "Cobrado al cliente". Es un cambio de alcance consciente y lo dejamos documentado aquí y en el README.
 
 **Fuera de alcance:** "Chat" con el cliente, "Editar" paradas, "+15 Puntos Smart" y "Propina del cliente" del prototipo (no son criterios de la HU-22).
 
@@ -62,8 +64,8 @@ Los tres escenarios tienen prueba automática en la app (`test/entregas/`) y en 
 
 ## 5. Cómo ponerla en marcha
 
-1. En Supabase → SQL Editor, ejecutar `docs/sql/sprint3_hu22.sql` (después de `sprint3_hu23.sql` y `sprint3_hu21.sql`).
-2. Ejecutar `docs/sql/pruebas_hu22_politicas.sql`: todas las filas deben decir "OK". Necesita un comercio aprobado y tres usuarios que no sean dueños de un comercio.
+1. En Supabase → SQL Editor, ejecutar `docs/sql/sprint3_hu22.sql` (después de `sprint3_hu23.sql` y `sprint3_hu21.sql`). Antes debe estar `docs/sql/perfiles_reales.sql`, que crea `cambiar_disponibilidad()`: la usan el interruptor del Home y las pruebas B2 y B3 de `pruebas_hu22_politicas.sql`. Sin ella la prueba se detiene con "function public.cambiar_disponibilidad(boolean) does not exist" (nos pasó el 29 de noviembre de 2026).
+2. Ejecutar `docs/sql/pruebas_hu22_politicas.sql`: todas las filas deben decir "OK". Necesita un comercio aprobado y tres usuarios que no sean dueños de un comercio. En nuestro Supabase, con `perfiles_reales.sql` ya ejecutado, dio las 18 filas (A1 a H1) en `OK` (29 de noviembre de 2026). Con el domicilio contraentrega se agregaron B2b (la solicitud muestra el domicilio aceptado) y B3b (aceptar no lo cambia): con `sprint3_hu20_hu25.sql`, `sprint3_hu23.sql` y este script vueltos a ejecutar, las 20 pruebas dieron `OK` (29 de noviembre de 2026).
 3. `flutter pub get`.
 4. Entrar con un repartidor aprobado y activar la disponibilidad.
 

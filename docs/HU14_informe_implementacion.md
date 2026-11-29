@@ -2,6 +2,8 @@
 
 Informe de implementación. Rama: `feat/hu14-reporte-precio`, creada desde `feat/hu10-catalogo-comercio` (no desde `main`: necesita las tablas de producto de la HU-10). Rutas relativas a la raíz del proyecto.
 
+> **Actualización al cierre del Sprint 3 (30 de noviembre de 2026).** Desde la HU-15 un reporte ya no queda siempre pendiente: se revisa al recibirlo y queda validado, rechazado (con su motivo) o pendiente de confirmación, y al validarlo da puntos (HU-16). Lo que sigue es el informe tal como lo escribimos al cerrar la HU-14.
+
 ## 1. Objetivo
 
 > Como colaborador, quiero reportar el precio que veo en un establecimiento, con la promoción, la disponibilidad y una foto de la etiqueta, para actualizar la información de la plataforma y ganar puntos. (Product Backlog, HU-14, 8 puntos, Must.)

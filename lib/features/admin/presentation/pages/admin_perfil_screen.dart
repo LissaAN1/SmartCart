@@ -22,7 +22,7 @@ class AdminPerfilScreen extends StatelessWidget {
     return PantallaRol(
       tema: t,
       navItems: navAdmin(),
-      tabActiva: 5,
+      tabActiva: 3,
       onTab: onTab,
       barraSuperior: const BarraTituloRol(titulo: 'Mi Perfil'),
       cuerpo: ListView(
@@ -39,28 +39,6 @@ class AdminPerfilScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 22),
-
-          // ══ GESTIÓN ══
-          const TituloSeccion(titulo: 'GESTIÓN DE PLATAFORMA'),
-          GrupoMenu(
-            items: [
-              ItemMenu(
-                  icono: Icons.people_outline,
-                  titulo: 'Gestionar cadenas registradas',
-                  subtitulo: 'Ver y administrar cadenas',
-                  onTap: () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.extension_outlined,
-                  titulo: 'Integraciones',
-                  subtitulo: 'Configurar servicios de terceros',
-                  onTap: () => mostrarProximamente(context)),
-              ItemMenu(
-                  icono: Icons.settings_outlined,
-                  titulo: 'Ajustes',
-                  subtitulo: 'Preferencias generales del sistema',
-                  onTap: () => mostrarProximamente(context)),
-            ],
-          ),
 
           // ══ CONTACTO ══
           const TituloSeccion(titulo: 'INFORMACIÓN DE CONTACTO'),

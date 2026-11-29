@@ -183,7 +183,16 @@ class ConfirmarCompraBloc
     Emitter<ConfirmarCompraState> emit,
   ) async {
     final ubicacion = await _leerUbicacion();
-    if (ubicacion != null) emit(state.copyWith(ubicacion: ubicacion));
+    if (ubicacion == null) return;
+    // El domicilio sale de la ubicación guardada: con una nueva hay que
+    // volver a pedirlo. Si falla, seguimos con el plan que ya teníamos.
+    PlanCompra? plan;
+    try {
+      plan = await _obtenerPlan(_seleccion);
+    } catch (_) {
+      plan = null;
+    }
+    emit(state.copyWith(ubicacion: ubicacion, plan: plan));
   }
 
   Future<void> _onConfirmada(

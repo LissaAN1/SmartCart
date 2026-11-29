@@ -4,6 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// HU-23: Firebase (notificaciones push) solo se activa si el equipo puso su
+// google-services.json en esta carpeta. El archivo no se sube al
+// repositorio; sin él la app compila igual y los avisos se ven dentro de ella.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.example.smartcart"
     compileSdk = flutter.compileSdkVersion

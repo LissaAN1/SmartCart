@@ -32,6 +32,11 @@ import 'package:smartcart/core/ui/aviso_ui.dart';
 import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
 import 'package:smartcart/features/entregas/presentation/bloc/panel_repartidor_bloc.dart';
 import 'package:smartcart/features/entregas/presentation/repartidor_blocs.dart';
+import 'package:smartcart/features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
+import 'package:smartcart/features/puntos/domain/entities/resumen_puntos.dart';
+import 'package:smartcart/features/busqueda/domain/usecases/get_detalle_producto_usecase.dart';
+import 'package:smartcart/features/ofertas/domain/entities/oferta_cercana.dart';
+import 'package:smartcart/features/puntos/presentation/bloc/resumen_puntos_bloc.dart';
 
 /// Aloja el Home y el Perfil del perfil con el que entró la persona y alterna
 /// entre ellos según la pestaña tocada. Las demás pestañas no tienen pantalla
@@ -65,6 +70,15 @@ class RolShell extends StatefulWidget {
   /// HU-21: crea las cifras y las órdenes recientes del Home del comercio.
   final ResumenOrdenesBloc Function()? crearResumenOrdenes;
 
+  /// HU-16 y HU-26: crea el resumen de puntos del colaborador (con los
+  /// acumulados, de donde sale el nivel). Sin él la tarjeta usa los datos del
+  /// perfil.
+  final ResumenPuntosBloc Function()? crearResumenPuntos;
+
+  /// Las ofertas reales del Home del cliente, de una categoría (`null` =
+  /// todas). Sin él el Home dice que no hay ofertas.
+  final PaginatedBloc<OfertaCercana> Function(String? categoria)? crearOfertas;
+
   const RolShell({
     super.key,
     required this.rol,
@@ -74,6 +88,8 @@ class RolShell extends StatefulWidget {
     this.crearEstadisticas,
     this.crearRepartidor,
     this.crearResumenOrdenes,
+    this.crearResumenPuntos,
+    this.crearOfertas,
   });
 
   @override
@@ -103,6 +119,13 @@ class _RolShellState extends State<RolShell> {
   /// vez que se abre su Home o se vuelve a él.
   ResumenOrdenesBloc? _resumenOrdenes;
 
+  /// HU-16 y HU-26: puntos del colaborador; se releen junto con el perfil.
+  ResumenPuntosBloc? _resumenPuntos;
+
+  /// Las ofertas del Home del cliente y la categoría que las filtra.
+  PaginatedBloc<OfertaCercana>? _ofertas;
+  String? _categoriaOfertas;
+
   @override
   void initState() {
     super.initState();
@@ -112,7 +135,24 @@ class _RolShellState extends State<RolShell> {
     _consultarEstadisticas();
     _resumenOrdenes = widget.crearResumenOrdenes?.call();
     _consultarOrdenes();
+    _resumenPuntos = widget.crearResumenPuntos?.call()
+      ?..add(ResumenPuntosStarted());
+    _ofertas = widget.crearOfertas?.call(null)?..add(PaginatedStarted());
   }
+
+  /// Al elegir otra categoría se piden de nuevo las ofertas.
+  void _cambiarCategoria(String? categoria) {
+    final crear = widget.crearOfertas;
+    if (crear == null) return;
+    final anterior = _ofertas;
+    setState(() {
+      _categoriaOfertas = categoria;
+      _ofertas = crear(categoria)..add(PaginatedStarted());
+    });
+    anterior?.close();
+  }
+
+  void _recargarOfertas() => _ofertas?.add(PaginatedStarted());
 
   void _consultarOrdenes() =>
       _resumenOrdenes?.add(ResumenOrdenesSolicitado());
@@ -127,6 +167,8 @@ class _RolShellState extends State<RolShell> {
     _estadisticas?.close();
     _repartidor?.cerrar();
     _resumenOrdenes?.close();
+    _resumenPuntos?.close();
+    _ofertas?.close();
     super.dispose();
   }
 
@@ -140,10 +182,10 @@ class _RolShellState extends State<RolShell> {
   // Índice de la pestaña "Perfil" en la barra de cada rol.
   int get _tabPerfil => switch (_tema) {
         RolTema.cliente => 3,
-        RolTema.colaborador => 3,
+        RolTema.colaborador => 2,
         RolTema.repartidor => 2,
         RolTema.comercio => 4,
-        RolTema.admin => 5,
+        RolTema.admin => 3,
       };
 
   /// Pestaña "Aprobar" del administrador (HU-24).
@@ -156,7 +198,7 @@ class _RolShellState extends State<RolShell> {
   static const _tabCatalogoComercio = 2;
 
   /// Pestaña "Reportar Precio" del colaborador (HU-14).
-  static const _tabReportarColaborador = 2;
+  static const _tabReportarColaborador = 1;
 
   /// Pestaña "Carrito" del cliente (HU-17).
   static const _tabCarritoCliente = 1;
@@ -164,9 +206,37 @@ class _RolShellState extends State<RolShell> {
   /// Pestaña "Ruta" del repartidor (HU-22).
   static const _tabRutaRepartidor = 1;
 
+  /// Pestaña "Reportes" del administrador (HU-27).
+  static const _tabReportesAdmin = 2;
+
+  /// Pestaña "Comunidad" del comercio (HU-15).
+  static const _tabComunidadComercio = 3;
+
+  /// Pestaña "Historial" del cliente (HU-20 y HU-23).
+  static const _tabHistorialCliente = 4;
+
+  /// Pestaña "Ofertas" del cliente.
+  static const _tabOfertasCliente = 2;
+
   void _onTab(int i) {
     if (_tema == RolTema.admin && i == _tabAprobarAdmin) {
       _abrirAprobaciones();
+      return;
+    }
+    if (_tema == RolTema.admin && i == _tabReportesAdmin) {
+      _abrirModeracion();
+      return;
+    }
+    if (_tema == RolTema.comercio && i == _tabComunidadComercio) {
+      _abrirReportesComunidad();
+      return;
+    }
+    if (_tema == RolTema.cliente && i == _tabHistorialCliente) {
+      _abrirOrdenes();
+      return;
+    }
+    if (_tema == RolTema.cliente && i == _tabOfertasCliente) {
+      _abrirOfertas();
       return;
     }
     if (_tema == RolTema.comercio && i == _tabOrdenesComercio) {
@@ -278,6 +348,26 @@ class _RolShellState extends State<RolShell> {
     if (mounted) _repartidor?.cargar();
   }
 
+  /// Las ofertas reales, con el carrito y los favoritos del cliente.
+  void _abrirOfertas() =>
+      Navigator.of(context).pushNamed(AppRoutes.ofertas, arguments: _cliente);
+
+  /// Una oferta del Home abre el detalle de precios del producto (HU-13).
+  void _abrirOferta(OfertaCercana oferta) {
+    final cliente = _cliente;
+    final consulta = ConsultaPorClave(oferta.clave);
+    Navigator.of(context).pushNamed(
+      AppRoutes.busquedaDetalle,
+      arguments:
+          cliente == null ? consulta : ConBlocsDelCliente(consulta, cliente),
+    );
+  }
+
+  /// "Agregar" de una oferta del Home (HU-17); el aviso lo muestra el
+  /// listener del carrito del Home.
+  void _agregarOferta(OfertaCercana oferta) =>
+      _cliente?.carrito.add(CarritoProductoAgregado(oferta.idProducto));
+
   /// HU-19: ubicación, radio y comercios cercanos del cliente.
   void _abrirMapa() => Navigator.of(context).pushNamed(AppRoutes.mapaComercios);
 
@@ -327,8 +417,21 @@ class _RolShellState extends State<RolShell> {
       Navigator.of(context).pushNamed(AppRoutes.reportesComunidad);
 
   /// Vuelve a leer el perfil (puntos, nivel y reputación del colaborador).
-  void _actualizarPerfil() =>
-      context.read<SessionBloc>().add(ProfileRefreshRequested());
+  void _actualizarPerfil() {
+    context.read<SessionBloc>().add(ProfileRefreshRequested());
+    _resumenPuntos?.add(ResumenPuntosStarted());
+  }
+
+  /// HU-21 y HU-23: la campana del Home vuelve a buscar los avisos sin leer;
+  /// el diálogo de la HU-24 los muestra. En las pruebas que arman el
+  /// `RolShell` sin ese Bloc, la campana avisa "próximamente".
+  void _revisarAvisos() {
+    try {
+      context.read<NotificacionesBloc>().add(NotificacionesRevisadas());
+    } catch (_) {
+      mostrarProximamente(context);
+    }
+  }
 
   /// HU-10: lista de productos del comercio.
   void _abrirCatalogo() => Navigator.of(context).pushNamed(AppRoutes.catalogo);
@@ -396,16 +499,33 @@ class _RolShellState extends State<RolShell> {
   Widget _pantalla() {
     final p = _profile;
     return switch ((_tema, _enPerfil)) {
-      (RolTema.cliente, false) =>
-        _conCarrito((itemsCarrito) => ClienteHomeScreen(
-              onTab: _onTab,
-              nombre: _primerNombre,
-              itemsCarrito: itemsCarrito,
-              onAbrirExplorar: _cliente == null ? null : _abrirExplorar,
-              onBuscar: _cliente == null ? null : _abrirBusqueda,
-              onAbrirMapa: _cliente == null ? null : _abrirMapa,
-              onComparar: _cliente == null ? null : _abrirComparacion,
-            )),
+      (RolTema.cliente, false) => _conAvisosDelCarrito(
+          _conCarrito((itemsCarrito) => _conOfertas((ofertas) =>
+              ClienteHomeScreen(
+                onTab: _onTab,
+                nombre: _primerNombre,
+                itemsCarrito: itemsCarrito,
+                onAbrirExplorar: _cliente == null ? null : _abrirExplorar,
+                onBuscar: _cliente == null ? null : _abrirBusqueda,
+                onAbrirMapa: _cliente == null ? null : _abrirMapa,
+                onComparar: _cliente == null ? null : _abrirComparacion,
+                onAvisos: _revisarAvisos,
+                ofertas: ofertas.items,
+                cargandoOfertas: _ofertas != null &&
+                    (ofertas.status == PaginatedStatus.initial ||
+                        ofertas.status == PaginatedStatus.loading),
+                errorOfertas: ofertas.status == PaginatedStatus.failure
+                    ? ofertas.errorMessage
+                    : null,
+                onReintentarOfertas: _recargarOfertas,
+                categoria: _categoriaOfertas,
+                onCategoria: widget.crearOfertas == null
+                    ? null
+                    : _cambiarCategoria,
+                onVerOfertas: _cliente == null ? null : _abrirOfertas,
+                onAbrirOferta: _abrirOferta,
+                onAgregarOferta: _cliente == null ? null : _agregarOferta,
+              )))),
       (RolTema.cliente, true) => _conCarrito((itemsCarrito) =>
           ClientePerfilScreen(
               onTab: _onTab,
@@ -545,6 +665,32 @@ class _RolShellState extends State<RolShell> {
     );
   }
 
+  /// HU-17: el Home muestra el aviso del carrito al agregar una oferta.
+  Widget _conAvisosDelCarrito(Widget home) {
+    final cliente = _cliente;
+    if (cliente == null) return home;
+    return BlocListener<CarritoBloc, CarritoState>(
+      bloc: cliente.carrito,
+      listenWhen: (antes, ahora) =>
+          ahora.aviso != null && ahora.aviso!.id != antes.aviso?.id,
+      listener: (context, state) {
+        if (esPantallaActual(context)) mostrarAviso(context, state.aviso!);
+      },
+      child: home,
+    );
+  }
+
+  /// Las ofertas del Home (o una lista vacía si no hay quién las consulte).
+  Widget _conOfertas(Widget Function(PaginatedState<OfertaCercana>) builder) {
+    final bloc = _ofertas;
+    if (bloc == null) return builder(PaginatedState<OfertaCercana>());
+    return BlocBuilder<PaginatedBloc<OfertaCercana>,
+        PaginatedState<OfertaCercana>>(
+      bloc: bloc,
+      builder: (context, estado) => builder(estado),
+    );
+  }
+
   /// Pantalla del cliente con el número de productos del carrito (HU-17) en
   /// la barra de pestañas. Se redibuja solo cuando ese número cambia.
   Widget _conCarrito(Widget Function(int itemsCarrito) builder) {
@@ -563,7 +709,7 @@ class _RolShellState extends State<RolShell> {
     Widget home(PaginatedState<MiReporte> estado) {
       final cargando = estado.status == PaginatedStatus.initial ||
           estado.status == PaginatedStatus.loading;
-      return ColaboradorHomeScreen(
+      return _conResumenPuntos((resumen) => ColaboradorHomeScreen(
         onTab: _onTab,
         nombre: _primerNombre,
         onReportarPrecio: _abrirReportePrecio,
@@ -576,8 +722,10 @@ class _RolShellState extends State<RolShell> {
         onVerHistorial: _misReportes == null ? null : _abrirMisReportes,
         stats: _profile.collaborator ?? CollaboratorStats.initial,
         onVerPuntos: _abrirMisPuntos,
+        resumen: resumen,
         onCanjear: _abrirIncentivos,
-      );
+        onAvisos: _revisarAvisos,
+      ));
     }
 
     final bloc = _misReportes;
@@ -585,6 +733,17 @@ class _RolShellState extends State<RolShell> {
     return BlocBuilder<PaginatedBloc<MiReporte>, PaginatedState<MiReporte>>(
       bloc: bloc,
       builder: (context, estado) => home(estado),
+    );
+  }
+
+  /// HU-16 y HU-26: entrega al Home del colaborador el resumen de puntos
+  /// leído de la base (o `null` mientras no hay uno).
+  Widget _conResumenPuntos(Widget Function(ResumenPuntos?) builder) {
+    final bloc = _resumenPuntos;
+    if (bloc == null) return builder(null);
+    return BlocBuilder<ResumenPuntosBloc, ResumenPuntosState>(
+      bloc: bloc,
+      builder: (context, estado) => builder(estado.resumen),
     );
   }
 
@@ -613,6 +772,7 @@ class _RolShellState extends State<RolShell> {
             onReintentarOrdenes: _consultarOrdenes,
             onVerOrdenes: _abrirOrdenesComercio,
             onAbrirOrden: _abrirOrdenComercio,
+            onAvisos: _revisarAvisos,
           ),
         );
       },

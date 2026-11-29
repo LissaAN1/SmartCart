@@ -2,17 +2,15 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/roles/roles_ui.dart';
 
-/// Pestañas del administrador:
-/// 0 Panel, 1 Aprobar, 2 Reportes, 3 Quejas, 4 Incentivos, 5 Perfil.
+/// Pestañas del administrador: 0 Panel, 1 Aprobar (HU-24), 2 Reportes
+/// (moderación, HU-27) y 3 Perfil. Quitamos "Quejas" e "Incentivos" del
+/// prototipo porque ninguna historia los cubre.
 List<ItemNav> navAdmin({int pendientes = 0}) => [
       const ItemNav(Icons.grid_view_outlined, 'Panel',
           iconoActivo: Icons.grid_view_rounded),
       ItemNav(Icons.check_circle_outline, 'Aprobar',
           iconoActivo: Icons.check_circle, badge: pendientes),
       const ItemNav(Icons.report_outlined, 'Reportes', iconoActivo: Icons.report),
-      const ItemNav(Icons.feedback_outlined, 'Quejas', iconoActivo: Icons.feedback),
-      const ItemNav(Icons.favorite_border, 'Incentivos',
-          iconoActivo: Icons.favorite),
       const ItemNav(Icons.person_outline, 'Perfil', iconoActivo: Icons.person),
     ];
 

@@ -103,6 +103,7 @@ class _Contenido extends StatelessWidget {
     final plan = state.plan!;
     final confirmando = state.status == ConfirmarCompraStatus.confirmando;
     final bloqueo = state.motivoBloqueo;
+    final domicilios = plan.domicilios(state.elecciones);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
@@ -116,6 +117,15 @@ class _Contenido extends StatelessWidget {
           ),
         for (final grupo in plan.sinRegistro) _TarjetaSinRegistro(grupo: grupo),
         const SizedBox(height: 4),
+        if (domicilios > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              'Productos ${formatoCop(plan.total)} + domicilio '
+              '${formatoCop(domicilios)}',
+              style: TextStyle(fontSize: 13, color: t.textoGris),
+            ),
+          ),
         Row(
           children: [
             Text(
@@ -128,7 +138,7 @@ class _Contenido extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              formatoCop(plan.total),
+              formatoCop(plan.totalAPagar(state.elecciones)),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -240,8 +250,21 @@ class _TarjetaComercio extends StatelessWidget {
                   style: TextStyle(fontSize: 12.5, color: t.textoGris),
                 ),
               ),
-            if (eleccion.tipo == TipoEntrega.entrega)
+            if (eleccion.tipo == TipoEntrega.entrega) ...[
               _Destino(ubicacion: ubicacion, habilitado: habilitada),
+              // El domicilio se paga al recibir, junto con los productos; es
+              // lo que gana el repartidor (HU-22).
+              Text(
+                grupo.domicilio == null
+                    ? 'El domicilio se calcula cuando guardes tu ubicación.'
+                    : 'Domicilio ${formatoCop(grupo.domicilio!)} · lo pagas al recibir',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: t.texto,
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,

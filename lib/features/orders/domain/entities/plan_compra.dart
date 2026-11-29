@@ -1,4 +1,5 @@
 import 'package:smartcart/features/comercio/domain/entities/comercio.dart';
+import 'package:smartcart/features/orders/domain/entities/tipo_entrega.dart';
 
 /// Un producto y cuántas unidades se piden; es lo que viaja a la base para
 /// armar o confirmar la compra. Los precios no viajan: los pone la base.
@@ -66,11 +67,18 @@ class GrupoCompra {
   final ServicioComercio? servicio;
   final List<LineaCompra> lineas;
 
+  /// Lo que cuesta el domicilio si el cliente pide entrega, en pesos (COP).
+  /// Lo calcula la base desde la ubicación guardada del cliente y se paga al
+  /// recibir. `null` si el comercio no ofrece entrega o si el cliente todavía
+  /// no guardó su ubicación.
+  final int? domicilio;
+
   const GrupoCompra({
     required this.establecimiento,
     required this.lineas,
     this.idComercio,
     this.servicio,
+    this.domicilio,
   });
 
   bool get registrado => idComercio != null;
@@ -93,11 +101,15 @@ class LineaPrevia {
   final ServicioComercio? servicio;
   final LineaCompra linea;
 
+  /// El domicilio de este comercio (ver [GrupoCompra.domicilio]).
+  final int? domicilio;
+
   const LineaPrevia({
     required this.establecimiento,
     required this.linea,
     this.idComercio,
     this.servicio,
+    this.domicilio,
   });
 }
 
@@ -124,6 +136,7 @@ class PlanCompra {
           idComercio: g.first.idComercio,
           establecimiento: g.first.establecimiento,
           servicio: g.first.servicio,
+          domicilio: g.first.domicilio,
           lineas: [for (final l in g) l.linea],
         ),
     ]);
@@ -142,6 +155,16 @@ class PlanCompra {
   bool get hayNoDisponibles => grupos.any((g) => g.hayNoDisponibles);
 
   int get total => grupos.fold(0, (suma, g) => suma + g.subtotal);
+
+  /// Los domicilios de los comercios donde el cliente eligió entrega. Uno
+  /// que todavía no se conoce (sin ubicación guardada) no suma.
+  int domicilios(Map<String, EleccionEntrega> elecciones) => registrados
+      .where((g) => elecciones[g.idComercio]?.tipo == TipoEntrega.entrega)
+      .fold(0, (suma, g) => suma + (g.domicilio ?? 0));
+
+  /// Lo que el cliente paga: los productos más los domicilios elegidos.
+  int totalAPagar(Map<String, EleccionEntrega> elecciones) =>
+      total + domicilios(elecciones);
 
   int get unidades => grupos.fold(
       0, (suma, g) => suma + g.lineas.fold(0, (s, l) => s + l.cantidad));

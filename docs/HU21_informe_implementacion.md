@@ -72,6 +72,7 @@ Ver "Probar la gestión de órdenes del comercio (HU-21)" en el README.
 
 ## 7. Pendientes y limitaciones
 
-- **El SQL no se ha ejecutado en Supabase ni se probó en Android.** Las pruebas de Flutter usan dobles.
-- "En camino" y "Entregada" dependen de la HU-22, que no está implementada: una orden con entrega queda en "Lista para recoger".
-- Los avisos se ven al entrar a la app: no hay push ni tiempo real.
+- **SQL en Supabase:** `sprint3_hu21.sql` ya se ejecutó y `pruebas_hu21_ordenes.sql` dio sus 26 filas en `OK` (29 de noviembre de 2026). Las pruebas de Flutter usan dobles; la prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
+- "En camino" y "Entregada" los marca el repartidor (HU-22, ya integrada): el comercio deja la orden con entrega en "Lista para recoger".
+- El aviso de una orden nueva se ve al entrar a la app o al tocar la campana del Home del comercio (agregada al cierre del sprint). No hay push para el comercio; el push de la HU-23 es solo para el cliente.
+- Al cierre del sprint la pestaña **Comunidad** del comercio quedó conectada a los reportes de la comunidad (HU-15).

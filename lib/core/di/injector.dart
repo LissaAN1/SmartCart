@@ -207,6 +207,11 @@ import 'package:smartcart/features/entregas/domain/usecases/entregas_usecases.da
 import 'package:smartcart/features/entregas/presentation/bloc/panel_repartidor_bloc.dart';
 import 'package:smartcart/features/entregas/presentation/bloc/ruta_entrega_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:smartcart/features/ofertas/data/repository/ofertas_repository_impl.dart';
+import 'package:smartcart/features/ofertas/data/source/supabase_ofertas_data_source.dart';
+import 'package:smartcart/features/ofertas/domain/entities/oferta_cercana.dart';
+import 'package:smartcart/features/ofertas/domain/repository/ofertas_repository.dart';
+import 'package:smartcart/features/ofertas/domain/usecases/get_ofertas_cerca_usecase.dart';
 
 /// Localizador de servicios (patrón Service Locator) de la app.
 ///
@@ -270,6 +275,10 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<SupabasePuntosDataSource>(
     () => SupabasePuntosDataSource(client: sl()),
+  );
+  // Ofertas reales del Home del cliente.
+  sl.registerLazySingleton<SupabaseOfertasDataSource>(
+    () => SupabaseOfertasDataSource(client: sl()),
   );
   // HU-26: incentivos y canjes del colaborador.
   sl.registerLazySingleton<SupabaseCanjeDataSource>(
@@ -397,6 +406,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<CanjeRepository>(
     () => CanjeRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<OfertasRepository>(
+    () => OfertasRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<ModeracionRepository>(
     () => ModeracionRepositoryImpl(dataSource: sl()),
@@ -527,6 +539,11 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => GetMovimientosPuntosUseCase(colaborador: sl(), puntos: sl()),
+  );
+
+  // Ofertas reales del Home del cliente.
+  sl.registerLazySingleton(
+    () => GetOfertasCercaUseCase(cliente: sl(), ofertas: sl()),
   );
 
   // HU-26: incentivos, canje e historial de canjes.
@@ -938,6 +955,16 @@ void setupDependencies() {
       fetchPage: sl<GetMovimientosPuntosUseCase>().call,
       errorMessageFor: mensajeDeFallo,
     ),
+  );
+  // Las ofertas del cliente, de una categoría (`null` = todas).
+  sl.registerFactoryParam<PaginatedBloc<OfertaCercana>, String?, void>(
+    (categoria, _) {
+      final ofertas = sl<GetOfertasCercaUseCase>();
+      return PaginatedBloc<OfertaCercana>(
+        fetchPage: (request) => ofertas(request, categoria: categoria),
+        errorMessageFor: mensajeDeFallo,
+      );
+    },
   );
   // HU-26: los incentivos y el historial de canjes del colaborador.
   sl.registerFactory<PaginatedBloc<Incentivo>>(

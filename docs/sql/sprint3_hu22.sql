@@ -5,7 +5,7 @@
 -- Es idempotente: se puede ejecutar más de una vez.
 --
 -- Qué agrega:
---   1. En orden: tarifa_entrega y las horas en que el repartidor aceptó,
+--   1. En orden: las horas en que el repartidor aceptó,
 --      recogió y entregó. El código de entrega va en su propia tabla
 --      (entrega_codigo), que nadie lee directo: el repartidor ve la orden
 --      y no debe ver el código.
@@ -92,20 +92,10 @@ $$;
 revoke all on function public.es_repartidor_disponible() from public, anon;
 grant execute on function public.es_repartidor_disponible() to authenticated;
 
--- Tarifa del viaje en COP: $3.000 de base más $800 por kilómetro entre el
--- comercio y el cliente, redondeada a la centena. Si falta alguna
--- ubicación, la base. El backlog no la define: el equipo puede cambiarla
--- aquí sin tocar la app.
-create or replace function public.tarifa_entrega(p_metros double precision)
-returns integer
-language sql
-immutable
-as $$
-  select case
-    when p_metros is null then 3000
-    else (round((3000 + p_metros / 1000.0 * 800) / 100.0) * 100)::integer
-  end;
-$$;
+-- El domicilio de cada orden (orden.tarifa_entrega) lo fija la HU-20 al
+-- confirmar la compra con tarifa_entrega(), que está en
+-- sprint3_hu20_hu25.sql: el cliente lo aceptó y lo paga al recibir, y es lo
+-- que gana el repartidor. Aquí solo se lee.
 
 -- Distancia en metros entre el comercio y el punto de entrega (o null).
 create or replace function public.distancia_entrega(p_id_orden uuid)
@@ -161,7 +151,10 @@ as $$
          concat_ws(', ', c.direccion, c.ciudad)::text,
          o.direccion_entrega,
          public.distancia_entrega(o.id_orden),
-         public.tarifa_entrega(public.distancia_entrega(o.id_orden)),
+         -- Las órdenes anteriores al domicilio contraentrega no lo tienen
+         -- guardado: se calcula igual que al comprar.
+         coalesce(o.tarifa_entrega,
+                  public.tarifa_entrega(public.distancia_entrega(o.id_orden))),
          (select coalesce(sum(i.cantidad), 0)::integer
             from public.orden_item i where i.id_orden = o.id_orden),
          o.actualizado_en
@@ -219,7 +212,9 @@ begin
   update public.orden
      set id_repartidor  = auth.uid(),
          asignada_en    = now(),
-         tarifa_entrega = public.tarifa_entrega(v_distancia)
+         -- Se conserva el domicilio que el cliente aceptó al comprar.
+         tarifa_entrega = coalesce(tarifa_entrega,
+                                   public.tarifa_entrega(v_distancia))
    where id_orden = p_id_orden
      and id_repartidor is null
      and tipo_entrega = 'entrega'

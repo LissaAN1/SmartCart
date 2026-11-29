@@ -201,6 +201,12 @@ begin
     and r.tipo_servicio = 'ambos',
     'A2: la vista previa usa el precio de la promoción (10000) y lo que ofrece el comercio');
 
+  -- A2b: sin ubicación guardada todavía no hay domicilio que mostrar.
+  perform public.pruebas_ok(
+    not exists (select 1 from public.previsualizar_compra(v_lineas::jsonb)
+                 where domicilio is not null),
+    'A2b: sin ubicación guardada la vista previa no trae domicilio');
+
   -- A3 (escenario 2): entrega en un comercio que no la ofrece.
   perform public.pruebas_falla(
     format($q$select * from public.confirmar_compra(%L::jsonb, %L::jsonb)$q$,
@@ -264,6 +270,16 @@ declare
 begin
   perform public.guardar_ubicacion_cliente(3.4516, -76.5320, 5000, 'Calle 9 # 9-9, Cali');
 
+  -- B0: con la ubicación guardada, el comercio que ofrece entrega trae su
+  -- domicilio (al menos la base de $3.000) y el de solo recogida no.
+  perform public.pruebas_ok(
+    (select count(*) from public.previsualizar_compra(
+       format('[{"id_producto":"%s","cantidad":2},{"id_producto":"%s","cantidad":3}]',
+         current_setting('pruebas.pa1'), current_setting('pruebas.pb1'))::jsonb)
+      where (id_comercio = v_a::uuid and domicilio >= 3000)
+         or (id_comercio = v_b::uuid and domicilio is null)) = 2,
+    'B0: con la ubicación guardada, la vista previa trae el domicilio del comercio que ofrece entrega');
+
   -- B1 (escenario 1): dos comercios → una compra con dos órdenes.
   create temp table pruebas_resultado on commit drop as
   select * from public.confirmar_compra(
@@ -321,6 +337,42 @@ begin
     (select precio_unitario from public.orden_item
       where id_producto = current_setting('pruebas.pa1')::uuid) = 5000,
     'B8: un cambio de precio posterior no altera la orden ya generada');
+end $$;
+
+-- B11 y B12: el domicilio contraentrega queda en la orden al confirmar.
+-- (En la ejecución del 29 de noviembre de 2026 se llamaban B9 y B10.)
+do $$
+declare
+  v_a uuid := current_setting('pruebas.comercioA')::uuid;
+  v_b uuid := current_setting('pruebas.comercioB')::uuid;
+  v_esperado integer;
+begin
+  -- El mismo cálculo que hace la base: desde la ubicación guardada en B.
+  select public.tarifa_entrega(
+           case when c.latitud is null or c.longitud is null then null
+                else public.distancia_metros(
+                       c.latitud::double precision, c.longitud::double precision,
+                       3.4516, -76.5320)
+           end)
+    into v_esperado
+    from public.comercio c where c.id_comercio = v_a;
+
+  perform public.pruebas_ok(
+    (select o.tarifa_entrega from public.orden o
+      join pruebas_resultado p on p.id_orden = o.id_orden
+     where p.id_comercio = v_a) = v_esperado
+    and (select domicilio from pruebas_resultado where id_comercio = v_a) = v_esperado,
+    'B11: la orden con entrega guarda el domicilio que vio el cliente ($3.000 + $800 por km)');
+
+  perform public.pruebas_ok(
+    (select o.tarifa_entrega from public.orden o
+      join pruebas_resultado p on p.id_orden = o.id_orden
+     where p.id_comercio = v_b) is null
+    and (select domicilio from pruebas_resultado where id_comercio = v_b) is null
+    and (select o.total from public.orden o
+      join pruebas_resultado p on p.id_orden = o.id_orden
+     where p.id_comercio = v_a) = 20000,
+    'B12: la recogida no lleva domicilio y el total de la orden sigue siendo solo de productos');
 end $$;
 
 

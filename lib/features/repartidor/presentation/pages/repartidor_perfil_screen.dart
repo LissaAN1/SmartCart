@@ -83,16 +83,6 @@ class RepartidorPerfilScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          const TituloSeccion(titulo: 'CUENTA'),
-          GrupoMenu(
-            items: [
-              ItemMenu(
-                  icono: Icons.help_outline,
-                  titulo: 'Ayuda y Soporte',
-                  onTap: () => mostrarProximamente(context)),
-            ],
-          ),
           const SizedBox(height: 24),
           BotonCerrarSesion(onConfirmar: onCerrarSesion),
         ],

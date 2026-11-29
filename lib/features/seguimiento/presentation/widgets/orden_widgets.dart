@@ -260,7 +260,7 @@ class TarjetaOrden extends StatelessWidget {
                           text: '$productos · Total: ',
                           children: [
                             TextSpan(
-                              text: formatoCop(orden.total),
+                              text: formatoCop(orden.totalAPagar),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: t.texto,

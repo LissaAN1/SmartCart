@@ -2,6 +2,10 @@
 
 Informe de implementación. Rama: `feat/hu23-seguimiento-ordenes`, creada desde `develop` porque necesita las órdenes de la HU-20. Rutas relativas a la raíz del proyecto. El diseño sigue las pantallas 15 ("Mis órdenes") y 16 ("Detalle de orden") del prototipo del cliente en Visily.
 
+> **Domicilio contraentrega.** `ordenes_cliente()` y `detalle_orden()` devuelven el domicilio de la orden. La lista muestra el total con el domicilio y el detalle, la línea "Domicilio (se paga al recibir)". La prueba B2b lo comprueba. Con `sprint3_hu23.sql` vuelto a ejecutar después de `sprint3_hu20_hu25.sql`, las 16 pruebas dieron `OK` (29 de noviembre de 2026).
+
+> **Actualización al cierre del Sprint 3 (30 de noviembre de 2026).** `sprint3_hu23.sql` ya se ejecutó en Supabase y `pruebas_hu23_politicas.sql` dio sus 15 filas en `OK` (29 de noviembre de 2026); el push sigue necesitando la configuración de Firebase de la sección 5. Al cerrar el sprint conectamos la pestaña **Historial** del cliente a Mis órdenes y la campana del Home a los avisos sin leer: así el aviso de un cambio de estado se ve sin salir de la app aunque Firebase no esté configurado. Ver el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3).
+
 ## 1. Objetivo
 
 > Como cliente, quiero consultar el estado de mis órdenes y recibir notificaciones cuando cambie para saber cuándo recoger o recibir mi compra. (Sprint Backlog 3, HU-23, 3 puntos.)
@@ -69,7 +73,7 @@ Los tres escenarios tienen prueba automática: 1 (aviso al cambiar a "Lista para
 Con esto ya funcionan la lista, el detalle, la confirmación y los avisos dentro de la app.
 
 ### Notificaciones push (Firebase)
-1. **Proyecto de Firebase:** en https://console.firebase.google.com crear un proyecto y agregar la app Android con el paquete `com.example.smartcart`. Lo más simple es correr `flutterfire configure` en la raíz del proyecto: descarga `google-services.json` (Android) y `GoogleService-Info.plist` (iOS) y activa el plugin de Google Services en Gradle. Sin esos archivos la app compila y funciona, pero sin push.
+1. **Proyecto de Firebase:** en https://console.firebase.google.com crear un proyecto y agregar la app Android con el paquete `com.example.smartcart`. El `google-services.json` que se descarga va en `android/app/`. Al cierre del sprint agregamos el plugin de Google Services a Gradle (`android/settings.gradle.kts` y `android/app/build.gradle.kts`). Se activa solo si ese archivo existe, porque está en el `.gitignore` y no le llega a quien clona el repositorio: sin él la app compila y funciona, pero sin push. (Para iOS haría falta `GoogleService-Info.plist`; no lo configuramos.)
 2. **iOS:** subir la llave APNs a Firebase (Configuración del proyecto → Cloud Messaging) y activar *Push Notifications* y *Background Modes → Remote notifications* en Xcode.
 3. **Cuenta de servicio:** Firebase → Configuración del proyecto → Cuentas de servicio → *Generar nueva clave privada* (un JSON). No se sube al repositorio.
 4. **Edge Function:** con la CLI de Supabase,
@@ -78,10 +82,10 @@ Con esto ya funcionan la lista, el detalle, la confirmación y los avisos dentro
    supabase functions deploy enviar-push --no-verify-jwt
    ```
 5. **Webhook:** Supabase → Database → Webhooks → *Create a new hook*: tabla `notificacion`, evento **Insert**, tipo **Supabase Edge Functions** → `enviar-push`, y el encabezado `x-webhook-secret` con el mismo texto del paso 4.
-6. Entrar como cliente en un teléfono, aceptar el permiso de notificaciones y cambiar el estado de una orden (como lo hará la HU-21). Llega el push; tocarlo abre Mis órdenes.
+6. Entrar como cliente en un teléfono, aceptar el permiso de notificaciones y cambiar el estado de una orden desde la pestaña **Orden** del comercio (HU-21). Llega el push; tocarlo abre Mis órdenes.
 
-### Probar sin la HU-21
-Mientras no exista la pantalla del comercio, el estado se puede cambiar desde el SQL Editor, por ejemplo:
+### Probar sin la cuenta del comercio
+La HU-21 ya está integrada y el comercio cambia el estado desde la app. Para probar el seguimiento sin entrar con el comercio, el estado también se puede cambiar desde el SQL Editor, por ejemplo:
 ```sql
 update public.orden set estado = 'lista_para_recoger' where numero = 105;
 ```

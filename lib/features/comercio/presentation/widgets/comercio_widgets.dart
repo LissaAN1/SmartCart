@@ -5,15 +5,15 @@ import 'package:smartcart/features/orders/presentation/widgets/etiqueta_estado_o
 import 'package:smartcart/features/reportes/presentation/reporte_formato.dart';
 import '../../../../core/ui/roles/roles_ui.dart';
 
-/// Pestañas del comercio:
-/// 0 Inicio, 1 Orden, 2 Catálogo, 3 Comunidad, 4 Perfil, 5 Quejas.
+/// Pestañas del comercio: 0 Inicio, 1 Orden (HU-21), 2 Catálogo (HU-10),
+/// 3 Comunidad (HU-15) y 4 Perfil. Quitamos "Quejas" del prototipo porque
+/// ninguna historia la cubre.
 const navComercio = [
   ItemNav(Icons.grid_view_outlined, 'Inicio', iconoActivo: Icons.grid_view_rounded),
   ItemNav(Icons.inventory_2_outlined, 'Orden', iconoActivo: Icons.inventory_2),
   ItemNav(Icons.storefront_outlined, 'Catálogo', iconoActivo: Icons.storefront),
   ItemNav(Icons.people_outline, 'Comunidad', iconoActivo: Icons.people),
   ItemNav(Icons.person_outline, 'Perfil', iconoActivo: Icons.person),
-  ItemNav(Icons.chat_bubble_outline, 'Quejas', iconoActivo: Icons.chat_bubble),
 ];
 
 /// Tarjeta de orden reciente del comercio.

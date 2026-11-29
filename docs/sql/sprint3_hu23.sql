@@ -216,6 +216,9 @@ grant execute on function public.confirmar_recepcion(uuid) to authenticated;
 -- "En curso": sin cerrar y no rechazada. "Historial": cerrada o rechazada.
 -- p_limite = tamaño de página + 1 (la app sabe así si hay otra página).
 -- ---------------------------------------------------------------------
+-- Cambió de columnas (se agregó domicilio): por eso se borra antes.
+drop function if exists public.ordenes_cliente(boolean, integer, integer);
+
 create or replace function public.ordenes_cliente(
   p_en_curso       boolean,
   p_limite         integer default 21,
@@ -234,7 +237,9 @@ returns table (
   productos             integer,
   tiene_repartidor      boolean,
   calificada_comercio   boolean,
-  calificada_repartidor boolean
+  calificada_repartidor boolean,
+  -- HU-20: el domicilio que se paga al recibir (null en una recogida).
+  domicilio             integer
 )
 language sql
 stable
@@ -256,7 +261,8 @@ as $$
          exists (select 1 from public.calificacion k
                   where k.id_orden = o.id_orden and k.tipo = 'comercio'),
          exists (select 1 from public.calificacion k
-                  where k.id_orden = o.id_orden and k.tipo = 'repartidor')
+                  where k.id_orden = o.id_orden and k.tipo = 'repartidor'),
+         o.tarifa_entrega
     from public.orden o
     join public.comercio c on c.id_comercio = o.id_comercio
    where o.id_cliente = auth.uid()
@@ -289,6 +295,9 @@ grant execute on function public.ordenes_en_curso() to authenticated;
 -- El detalle: datos de la orden y del comercio. Los productos y el
 -- historial se leen de orden_item y orden_estado (sus políticas ya dejan
 -- verlos a quien ve la orden).
+-- Cambió de columnas (se agregó domicilio): por eso se borra antes.
+drop function if exists public.detalle_orden(uuid);
+
 create or replace function public.detalle_orden(p_id_orden uuid)
 returns table (
   id_orden           uuid,
@@ -305,7 +314,8 @@ returns table (
   comercio_ciudad    text,
   comercio_latitud   double precision,
   comercio_longitud  double precision,
-  tiene_repartidor   boolean
+  tiene_repartidor   boolean,
+  domicilio          integer
 )
 language sql
 stable
@@ -317,7 +327,8 @@ as $$
          c.nombre::text, c.direccion::text, c.ciudad::text,
          -- En algunas bases son numeric (ver sprint3_hu19.sql).
          c.latitud::double precision, c.longitud::double precision,
-         o.id_repartidor is not null
+         o.id_repartidor is not null,
+         o.tarifa_entrega
     from public.orden o
     join public.comercio c on c.id_comercio = o.id_comercio
    where o.id_orden = p_id_orden and o.id_cliente = auth.uid();

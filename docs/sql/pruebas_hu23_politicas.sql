@@ -55,8 +55,8 @@ begin
   values (v_recogida, 'Arroz de prueba', 2, 10000);
 
   insert into public.orden (id_compra, id_comercio, id_cliente, tipo_entrega,
-                            direccion_entrega, total)
-  values (v_compra, v_comercio, v_cliente, 'entrega', 'Calle 1 # 2-3', 10000)
+                            direccion_entrega, total, tarifa_entrega)
+  values (v_compra, v_comercio, v_cliente, 'entrega', 'Calle 1 # 2-3', 10000, 3800)
   returning id_orden into v_entrega;
 
   perform set_config('pruebas.recogida', v_recogida::text, true);
@@ -135,6 +135,15 @@ begin
     raise exception 'FALLO B2: el cliente no ve el historial de su orden';
   end if;
   perform public.pruebas_log('OK B2: el cliente ve el detalle y el historial');
+
+  -- El domicilio que paga al recibir (HU-20); la recogida no lo tiene.
+  if (select domicilio from public.detalle_orden(v_entrega)) is distinct from 3800
+     or (select domicilio from public.ordenes_cliente(true) where id_orden = v_entrega)
+        is distinct from 3800
+     or (select domicilio from public.detalle_orden(v_recogida)) is not null then
+    raise exception 'FALLO B2b: el cliente no ve el domicilio de su orden';
+  end if;
+  perform public.pruebas_log('OK B2b: el cliente ve el domicilio de la entrega (la recogida no tiene)');
 
   -- La orden con entrega aún no se entregó: no se puede confirmar.
   begin

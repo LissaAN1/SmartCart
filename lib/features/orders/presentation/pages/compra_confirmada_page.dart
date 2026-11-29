@@ -135,8 +135,14 @@ class _TarjetaOrden extends StatelessWidget {
                 ),
             ],
             const SizedBox(height: 6),
+            if (orden.domicilio != null)
+              Text(
+                'Productos ${formatoCop(orden.total)} + domicilio '
+                '${formatoCop(orden.domicilio!)} (se paga al recibir)',
+                style: TextStyle(fontSize: 13, color: t.textoGris),
+              ),
             Text(
-              formatoCop(orden.total),
+              formatoCop(orden.totalAPagar),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,

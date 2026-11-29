@@ -91,7 +91,7 @@ Presentación → caso de uso → contrato → repositorio → data source. El a
 
 ## 7. Pendientes y limitaciones
 
-- El SQL ya se ejecutó en Supabase y sus 10 pruebas dan `OK`. **Falta probarla en Android** con datos reales; las pruebas de Flutter usan dobles.
+- El SQL ya se ejecutó en Supabase y sus 10 pruebas dan `OK`. Las pruebas de Flutter usan dobles; la prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
 - **Calidad/precio depende de la HU-25** (calificaciones). Está implementado y probado con calificaciones de prueba; con datos reales se cierra cuando la HU-25 guarde `calificacion_promedio` y `total_calificaciones` en `usuario`. Si la HU-25 decide guardarlas en otro lugar, solo cambia la consulta de `ofertas_del_carrito()`.
 - Confirmar la compra y generar las órdenes es de la HU-20.
 - La distancia es en línea recta (como pide el backlog), no por calles.

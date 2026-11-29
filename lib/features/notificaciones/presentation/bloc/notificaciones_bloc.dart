@@ -13,11 +13,30 @@ class NotificacionesStarted extends NotificacionesEvent {}
 /// La persona cerró el aviso: se marcan como leídas.
 class NotificacionesVistas extends NotificacionesEvent {}
 
+/// La persona tocó la campana del Home: volvemos a buscar los avisos sin leer
+/// (por ejemplo, el cambio de estado de una orden, HU-21 y HU-23) sin tener
+/// que salir y volver a entrar a la app.
+class NotificacionesRevisadas extends NotificacionesEvent {}
+
 /// Notificaciones sin leer que todavía no se le han mostrado a la persona.
 class NotificacionesState {
   final List<Notificacion> porMostrar;
 
-  const NotificacionesState({this.porMostrar = const []});
+  /// Cuántas veces la campana no encontró avisos nuevos (o no pudo leerlos).
+  /// Cambia en cada revisión para que la pantalla muestre
+  /// [resultadoRevision] aunque el mensaje se repita.
+  final int revisiones;
+  final String? resultadoRevision;
+
+  const NotificacionesState({
+    this.porMostrar = const [],
+    this.revisiones = 0,
+    this.resultadoRevision,
+  });
+
+  static const sinAvisos = 'No tienes avisos nuevos.';
+  static const errorRevision =
+      'No pudimos revisar tus avisos. Inténtalo de nuevo.';
 }
 
 /// Muestra una vez las notificaciones sin leer (por ejemplo, la decisión
@@ -38,6 +57,33 @@ class NotificacionesBloc
         super(const NotificacionesState()) {
     on<NotificacionesStarted>(_onStarted);
     on<NotificacionesVistas>(_onVistas);
+    on<NotificacionesRevisadas>(_onRevisadas);
+  }
+
+  Future<void> _onRevisadas(
+    NotificacionesRevisadas event,
+    Emitter<NotificacionesState> emit,
+  ) async {
+    // Si el diálogo ya está abierto no lo duplicamos.
+    if (state.porMostrar.isNotEmpty) return;
+    String resultado;
+    try {
+      final pendientes = await _noLeidas();
+      if (pendientes.isNotEmpty) {
+        emit(NotificacionesState(
+            porMostrar: pendientes, revisiones: state.revisiones));
+        return;
+      }
+      resultado = NotificacionesState.sinAvisos;
+    } catch (e) {
+      developer.log('No se pudieron leer: $e',
+          name: 'smartcart.notificaciones');
+      resultado = NotificacionesState.errorRevision;
+    }
+    emit(NotificacionesState(
+      revisiones: state.revisiones + 1,
+      resultadoRevision: resultado,
+    ));
   }
 
   Future<void> _onStarted(
@@ -47,7 +93,8 @@ class NotificacionesBloc
     try {
       final pendientes = await _noLeidas();
       if (pendientes.isNotEmpty) {
-        emit(NotificacionesState(porMostrar: pendientes));
+        emit(NotificacionesState(
+            porMostrar: pendientes, revisiones: state.revisiones));
       }
     } catch (e) {
       developer.log('No se pudieron leer: $e',
@@ -61,7 +108,7 @@ class NotificacionesBloc
   ) async {
     final vistas = state.porMostrar;
     if (vistas.isEmpty) return;
-    emit(const NotificacionesState());
+    emit(NotificacionesState(revisiones: state.revisiones));
     try {
       await _marcarLeidas(vistas);
     } catch (e) {

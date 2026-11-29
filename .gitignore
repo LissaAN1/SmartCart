@@ -49,3 +49,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase (HU-23): la configuración de la app y la llave de la cuenta de
+# servicio no se suben al repositorio. Cada equipo descarga las suyas.
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+cuenta-servicio*.json

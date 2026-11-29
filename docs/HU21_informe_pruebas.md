@@ -9,7 +9,7 @@ Rama `feat/hu21-ordenes-comercio`. Rutas relativas a la raíz del proyecto.
 | `flutter analyze` | Sin problemas |
 | `flutter test --concurrency=1` | 1252 aprobadas, 0 fallidas (1093 de `develop` + 159 nuevas) |
 
-**No ejecutado:** `docs/sql/sprint3_hu21.sql` y `docs/sql/pruebas_hu21_ordenes.sql` en Supabase, y la prueba en Android.
+**Supabase (29 de noviembre de 2026):** el equipo ejecutó `docs/sql/sprint3_hu21.sql` y `docs/sql/pruebas_hu21_ordenes.sql`; las 26 filas (A1 a J1) dieron `OK`. La prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
 
 ## 2. Escenarios del backlog y su verificación
 
@@ -51,7 +51,7 @@ El criterio de referencia es la tabla "Informe de criterios de calidad" del `REA
 | Navegación | Pestaña "Orden", "Ver todas", detalle y regreso con recarga | Pruebas de pantalla |
 | Manejo de errores | Mensajes en español, reintento y confirmación al rechazar | Pruebas de Bloc y pantalla |
 | Paginado | Lista con la base común | Pruebas de caso de uso y lista |
-| Seguridad e integridad | Solo el comercio dueño; transiciones validadas en la base con bloqueo de fila; tabla sin escritura directa | `pruebas_hu21_ordenes.sql` (pendiente de ejecutar) |
+| Seguridad e integridad | Solo el comercio dueño; transiciones validadas en la base con bloqueo de fila; tabla sin escritura directa | `pruebas_hu21_ordenes.sql` (26 filas en `OK`) |
 | Pruebas y análisis | 159 pruebas nuevas; `flutter analyze` sin problemas | Sección 1 |
 
 ## 5. Pendientes y limitaciones
