@@ -108,6 +108,12 @@ class SupabaseFunctions {
   static const resumenPuntos = 'resumen_puntos';
   static const misMovimientosPuntos = 'mis_movimientos_puntos';
 
+  /// HU-26: los incentivos que se pueden canjear, el canje y el historial de
+  /// canjes del colaborador. Ver docs/sql/sprint3_hu26.sql.
+  static const incentivosDisponibles = 'incentivos_disponibles';
+  static const canjearIncentivo = 'canjear_incentivo';
+  static const misCanjes = 'mis_canjes';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -330,6 +336,18 @@ class SupabaseColumns {
   static const movimientoTipo = 'tipo';
   static const movimientoMotivo = 'motivo';
   static const movimientoCreadoEn = 'creado_en';
+
+  // Columnas que devuelven incentivos_disponibles, canjear_incentivo y
+  // mis_canjes (HU-26)
+  static const incentivoId = 'id_incentivo';
+  static const incentivoNombre = 'nombre';
+  static const incentivoDescripcion = 'descripcion';
+  static const incentivoCosto = 'costo_puntos';
+  static const canjeId = 'id_canje';
+  static const canjeNombre = 'nombre';
+  static const canjePuntos = 'puntos';
+  static const canjeSaldoNuevo = 'saldo_nuevo';
+  static const canjeCreadoEn = 'creado_en';
 
   // Columnas que devuelve previsualizar_compra (HU-20)
   static const lineaProducto = 'id_producto';

@@ -91,6 +91,15 @@ import 'package:smartcart/features/comercio/domain/usecases/registrar_comercio_u
 import 'package:smartcart/features/comercio/presentation/bloc/comercio_bloc.dart';
 import 'package:smartcart/features/comercio/domain/usecases/fijar_ubicacion_comercio_usecase.dart';
 import 'package:smartcart/features/repartidor/presentation/bloc/disponibilidad_bloc.dart';
+import 'package:smartcart/features/canje/data/repository/canje_repository_impl.dart';
+import 'package:smartcart/features/canje/data/source/supabase_canje_data_source.dart';
+import 'package:smartcart/features/canje/domain/entities/canje.dart';
+import 'package:smartcart/features/canje/domain/entities/incentivo.dart';
+import 'package:smartcart/features/canje/domain/repository/canje_repository.dart';
+import 'package:smartcart/features/canje/domain/usecases/canjear_incentivo_usecase.dart';
+import 'package:smartcart/features/canje/domain/usecases/get_incentivos_usecase.dart';
+import 'package:smartcart/features/canje/domain/usecases/get_mis_canjes_usecase.dart';
+import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
 import 'package:smartcart/features/puntos/data/repository/puntos_repository_impl.dart';
 import 'package:smartcart/features/puntos/data/source/supabase_puntos_data_source.dart';
 import 'package:smartcart/features/puntos/domain/entities/movimiento_puntos.dart';
@@ -254,6 +263,10 @@ void setupDependencies() {
   sl.registerLazySingleton<SupabasePuntosDataSource>(
     () => SupabasePuntosDataSource(client: sl()),
   );
+  // HU-26: incentivos y canjes del colaborador.
+  sl.registerLazySingleton<SupabaseCanjeDataSource>(
+    () => SupabaseCanjeDataSource(client: sl()),
+  );
   sl.registerLazySingleton<SupabaseCarritoDataSource>(
     () => SupabaseCarritoDataSource(client: sl()),
   );
@@ -369,6 +382,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<PuntosRepository>(
     () => PuntosRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<CanjeRepository>(
+    () => CanjeRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<PreciosRepository>(
     () => PreciosRepositoryImpl(dataSource: sl()),
@@ -496,6 +512,17 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => GetMovimientosPuntosUseCase(colaborador: sl(), puntos: sl()),
+  );
+
+  // HU-26: incentivos, canje e historial de canjes.
+  sl.registerLazySingleton(
+    () => GetIncentivosUseCase(colaborador: sl(), canje: sl()),
+  );
+  sl.registerLazySingleton(
+    () => CanjearIncentivoUseCase(colaborador: sl(), puntos: sl(), canje: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMisCanjesUseCase(colaborador: sl(), canje: sl()),
   );
 
   // HU-17: todos parten de GetClienteActivoUseCase.
@@ -746,6 +773,7 @@ void setupDependencies() {
     ),
   );
   sl.registerFactory(() => ResumenPuntosBloc(getResumen: sl()));
+  sl.registerFactory(() => CanjearBloc(canjear: sl()));
 
   // HU-17: el carrito y los favoritos los crea el RolShell del cliente (uno
   // por sesión) y los comparten todas sus pantallas.
@@ -881,6 +909,19 @@ void setupDependencies() {
   sl.registerFactory<PaginatedBloc<MovimientoPuntos>>(
     () => PaginatedBloc<MovimientoPuntos>(
       fetchPage: sl<GetMovimientosPuntosUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
+  // HU-26: los incentivos y el historial de canjes del colaborador.
+  sl.registerFactory<PaginatedBloc<Incentivo>>(
+    () => PaginatedBloc<Incentivo>(
+      fetchPage: sl<GetIncentivosUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
+  sl.registerFactory<PaginatedBloc<Canje>>(
+    () => PaginatedBloc<Canje>(
+      fetchPage: sl<GetMisCanjesUseCase>().call,
       errorMessageFor: mensajeDeFallo,
     ),
   );
