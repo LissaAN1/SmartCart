@@ -73,6 +73,11 @@ import 'package:smartcart/features/comercio/domain/entities/comercio_resumen.dar
 import 'package:smartcart/features/explorar/presentation/pages/explorar_page.dart';
 import 'package:smartcart/features/favoritos/presentation/bloc/favoritos_bloc.dart';
 import 'package:smartcart/features/favoritos/presentation/pages/favoritos_page.dart';
+import 'package:smartcart/features/canje/domain/entities/canje.dart';
+import 'package:smartcart/features/canje/domain/entities/incentivo.dart';
+import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
+import 'package:smartcart/features/canje/presentation/pages/incentivos_page.dart';
+import 'package:smartcart/features/canje/presentation/pages/mis_canjes_page.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
 import 'package:smartcart/features/moderacion/presentation/bloc/moderar_reporte_bloc.dart';
 import 'package:smartcart/features/moderacion/presentation/pages/moderacion_page.dart';
@@ -420,6 +425,26 @@ abstract final class AppRouter {
             ),
           ],
           child: const MisPuntosPage(),
+        ),
+      // HU-26: incentivos que se pueden canjear por puntos.
+      AppRoutes.incentivos => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  sl<ResumenPuntosBloc>()..add(ResumenPuntosStarted()),
+            ),
+            BlocProvider(
+              create: (_) =>
+                  sl<PaginatedBloc<Incentivo>>()..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<CanjearBloc>()),
+          ],
+          child: const IncentivosPage(),
+        ),
+      // HU-26: historial de canjes.
+      AppRoutes.misCanjes => BlocProvider(
+          create: (_) => sl<PaginatedBloc<Canje>>()..add(PaginatedStarted()),
+          child: const MisCanjesPage(),
         ),
       // HU-19: ubicación, radio y comercios cercanos del cliente.
       AppRoutes.mapaComercios => BlocProvider(

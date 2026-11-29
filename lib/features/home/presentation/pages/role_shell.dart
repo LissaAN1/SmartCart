@@ -309,6 +309,13 @@ class _RolShellState extends State<RolShell> {
     if (mounted) _actualizarPerfil();
   }
 
+  /// HU-26: incentivos que se canjean por puntos. Al volver se relee el
+  /// perfil: el saldo pudo bajar.
+  Future<void> _abrirIncentivos() async {
+    await Navigator.of(context).pushNamed(AppRoutes.incentivos);
+    if (mounted) _actualizarPerfil();
+  }
+
   /// HU-15: reportes de otras personas que esperan confirmación.
   Future<void> _abrirPorConfirmar() async {
     await Navigator.of(context).pushNamed(AppRoutes.reportesPorConfirmar);
@@ -569,6 +576,7 @@ class _RolShellState extends State<RolShell> {
         onVerHistorial: _misReportes == null ? null : _abrirMisReportes,
         stats: _profile.collaborator ?? CollaboratorStats.initial,
         onVerPuntos: _abrirMisPuntos,
+        onCanjear: _abrirIncentivos,
       );
     }
 

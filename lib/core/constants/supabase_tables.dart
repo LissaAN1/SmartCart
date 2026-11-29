@@ -108,6 +108,12 @@ class SupabaseFunctions {
   static const resumenPuntos = 'resumen_puntos';
   static const misMovimientosPuntos = 'mis_movimientos_puntos';
 
+  /// HU-26: los incentivos que se pueden canjear, el canje y el historial de
+  /// canjes del colaborador. Ver docs/sql/sprint3_hu26.sql.
+  static const incentivosDisponibles = 'incentivos_disponibles';
+  static const canjearIncentivo = 'canjear_incentivo';
+  static const misCanjes = 'mis_canjes';
+
   /// HU-27: la bandeja de reportes disputados o sospechosos del administrador
   /// y sus acciones. Ver docs/sql/sprint3_hu27.sql.
   static const reportesAModerar = 'reportes_a_moderar';
@@ -336,6 +342,18 @@ class SupabaseColumns {
   static const movimientoTipo = 'tipo';
   static const movimientoMotivo = 'motivo';
   static const movimientoCreadoEn = 'creado_en';
+
+  // Columnas que devuelven incentivos_disponibles, canjear_incentivo y
+  // mis_canjes (HU-26)
+  static const incentivoId = 'id_incentivo';
+  static const incentivoNombre = 'nombre';
+  static const incentivoDescripcion = 'descripcion';
+  static const incentivoCosto = 'costo_puntos';
+  static const canjeId = 'id_canje';
+  static const canjeNombre = 'nombre';
+  static const canjePuntos = 'puntos';
+  static const canjeSaldoNuevo = 'saldo_nuevo';
+  static const canjeCreadoEn = 'creado_en';
 
   // Columnas que devuelve reportes_a_moderar (HU-27)
   static const moderacionTipo = 'tipo';

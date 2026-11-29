@@ -110,6 +110,14 @@ import 'package:smartcart/features/comercio/presentation/bloc/comercio_bloc.dart
 import 'package:smartcart/features/auth/domain/repository/profile_repository.dart';
 import 'package:smartcart/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:smartcart/features/login/ui/bloc/login_bloc.dart';
+import 'package:smartcart/features/canje/data/repository/canje_repository_impl.dart';
+import 'package:smartcart/features/canje/domain/entities/canje.dart';
+import 'package:smartcart/features/canje/domain/entities/incentivo.dart';
+import 'package:smartcart/features/canje/domain/repository/canje_repository.dart';
+import 'package:smartcart/features/canje/domain/usecases/canjear_incentivo_usecase.dart';
+import 'package:smartcart/features/canje/domain/usecases/get_incentivos_usecase.dart';
+import 'package:smartcart/features/canje/domain/usecases/get_mis_canjes_usecase.dart';
+import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
 import 'package:smartcart/features/moderacion/domain/repository/moderacion_repository.dart';
@@ -576,6 +584,24 @@ void main() {
     expect(bloc.state.reportando, isEmpty);
     // Cada pantalla de detalle tiene su propio Bloc.
     expect(identical(bloc, sl<DetalleProductoBloc>(param1: consulta)), isFalse);
+  });
+
+  test('HU-26: canje de puntos con repositorios reales', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<CanjeRepository>(), isA<CanjeRepositoryImpl>());
+    expect(sl<GetIncentivosUseCase>(), same(sl<GetIncentivosUseCase>()));
+    expect(sl.isRegistered<CanjearIncentivoUseCase>(), isTrue);
+    expect(sl.isRegistered<GetMisCanjesUseCase>(), isTrue);
+
+    // Cada pantalla tiene su propio Bloc: son fábricas.
+    expect(identical(sl<CanjearBloc>(), sl<CanjearBloc>()), isFalse);
+    expect(sl<PaginatedBloc<Incentivo>>(), isA<PaginatedBloc<Incentivo>>());
+    expect(sl<PaginatedBloc<Canje>>(), isA<PaginatedBloc<Canje>>());
   });
 
   test('HU-27: la moderación de reportes se arma con el repositorio real', () {
