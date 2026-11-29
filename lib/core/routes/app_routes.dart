@@ -50,6 +50,10 @@ abstract final class AppRoutes {
   /// HU-16: puntos, nivel, reputación e historial de puntos del colaborador.
   static const misPuntos = '/colaborador/puntos';
 
+  /// HU-27: bandeja de reportes de precios disputados o sospechosos del
+  /// administrador.
+  static const adminModeracion = '/admin/moderacion';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 

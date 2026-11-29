@@ -225,6 +225,13 @@ class _RolShellState extends State<RolShell> {
     if (mounted) _consultarEstadisticas();
   }
 
+  /// HU-27: bandeja de reportes de precios por moderar. Al volver, las cifras
+  /// del panel (HU-28) reflejan las decisiones.
+  Future<void> _abrirModeracion() async {
+    await Navigator.of(context).pushNamed(AppRoutes.adminModeracion);
+    if (mounted) _consultarEstadisticas();
+  }
+
   /// HU-21: la lista de órdenes del comercio; al volver se releen las
   /// cifras.
   Future<void> _abrirOrdenesComercio() async {
@@ -433,6 +440,7 @@ class _RolShellState extends State<RolShell> {
           onTab: _onTab,
           nombre: nombre,
           onAbrirAprobaciones: _abrirAprobaciones,
+          onAbrirModeracion: _abrirModeracion,
           estadisticas: estado,
           onReintentar: _consultarEstadisticas,
         );

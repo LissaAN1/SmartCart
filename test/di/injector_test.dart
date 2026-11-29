@@ -110,6 +110,13 @@ import 'package:smartcart/features/comercio/presentation/bloc/comercio_bloc.dart
 import 'package:smartcart/features/auth/domain/repository/profile_repository.dart';
 import 'package:smartcart/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:smartcart/features/login/ui/bloc/login_bloc.dart';
+import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
+import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
+import 'package:smartcart/features/moderacion/domain/repository/moderacion_repository.dart';
+import 'package:smartcart/features/moderacion/domain/usecases/get_administrador_activo_usecase.dart';
+import 'package:smartcart/features/moderacion/domain/usecases/get_bandeja_moderacion_usecase.dart';
+import 'package:smartcart/features/moderacion/domain/usecases/moderar_reporte_usecase.dart';
+import 'package:smartcart/features/moderacion/presentation/bloc/moderar_reporte_bloc.dart';
 import 'package:smartcart/features/puntos/data/repository/puntos_repository_impl.dart';
 import 'package:smartcart/features/puntos/domain/entities/movimiento_puntos.dart';
 import 'package:smartcart/features/puntos/domain/repository/puntos_repository.dart';
@@ -569,6 +576,26 @@ void main() {
     expect(bloc.state.reportando, isEmpty);
     // Cada pantalla de detalle tiene su propio Bloc.
     expect(identical(bloc, sl<DetalleProductoBloc>(param1: consulta)), isFalse);
+  });
+
+  test('HU-27: la moderación de reportes se arma con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<ModeracionRepository>(), isA<ModeracionRepositoryImpl>());
+    expect(sl<GetBandejaModeracionUseCase>(),
+        same(sl<GetBandejaModeracionUseCase>()));
+    expect(sl.isRegistered<GetAdministradorActivoUseCase>(), isTrue);
+    expect(sl.isRegistered<ModerarReporteUseCase>(), isTrue);
+
+    // Cada pantalla tiene su propio Bloc: son fábricas.
+    expect(identical(sl<ModerarReporteBloc>(), sl<ModerarReporteBloc>()),
+        isFalse);
+    expect(sl<PaginatedBloc<ReporteModeracion>>(),
+        isA<PaginatedBloc<ReporteModeracion>>());
   });
 
   test('HU-15 y HU-16: confirmación de reportes y puntos con repositorios '

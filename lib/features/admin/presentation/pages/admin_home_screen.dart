@@ -13,6 +13,9 @@ class AdminHomeScreen extends StatelessWidget {
   /// HU-24: abre la lista de comercios y repartidores pendientes.
   final VoidCallback? onAbrirAprobaciones;
 
+  /// HU-27: abre la bandeja de reportes de precios por moderar.
+  final VoidCallback? onAbrirModeracion;
+
   /// HU-28: las cifras del panel; las consulta el `RolShell`.
   final EstadisticasState? estadisticas;
   final VoidCallback? onReintentar;
@@ -22,6 +25,7 @@ class AdminHomeScreen extends StatelessWidget {
     this.onTab,
     required this.nombre,
     this.onAbrirAprobaciones,
+    this.onAbrirModeracion,
     this.estadisticas,
     this.onReintentar,
   });
@@ -76,7 +80,7 @@ class AdminHomeScreen extends StatelessWidget {
             icono: Icons.shield_outlined,
             titulo: 'Moderación',
             subtitulo: 'Revisión de productos reportados',
-            onTap: () => mostrarProximamente(context),
+            onTap: onAbrirModeracion ?? () => mostrarProximamente(context),
           ),
           const SizedBox(height: 12),
           AccesoRapidoCard(

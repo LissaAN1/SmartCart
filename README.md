@@ -35,6 +35,7 @@ Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi)
 | **HU-22** | **Entregas con repartidor** | **Implementada en la rama `feat/hu22-entregas-repartidor` con el diseño del prototipo (Inicio, Ruta y recogida, Confirmar entrega y Entrega completada) y probada con dobles (1320 pruebas en total, ya con la HU-21). Falta ejecutar su SQL en Supabase y probarla en Android.** Ver [docs/HU22_informe_implementacion.md](docs/HU22_informe_implementacion.md) |
 | **HU-23** | **Seguimiento y notificaciones de órdenes** | **Implementada en la rama `feat/hu23-seguimiento-ordenes` con el diseño del prototipo (Mis órdenes y Detalle de orden) y probada con dobles (1110 pruebas en total). Falta ejecutar su SQL en Supabase, configurar Firebase para el push y probarla en Android.** Ver [docs/HU23_informe_implementacion.md](docs/HU23_informe_implementacion.md) |
 | **HU-19** | **Ubicación, radio de búsqueda y mapa** | **Implementada en la rama `feat/hu19-ubicacion-mapa` y probada con dobles (933 pruebas en total). El SQL ya se ejecutó en Supabase y sus 16 pruebas de políticas dan `OK`. Falta probarla en Android.** Ver [docs/HU19_informe_implementacion.md](docs/HU19_informe_implementacion.md) y [docs/HU19_informe_pruebas.md](docs/HU19_informe_pruebas.md) |
+| **HU-27** | **Moderación de reportes de precios** | **Implementada en la rama `feat/hu27-moderacion-reportes` y probada con dobles. Falta ejecutar su SQL en Supabase, ver sus pruebas en `OK` y probarla en Android.** Ver [docs/HU27_informe_implementacion.md](docs/HU27_informe_implementacion.md) |
 
 **Para probar las diez historias en orden**, seguir el [recorrido para probar el Sprint 2](#recorrido-para-probar-el-sprint-2).
 
@@ -340,6 +341,18 @@ Las cifras se vuelven a consultar al abrir el panel, al volver de Aprobaciones y
 4. En el detalle vemos el código de recogida, la línea de tiempo con las horas y los productos. **Confirmar recogida** cierra la orden y la pasa al Historial, donde se puede calificar (HU-25).
 5. El push necesita configurar Firebase y la Edge Function `enviar-push`: los pasos están en [docs/HU23_informe_implementacion.md](docs/HU23_informe_implementacion.md#5-cómo-ponerla-en-marcha). Sin eso la app funciona igual, con los avisos dentro de la app.
 
+### Probar la moderación de reportes (HU-27)
+
+1. Ejecutar `docs/sql/sprint3_hu27.sql` en Supabase (paso 33 de la tabla de scripts; necesita los de HU-13, HU-15 y HU-16) y `docs/sql/pruebas_hu27_politicas.sql` (paso 34: todas las filas en `OK`).
+2. Para que haya algo que moderar: un colaborador envía un reporte con un precio muy distinto al registrado (queda pendiente de confirmación, HU-15) y un cliente toca **Reportar precio incorrecto** en el detalle de un producto (HU-13).
+3. Entrar como **Administrador** y tocar **Moderación** en el Panel. Se abre **Moderación de reportes** con los dos tipos de reporte, cargados por páginas.
+4. Un reporte de colaborador tiene **Validar**, **Rechazar** y **Sancionar** (los dos últimos piden el motivo). Uno de cliente tiene **Marcar como revisado**.
+
+| Escenario | Qué hacer | Resultado esperado |
+|---|---|---|
+| 1. Rechazar un reporte sospechoso | **Rechazar** un reporte de colaborador con un motivo | Queda rechazado, sale de la bandeja y se resta la reputación del colaborador |
+| 2. Sin información | Decidir todos los reportes | La bandeja muestra "No hay información disponible" |
+
 ### Probar la ubicación y el mapa (HU-19)
 
 1. Ejecutar `docs/sql/sprint3_hu19.sql` en Supabase (paso 15 de la tabla de scripts) y correr `flutter pub get` (se agregaron `flutter_map`, `latlong2` y `geocoding`).
@@ -495,6 +508,8 @@ order by u.correo;
 | 28 | `pruebas_hu21_ordenes.sql` | Pruebas de las transiciones, los avisos, las cifras y los permisos (termina en `ROLLBACK`; devuelve una tabla de resultados) |
 | 29 | `sprint3_hu22.sql` | Entregas con repartidor: solicitudes, aceptar (solo uno), recoger, entregar con el código del cliente, resumen de hoy y tarifa del viaje |
 | 30 | `pruebas_hu22_politicas.sql` | Pruebas de las entregas y sus permisos (termina en `ROLLBACK`) |
+| 33 | `sprint3_hu27.sql` | `reportes_a_moderar()` (la bandeja paginada), `moderar_reporte()` (validar, rechazar o sancionar) y `revisar_reporte_incorrecto()`, solo para el administrador |
+| 34 | `pruebas_hu27_politicas.sql` | Pruebas de la bandeja, las decisiones, la reputación y los permisos (termina en `ROLLBACK`; devuelve una tabla de resultados) |
 
 Sin el paso 3 la app no encuentra las tablas del catálogo; sin el 5 la lista del catálogo falla porque también pide el precio de cada producto; sin el 7, la búsqueda del cliente; sin el 9, las del reporte de precios, sin el 11, las del carrito y los favoritos, y sin el 13, el reporte de precio incorrecto. Los demás archivos de `docs/sql/` (`perfiles_reales.sql`, `pruebas_hu24_politicas.sql`, `verificar_esquema.sql`, `sprint2_hu24_ajuste.sql`) son de apoyo a las historias anteriores.
 
@@ -604,6 +619,7 @@ lib/
     ├── seguimiento/               HU-23: seguimiento de las órdenes del cliente y notificaciones push
     ├── calificaciones/            HU-25: calificar al comercio y al repartidor
     ├── estadisticas/              HU-28: cifras reales del panel del administrador
+    ├── moderacion/                HU-27: bandeja de reportes disputados o sospechosos del administrador
     ├── favoritos/                 HU-17: favoritos de productos y comercios
     ├── explorar/                  HU-17: lista provisional de productos y comercios para el cliente
     └── admin | cliente | colaborador | comercio | repartidor
@@ -783,6 +799,11 @@ grep -rn -E "(=>|=|return|\(|,|:)\s*(const )?[A-Z][A-Za-z]*(Bloc|UseCase|Reposit
   - El radio va de 1 a 20 km (`RadioReglas` y el SQL); empieza en 5 km.
   - Buscar una dirección usa el geocodificador del teléfono: no funciona en Windows y puede fallar en emuladores sin Google Play.
   - El mapa descarga las teselas de OpenStreetMap: sin internet se ven el círculo y los puntos, pero no las calles.
+- **HU-27 (moderación de reportes):**
+  - Necesita `docs/sql/sprint3_hu27.sql` en Supabase (después del de la HU-15 y HU-16); `pruebas_hu27_politicas.sql` debe dar todas las líneas en `OK`. Todavía no se ha ejecutado ni probado en un dispositivo: las pruebas automáticas usan dobles.
+  - Rechazar un reporte resta 5 de reputación (lo mismo que un reporte falso, HU-16) y sancionar resta 10. El backlog no da la cifra de la sanción; la tomamos nosotros (`ModeracionReglas.sancion`).
+  - Los reportes de precio incorrecto de los clientes (HU-13) solo se marcan como revisados (quedan `resuelto`): no cambian ningún precio.
+  - Validar un reporte de colaborador publica su precio con la fuente Comunidad y le da sus puntos, igual que cuando lo confirma otro colaborador o el comercio (HU-15).
 - La app declara el permiso `INTERNET` en el manifiesto de Android: sin él, una versión *release* no se conecta a Supabase.
 - `pubspec.lock` se regenera con `flutter pub get` (se agregaron `flutter_bloc`, `get_it`, `file_picker` en la HU-10, `mobile_scanner` en la HU-12 y `geolocator`, `image_picker` y `permission_handler` en la HU-14).
 
