@@ -10,6 +10,12 @@ import 'package:smartcart/features/ajustes/domain/usecases/cambiar_contrasena_us
 import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
 import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
 import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
+import 'package:smartcart/features/referidos/data/repository/referidos_repository_impl.dart';
+import 'package:smartcart/features/referidos/data/source/supabase_referidos_data_source.dart';
+import 'package:smartcart/features/referidos/domain/entities/referido.dart';
+import 'package:smartcart/features/referidos/domain/repository/referidos_repository.dart';
+import 'package:smartcart/features/referidos/domain/usecases/referidos_usecases.dart';
+import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/data/source/supabase_ordenes_comercio_data_source.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -335,6 +341,9 @@ void setupDependencies() {
   sl.registerLazySingleton<SupabaseAjustesDataSource>(
     () => SupabaseAjustesDataSource(client: sl()),
   );
+  sl.registerLazySingleton<SupabaseReferidosDataSource>(
+    () => SupabaseReferidosDataSource(client: sl()),
+  );
   sl.registerLazySingleton<SupabaseMisionesDataSource>(
     () => SupabaseMisionesDataSource(client: sl()),
   );
@@ -471,6 +480,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<AjustesRepository>(
     () => AjustesRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<ReferidosRepository>(
+    () => ReferidosRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<MisionesRepository>(
     () => MisionesRepositoryImpl(dataSource: sl()),
@@ -637,6 +649,15 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => GetMisionesUseCase(colaborador: sl(), misiones: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMiCodigoReferidoUseCase(colaborador: sl(), referidos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => UsarCodigoReferidoUseCase(colaborador: sl(), referidos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetReferidosUseCase(colaborador: sl(), referidos: sl()),
   );
   sl.registerLazySingleton(
     () => ActualizarPerfilUseCase(sesion: sl(), ajustes: sl()),
@@ -923,6 +944,15 @@ void setupDependencies() {
   );
   sl.registerFactory(() => AjustesNegocioBloc(actualizar: sl()));
   sl.registerFactory(() => AvisosBloc(consultar: sl(), guardar: sl()));
+  sl.registerFactory(
+    () => ReferirBloc(miCodigo: sl(), usarCodigo: sl()),
+  );
+  sl.registerFactory<PaginatedBloc<Referido>>(
+    () => PaginatedBloc<Referido>(
+      fetchPage: sl<GetReferidosUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
   sl.registerFactory(() => EnviarQuejaBloc(enviar: sl()));
   sl.registerFactory(() => GestionarQuejaBloc(gestionar: sl()));
 

@@ -25,6 +25,7 @@ class ColaboradorPerfilScreen extends StatelessWidget {
 
   final VoidCallback? onAbrirQuejas;
   final VoidCallback? onAbrirAjustes;
+  final VoidCallback? onAbrirReferir;
   final VoidCallback? onAbrirAyuda;
 
   const ColaboradorPerfilScreen({
@@ -37,6 +38,7 @@ class ColaboradorPerfilScreen extends StatelessWidget {
     this.onPorConfirmar,
     this.onAbrirQuejas,
     this.onAbrirAjustes,
+    this.onAbrirReferir,
     this.onAbrirAyuda,
   });
 
@@ -107,6 +109,11 @@ class ColaboradorPerfilScreen extends StatelessWidget {
 
           SeccionSoporte(
             extras: [
+              ItemMenu(
+                  icono: Icons.group_add_outlined,
+                  titulo: 'Referir a un amigo',
+                  subtitulo: 'Invita y gana puntos',
+                  onTap: onAbrirReferir ?? () => mostrarProximamente(context)),
               ItemMenu(
                   icono: Icons.manage_accounts_outlined,
                   titulo: 'Ajustes de cuenta',

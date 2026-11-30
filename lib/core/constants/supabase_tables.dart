@@ -144,6 +144,11 @@ class SupabaseFunctions {
   static const misAvisosActivos = 'mis_avisos_activos';
   static const guardarAvisosActivos = 'guardar_avisos_activos';
 
+  /// Referir a un amigo. Ver docs/sql/extras_referidos.sql.
+  static const miCodigoReferido = 'mi_codigo_referido';
+  static const usarCodigoReferido = 'usar_codigo_referido';
+  static const misReferidos = 'mis_referidos';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -404,6 +409,11 @@ class SupabaseColumns {
   static const misionComercio = 'comercio';
   static const misionMotivo = 'motivo';
   static const misionPuntos = 'puntos';
+
+  // Columnas que devuelve mis_referidos
+  static const referidoNombre = 'nombre';
+  static const referidoPuntos = 'puntos';
+  static const referidoCreadoEn = 'creado_en';
   static const canjeId = 'id_canje';
   static const canjeNombre = 'nombre';
   static const canjePuntos = 'puntos';

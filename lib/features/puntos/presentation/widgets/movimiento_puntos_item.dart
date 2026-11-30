@@ -58,6 +58,7 @@ class MovimientoPuntosItem extends StatelessWidget {
   IconData _icono(TipoMovimientoPuntos tipo) => switch (tipo) {
         TipoMovimientoPuntos.reporteValidado => Icons.verified_outlined,
         TipoMovimientoPuntos.canje => Icons.card_giftcard,
+        TipoMovimientoPuntos.referido => Icons.group_add_outlined,
         TipoMovimientoPuntos.ajuste => Icons.tune,
       };
 }

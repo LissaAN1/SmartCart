@@ -7,6 +7,10 @@ import 'package:smartcart/features/ajustes/domain/usecases/actualizar_perfil_use
 import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
 import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
 import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
+import 'package:smartcart/features/referidos/data/repository/referidos_repository_impl.dart';
+import 'package:smartcart/features/referidos/domain/entities/referido.dart';
+import 'package:smartcart/features/referidos/domain/repository/referidos_repository.dart';
+import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/domain/entities/estado_orden.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -646,6 +650,18 @@ void main() {
     final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
     final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
     expect(identical(todas, cafe), isFalse);
+  });
+
+  test('los referidos se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<ReferidosRepository>(), isA<ReferidosRepositoryImpl>());
+    expect(sl<ReferirBloc>(), isA<ReferirBloc>());
+    expect(sl<PaginatedBloc<Referido>>(), isA<PaginatedBloc<Referido>>());
   });
 
   test('los ajustes se arman con el repositorio real', () {

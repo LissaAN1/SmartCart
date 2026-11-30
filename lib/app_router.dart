@@ -10,6 +10,9 @@ import 'package:smartcart/features/ajustes/presentation/pages/ajustes_cuenta_pag
 import 'package:smartcart/features/ajustes/presentation/pages/ajustes_negocio_page.dart';
 import 'package:smartcart/features/ajustes/presentation/pages/ayuda_page.dart';
 import 'package:smartcart/features/comercio/domain/entities/comercio.dart';
+import 'package:smartcart/features/referidos/domain/entities/referido.dart';
+import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
+import 'package:smartcart/features/referidos/presentation/pages/referir_page.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
 import 'package:smartcart/features/orders/presentation/bloc/orden_comercio_bloc.dart';
 import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
@@ -284,6 +287,18 @@ abstract final class AppRouter {
           child: AjustesNegocioPage(comercio: args),
         ),
       AppRoutes.ayuda when args is RolTema => AyudaPage(tema: args),
+      AppRoutes.referir => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<ReferirBloc>()..add(CodigoConsultado()),
+            ),
+            BlocProvider(
+              create: (_) =>
+                  sl<PaginatedBloc<Referido>>()..add(PaginatedStarted()),
+            ),
+          ],
+          child: const ReferirPage(),
+        ),
       AppRoutes.misiones => BlocProvider(
           create: (_) =>
               sl<PaginatedBloc<Mision>>()..add(PaginatedStarted()),

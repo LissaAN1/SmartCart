@@ -76,6 +76,9 @@ abstract final class AppRoutes {
   static const ajustesNegocio = '/ajustes/negocio';
   static const ayuda = '/ayuda';
 
+  /// El colaborador invita amigos con su código y gana puntos.
+  static const referir = '/colaborador/referir';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 

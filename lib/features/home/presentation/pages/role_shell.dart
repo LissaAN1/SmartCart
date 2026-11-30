@@ -326,6 +326,12 @@ class _RolShellState extends State<RolShell> {
     context.read<ComercioBloc>().add(ComercioStarted());
   }
 
+  Future<void> _abrirReferir() async {
+    await Navigator.of(context).pushNamed(AppRoutes.referir);
+    if (!mounted) return;
+    _actualizarPerfil();
+  }
+
   Future<void> _abrirAyuda() async {
     await Navigator.of(context).pushNamed(AppRoutes.ayuda, arguments: _tema);
   }
@@ -588,6 +594,7 @@ class _RolShellState extends State<RolShell> {
           onVerHistorial: _abrirMisReportes,
           onPorConfirmar: _abrirPorConfirmar,
           onAbrirAjustes: () => _abrirAjustesCuenta(p),
+          onAbrirReferir: _abrirReferir,
           onAbrirAyuda: _abrirAyuda,
           onAbrirQuejas: _abrirQuejas),
       // Aquí solo llega un repartidor aprobado (ver `build`).
