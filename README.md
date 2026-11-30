@@ -22,9 +22,10 @@ Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi,
 14. [Pruebas y validaciones](#pruebas-y-validaciones)
 15. [Informe de criterios de calidad](#informe-de-criterios-de-calidad)
 16. [Limitaciones conocidas y pendientes](#limitaciones-conocidas-y-pendientes)
-17. [Trabajo futuro: fuentes de precios legales](#trabajo-futuro-fuentes-de-precios-legales)
-18. [Pendientes de probar en Android](#pendientes-de-probar-en-android)
-19. [Equipo](#equipo)
+17. [Extras del prototipo](#extras-del-prototipo)
+18. [Trabajo futuro: fuentes de precios legales](#trabajo-futuro-fuentes-de-precios-legales)
+19. [Pendientes de probar en Android](#pendientes-de-probar-en-android)
+20. [Equipo](#equipo)
 
 ## ¿Qué es SmartCart?
 
@@ -894,7 +895,7 @@ Hicimos tres tipos de verificación y los mantuvimos separados:
 
 | Tipo | Qué comprueba | Cómo se ejecuta | Resultado |
 |---|---|---|---|
-| Pruebas automáticas de Flutter | Reglas de negocio, casos de uso, Blocs, pantallas (incluidas pantallas de 320 px), navegación, inyección de dependencias y paginado. Usan repositorios falsos (`test/support/`), no Supabase | `flutter test --concurrency=1` | **1414 pruebas, todas aprobadas** (29 de noviembre de 2026) |
+| Pruebas automáticas de Flutter | Reglas de negocio, casos de uso, Blocs, pantallas (incluidas pantallas de 320 px), navegación, inyección de dependencias y paginado. Usan repositorios falsos (`test/support/`), no Supabase | `flutter test --concurrency=1` | **1535 pruebas, todas aprobadas** (30 de noviembre de 2026) |
 | Análisis estático | Errores, advertencias y estilo | `flutter analyze` | Sin problemas |
 | Pruebas SQL en Supabase | Políticas RLS, triggers y funciones contra la base real | Scripts `pruebas_*.sql` en el SQL Editor | Ver la columna "Resultado" de la [tabla de scripts](#scripts-de-la-base-sprints-2-y-3) |
 | Pruebas manuales en Android | El GPS, la cámara, el escáner, el mapa, el geocodificador y los flujos con la base real | El recorrido de este README | Sprint 2: las hizo el equipo (ver cada HU). Sprint 3: con el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3) |
@@ -937,7 +938,7 @@ El profesor nos pidió revisar el Sprint 1 con una lista de criterios de calidad
 | Diseño | Los colores y estilos salen de `TemaRol` (por perfil), `ColoresEstado` y `ColoresUi`; fuera de `core/ui/roles/` ninguna pantalla escribe un `Color(0x…)`. Arreglamos los desbordes de texto en pantallas angostas: las pantallas nuevas tienen pruebas a 320 px. | `lib/core/ui/roles/` |
 | Navegación | Flecha de regreso en bienvenida, selección de perfil, login y registro. La app arranca en la bienvenida. Al cerrar sesión borramos el historial, así que no se puede regresar al Home con el botón atrás. Las pestañas de cada perfil abren sus pantallas reales. | `lib/app.dart`, `lib/core/routes/`, `lib/features/home/` |
 | Manejo de errores y experiencia de usuario | Los errores de Supabase se traducen a mensajes en español. Los formularios validan antes de enviar, muestran carga y no dejan enviar dos veces. Las listas tienen estados de carga, vacío y error con **Reintentar**. Los botones de funciones fuera del alcance muestran "Esta función estará disponible próximamente." en vez de quedar sin respuesta. | `lib/features/auth/domain/failures/`, `lib/core/ui/` |
-| Calidad y pruebas | `flutter analyze` no reporta problemas y `flutter test` pasa las 1414 pruebas. Cada historia tiene además su script de pruebas SQL. | `test/`, `docs/sql/` |
+| Calidad y pruebas | `flutter analyze` no reporta problemas y `flutter test` pasa las 1535 pruebas. Cada historia tiene además su script de pruebas SQL. | `test/`, `docs/sql/` |
 | Paginado | Base reutilizable: `PageRequest`, `PagedResult`, `PaginatedBloc<T>` y `PaginatedListView<T>`. La usan todas las listas con datos de Supabase: solicitudes (HU-24), catálogo (HU-10), búsqueda (HU-12), reportes (HU-14 y HU-15), exploración y favoritos (HU-17), historial de puntos (HU-16), órdenes del comercio (HU-21), solicitudes de entrega (HU-22), órdenes del cliente (HU-23), incentivos y canjes (HU-26) y la bandeja de moderación (HU-27). | `lib/core/pagination/`, `lib/core/ui/pagination/`, `test/pagination/` |
 
 ### Auditoría del Service Locator (GetIt)
@@ -980,7 +981,8 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 
 **Pendientes en Supabase y servicios externos**
 
-- Ninguno en la base: todos los scripts de la tabla están ejecutados y todas sus pruebas SQL dieron sus filas en `OK` (29 de noviembre de 2026), incluidas las del domicilio contraentrega y las de las ofertas del Home.
+- Los scripts 1 a 36 de la tabla están ejecutados y todas sus pruebas SQL dieron sus filas en `OK` (29 de noviembre de 2026), incluidas las del domicilio contraentrega y las de las ofertas del Home.
+- Los scripts 37 a 48 son los de los extras del prototipo y faltan por ejecutar. Se ejecutan en este orden, cada uno seguido de su prueba: `extras_incentivos_admin`, `extras_quejas`, `extras_misiones`, `extras_ajustes`, `extras_referidos` y `extras_repartidor`. `extras_repartidor.sql` vuelve a crear `confirmar_entrega()` y `resumen_repartidor_hoy()`: si algún día se vuelve a ejecutar `sprint3_hu22.sql`, hay que ejecutarlo después.
 - Las notificaciones push necesitan el proyecto de Firebase, `google-services.json` y la Edge Function `enviar-push` con su webhook; no se suben al repositorio porque son credenciales. Sin eso, los avisos se ven dentro de la app.
 
 **Diferencias con lo planeado**
@@ -991,8 +993,7 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 **Fuera del alcance**
 
 - **Continuar con Google** y **¿Olvidaste tu contraseña?** están en el diseño, pero no están implementados (muestran "próximamente"). Google requiere configurar el proveedor y los enlaces de retorno en Supabase.
-- Del prototipo quitamos lo que ninguna historia cubría: las pestañas **Quejas** (colaborador, comercio y administrador), **Misiones** (colaborador) e **Incentivos** (administrador), y las opciones de ajustes, ayuda, referidos, cadenas registradas e integraciones de los perfiles. Los incentivos se configuran en la tabla `incentivo`.
-- El chat con el cliente, la propina y los "Puntos Smart" del prototipo del repartidor.
+- Del prototipo quitamos lo que ninguna historia cubría y todavía no está: las **cadenas registradas** y las **integraciones** de los perfiles. Lo demás que quedó fuera al principio (quejas, misiones, incentivos del administrador, ajustes, ayuda, notificaciones, referidos y el chat, la propina y los "Puntos Smart" del repartidor) se construyó después como extras; ver [Extras del prototipo](#extras-del-prototipo).
 
 **Comportamientos que conviene conocer**
 
@@ -1006,7 +1007,33 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 - **Ubicación (HU-19):** buscar una dirección usa el geocodificador del teléfono (no funciona en Windows y puede fallar en emuladores sin Google Play). Sin internet el mapa muestra el círculo y los puntos, pero no las calles.
 - **Órdenes (HU-20 a HU-23):** no hay pagos dentro de la app; la compra se paga en el establecimiento o al recibir, y el domicilio, al recibir. Las ventas del comercio (HU-21) y las cifras del panel (HU-28) cuentan solo los productos. Las órdenes con entrega anteriores al domicilio no lo tienen guardado: al repartidor le aparece calculado con la misma fórmula. Un repartidor lleva una entrega a la vez. El código de recogida es `SC-<número de la orden>`. Si una cuenta fuera a la vez dueña de un comercio y repartidora, sus dos promedios de calificación se mezclarían (se guardan en `usuario`).
 - **Panel del administrador (HU-28):** "Usuarios registrados" va por rol (una cuenta con dos perfiles cuenta en ambos), y "Reportes de precio" pendientes cuenta la tabla `reporte_precio`; los reportes de precio incorrecto de los clientes se revisan en la moderación.
+- **Extras del prototipo:** quejas, misiones, ajustes, referidos, chat, propina y puntos del repartidor tienen prueba automática, pero sus scripts SQL (37 a 48) y su prueba en Android siguen pendientes.
 - La app declara el permiso `INTERNET` en el manifiesto de Android: sin él, una versión *release* no se conecta a Supabase.
+
+## Extras del prototipo
+
+Funcionalidades del prototipo que ninguna historia cubría y que agregamos al final. Cada una tiene su carpeta en `lib/features/`, su script en `docs/sql/` con su prueba y sus pruebas automáticas.
+
+| Extra | Quién | Dónde está | Cómo funciona |
+|---|---|---|---|
+| **Quejas y reclamos** | Cliente, colaborador, comercio y repartidor envían; el administrador gestiona | Perfil → Quejas y reclamos; en el administrador, la tarjeta Quejas del Home | La persona envía asunto y descripción y ve sus quejas con su estado. El administrador las pasa a "en revisión" o las responde, y el autor recibe un aviso con la respuesta |
+| **Incentivos del administrador** | Administrador | Home del administrador → Incentivos | Crea, edita y desactiva los incentivos que el colaborador canjea (HU-26); antes solo se cambiaban en la tabla `incentivo` |
+| **Misiones** | Colaborador | Home del colaborador → Misiones | Lista los productos de comercios aprobados sin precio o con precio de más de 7 días, con la recompensa de la HU-16 (20 o 15 puntos). Se calculan de datos reales; tocar una abre el reporte de precio |
+| **Ajustes de cuenta** | Cliente y colaborador | Perfil → Ajustes de cuenta | Editar el nombre y el teléfono y cambiar la contraseña (mínimo 8 caracteres, con Supabase Auth) |
+| **Ajustes del negocio** | Comercio | Perfil → Ajustes del negocio | Editar el nombre, la dirección y el horario. El estado de aprobación no cambia |
+| **Notificaciones** | Cliente | Perfil → Ajustes de cuenta → Notificaciones | Activar o desactivar los avisos. Con los avisos apagados no se crean notificaciones nuevas, y por eso tampoco sale el push |
+| **Ayuda y soporte** | Todos | Perfil → Ayuda y soporte | Preguntas frecuentes de cada perfil y un atajo a las quejas |
+| **Referir a un amigo** | Colaborador | Perfil → Referir a un amigo | Cada colaborador tiene un código (`SC` y 6 letras o números). Quien lo comparte gana 25 puntos por amigo y el amigo gana 10 al usarlo, una sola vez. Suman al saldo canjeable, no al nivel |
+| **Chat de la entrega** | Cliente y repartidor | Ruta en curso del repartidor y detalle de la orden del cliente | Mensajes de hasta 300 caracteres mientras la entrega tiene repartidor y no está cerrada. Solo lo ven los dos de esa orden y cada mensaje avisa al otro |
+| **Propina** | Cliente | Detalle de la orden entregada → Dejar propina | De $500 a $50.000, una sola vez por orden. El repartidor recibe un aviso y la ve en su resumen de hoy |
+| **Puntos Smart del repartidor** | Repartidor | Entrega completada y Panel del Mensajero | 15 puntos por cada entrega confirmada con el código. Tienen su propio saldo (`perfil_repartidor.puntos_smart`) y todavía no se canjean |
+
+Decisiones que tomamos porque el prototipo no las definía:
+
+- **Pagos:** la app sigue sin procesar pagos. La propina se registra y se avisa, pero se entrega en efectivo como el resto de la compra.
+- **Chat:** no es en tiempo real. Los mensajes se actualizan al abrir el chat, al enviar uno y con **Actualizar**; el aviso llega por las notificaciones.
+- **Puntos del repartidor:** el prototipo mostraba "+15 Puntos Smart" sin explicar para qué servían. Los guardamos aparte de los del colaborador y no se canjean: no hay incentivos pensados para repartidores.
+- **Referidos:** el amigo escribe el código en la misma pantalla del colaborador, así que tiene que activar antes el modo Colaborador.
 
 ## Trabajo futuro: fuentes de precios legales
 
