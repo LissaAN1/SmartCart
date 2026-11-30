@@ -1,0 +1,33 @@
+﻿nombre;marca;codigo_barras;categoria
+Arroz blanco 500 g;Diana;7701000000011;Super
+Arroz integral 500 g;Roa;;Super
+Aceite de girasol 1 L;Premier;7702000000003;Super
+Azúcar blanca 1 kg;Manuelita;;Super
+Sal refinada 500 g;Refisal;;Super
+Pasta espagueti 250 g;Doria;7702000000006;Super
+Atún en agua 160 g;Van Camps;7702000000009;Super
+Salsa de tomate 400 g;Fruco;;Super
+Banano por libra;;;Frutas
+Manzana roja por libra;;7702000000012;Frutas
+Mango tommy por unidad;;;Frutas
+Piña oro miel;;;Frutas
+Naranja por libra;;7702000000015;Frutas
+Limón tahití por libra;;;Frutas
+Leche entera 1 L;Alpina;;Lácteos
+Leche deslactosada 1 L;Colanta;;Lácteos
+Yogur fresa 1 L;Alpina;7702000000021;Lácteos
+Queso campesino 500 g;Colanta;;Lácteos
+Mantequilla 250 g;Alpina;;Lácteos
+Jabón de loza 500 g;Axión;;Aseo
+Detergente en polvo 1 kg;Fab;;Aseo
+Cloro 1 L;Límpido;;Aseo
+Crema dental 100 g;Colgate;7702000000030;Aseo
+Café molido 500 g;Juan Valdez;;Café
+Café instantáneo 170 g;Nescafé;;Café
+Chocolate en barra 500 g;Corona;7702000000033;Café
+Pan tajado integral 450 g;Bimbo;7702000000036;Panadería
+Pan de bono x 6;;;Panadería
+Galletas de soda 300 g;Saltín Noel;7702000000039;Panadería
+Ponqué de vainilla 250 g;Ramo;;Panadería
+Arepa de maíz x 5;Doria;7702000000042;Panadería
+Tostadas integrales 200 g;Bimbo;;Panadería

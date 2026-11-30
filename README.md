@@ -641,7 +641,12 @@ En el emulador la ubicación se cambia en *Extended controls → Location*. El g
 **Datos.** El flujo de compra necesita estos datos. Así se preparan con funcionalidades del Sprint 2:
 
 1. **Dos comercios aprobados con ubicación.** Uno puede ser `paila@gmail.com`. El segundo se registra desde la app (**Comercio → Regístrate aquí**, ver HU-07), con **Usar mi ubicación actual** y tipo de servicio **Ambos**. Después lo aprueba `admin@gmail.com` (HU-24). Si un comercio no tiene ubicación, en su Home aparece "Falta la ubicación de tu comercio" con **Guardar ubicación**. Para probar la entrega a domicilio, al menos un comercio debe ofrecer **entrega** o **ambos**. Se puede revisar con `select nombre, estado, tipo_servicio, latitud, longitud from public.comercio;`.
-2. **Productos en común.** Cargar `docs/ejemplos/productos_validos.csv` en el catálogo de los dos comercios (HU-10) y ponerles precio a varios productos. Si se ponen **precios distintos** al mismo producto en cada comercio (HU-11), la comparación tiene algo que elegir. Los productos con el mismo código de barras, o con el mismo nombre y marca, cuentan como el mismo producto.
+2. **Productos en común con precios distintos.** La forma más rápida es la demostración de [docs/ejemplos/README.md](docs/ejemplos/README.md), con **tres comercios**:
+   - Cargar en el catálogo de cada uno (HU-10) `productos_validos.csv`, `productos_comercio_b.csv` y `productos_comercio_c.csv`.
+   - Ejecutar `docs/ejemplos/precios_comparacion.sql` con los nombres de los tres comercios. La carga por CSV no trae precios: este script los pone, junto con tres promociones para las ofertas del Home.
+   - Con su carrito de cinco productos, cada criterio da un resultado distinto: Mayor ahorro $ 47.100 en 3 comercios, Calidad/precio $ 50.100 en 2 y Comodidad $ 52.000 en 1.
+
+   También se puede hacer a mano: cargar el mismo CSV en dos comercios y cambiar los precios en Editar Producto (HU-11). Los productos con el mismo código de barras, o con el mismo nombre y marca, cuentan como el mismo producto.
 3. **Un repartidor aprobado.** `lina@gmail.com` es repartidora. Si en su cuenta aparece la pantalla **Mi registro** en vez del Panel del Mensajero, el administrador debe aprobarla (HU-24).
 
 ### 1. HU-28 · Estadísticas reales del panel del administrador
