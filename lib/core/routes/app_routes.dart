@@ -79,6 +79,10 @@ abstract final class AppRoutes {
   /// El colaborador invita amigos con su código y gana puntos.
   static const referir = '/colaborador/referir';
 
+  /// Chat entre el cliente y el repartidor de una entrega, y la propina.
+  static const chatEntrega = '/entrega/chat';
+  static const propina = '/orden/propina';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 

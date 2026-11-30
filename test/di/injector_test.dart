@@ -11,6 +11,12 @@ import 'package:smartcart/features/referidos/data/repository/referidos_repositor
 import 'package:smartcart/features/referidos/domain/entities/referido.dart';
 import 'package:smartcart/features/referidos/domain/repository/referidos_repository.dart';
 import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
+import 'package:smartcart/features/chat_entrega/data/repository/chat_entrega_repository_impl.dart';
+import 'package:smartcart/features/chat_entrega/domain/repository/chat_entrega_repository.dart';
+import 'package:smartcart/features/chat_entrega/presentation/bloc/chat_entrega_bloc.dart';
+import 'package:smartcart/features/propinas/data/repository/propinas_repository_impl.dart';
+import 'package:smartcart/features/propinas/domain/repository/propinas_repository.dart';
+import 'package:smartcart/features/propinas/presentation/bloc/propina_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/domain/entities/estado_orden.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -650,6 +656,19 @@ void main() {
     final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
     final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
     expect(identical(todas, cafe), isFalse);
+  });
+
+  test('el chat y la propina de la entrega se arman con sus repositorios', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<ChatEntregaRepository>(), isA<ChatEntregaRepositoryImpl>());
+    expect(sl<PropinasRepository>(), isA<PropinasRepositoryImpl>());
+    expect(sl<ChatEntregaBloc>(param1: 'o1').idOrden, 'o1');
+    expect(sl<PropinaBloc>(param1: 'o1').idOrden, 'o1');
   });
 
   test('los referidos se arman con el repositorio real', () {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smartcart/core/ui/roles/roles_ui.dart';
+import 'package:smartcart/core/utils/format_helpers.dart';
 import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
 import 'package:smartcart/features/entregas/domain/entregas_reglas.dart';
 import 'package:smartcart/features/seguimiento/presentation/widgets/orden_widgets.dart';
@@ -96,30 +97,55 @@ class ResumenHoy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final calificacion = resumen.calificacion;
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: TarjetaMetrica(
-            valor: '${resumen.entregas}',
-            etiqueta: resumen.entregas == 1 ? 'entrega' : 'entregas',
-            icono: Icons.inventory_2_outlined,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: TarjetaMetrica(
+                valor: '${resumen.entregas}',
+                etiqueta: resumen.entregas == 1 ? 'entrega' : 'entregas',
+                icono: Icons.inventory_2_outlined,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TarjetaMetrica(
+                valor: EntregasReglas.distancia(resumen.distanciaM),
+                etiqueta: 'recorrido',
+                icono: Icons.pedal_bike,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TarjetaMetrica(
+                valor:
+                    calificacion == null ? '—' : calificacion.toStringAsFixed(1),
+                etiqueta: 'calificación',
+                icono: Icons.star_border_rounded,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: TarjetaMetrica(
-            valor: EntregasReglas.distancia(resumen.distanciaM),
-            etiqueta: 'recorrido',
-            icono: Icons.pedal_bike,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: TarjetaMetrica(
-            valor: calificacion == null ? '—' : calificacion.toStringAsFixed(1),
-            etiqueta: 'calificación',
-            icono: Icons.star_border_rounded,
-          ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: TarjetaMetrica(
+                valor: formatoCop(resumen.propinas),
+                etiqueta: 'propinas hoy',
+                icono: Icons.volunteer_activism_outlined,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TarjetaMetrica(
+                valor: '${resumen.puntosSmart}',
+                etiqueta: 'Puntos Smart',
+                icono: Icons.bolt,
+              ),
+            ),
+          ],
         ),
       ],
     );

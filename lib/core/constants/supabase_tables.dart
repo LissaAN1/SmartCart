@@ -149,6 +149,12 @@ class SupabaseFunctions {
   static const usarCodigoReferido = 'usar_codigo_referido';
   static const misReferidos = 'mis_referidos';
 
+  /// Chat, propina y puntos del repartidor. Ver docs/sql/extras_repartidor.sql.
+  static const mensajesEntrega = 'mensajes_entrega';
+  static const enviarMensajeEntrega = 'enviar_mensaje_entrega';
+  static const dejarPropina = 'dejar_propina';
+  static const propinaOrden = 'propina_orden';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -502,6 +508,16 @@ class SupabaseColumns {
   static const resumenGanancias = 'ganancias';
   static const resumenCalificacion = 'calificacion';
   static const resumenCalificaciones = 'calificaciones';
+  static const resumenPropinas = 'propinas';
+  static const resumenPuntosSmart = 'puntos_smart';
+  static const entregaPuntos = 'puntos';
+
+  // Columnas que devuelve mensajes_entrega
+  static const mensajeId = 'id_mensaje';
+  static const mensajeMio = 'mio';
+  static const mensajeAutor = 'autor';
+  static const mensajeTexto = 'texto';
+  static const mensajeCreadoEn = 'creado_en';
 
   // orden_item (HU-20) y orden_estado (HU-23).
   static const itemOrden = 'id_orden';

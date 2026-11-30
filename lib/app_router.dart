@@ -13,6 +13,10 @@ import 'package:smartcart/features/comercio/domain/entities/comercio.dart';
 import 'package:smartcart/features/referidos/domain/entities/referido.dart';
 import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
 import 'package:smartcart/features/referidos/presentation/pages/referir_page.dart';
+import 'package:smartcart/features/chat_entrega/presentation/bloc/chat_entrega_bloc.dart';
+import 'package:smartcart/features/chat_entrega/presentation/pages/chat_entrega_page.dart';
+import 'package:smartcart/features/propinas/presentation/bloc/propina_bloc.dart';
+import 'package:smartcart/features/propinas/presentation/pages/propina_page.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
 import 'package:smartcart/features/orders/presentation/bloc/orden_comercio_bloc.dart';
 import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
@@ -287,6 +291,16 @@ abstract final class AppRouter {
           child: AjustesNegocioPage(comercio: args),
         ),
       AppRoutes.ayuda when args is RolTema => AyudaPage(tema: args),
+      AppRoutes.chatEntrega when args is ChatEntregaArgs => BlocProvider(
+          create: (_) =>
+              sl<ChatEntregaBloc>(param1: args.idOrden)..add(ChatConsultado()),
+          child: ChatEntregaPage(tema: args.tema, titulo: args.titulo),
+        ),
+      AppRoutes.propina when args is String => BlocProvider(
+          create: (_) =>
+              sl<PropinaBloc>(param1: args)..add(PropinaConsultada()),
+          child: const PropinaPage(),
+        ),
       AppRoutes.referir => MultiBlocProvider(
           providers: [
             BlocProvider(

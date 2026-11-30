@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smartcart/components/error_message.dart';
+import 'package:smartcart/core/routes/app_routes.dart';
 import 'package:smartcart/core/ui/aviso_ui.dart';
 import 'package:smartcart/core/ui/roles/roles_ui.dart';
 import 'package:smartcart/core/utils/format_helpers.dart';
+import 'package:smartcart/features/chat_entrega/presentation/pages/chat_entrega_page.dart';
 import 'package:smartcart/features/orders/domain/entities/estado_orden.dart';
 import 'package:smartcart/features/orders/domain/entities/tipo_entrega.dart';
 import 'package:smartcart/features/seguimiento/domain/entities/detalle_orden.dart';
@@ -103,6 +105,33 @@ class DetalleOrdenPage extends StatelessWidget {
         _Tienda(detalle: detalle),
         const SizedBox(height: 18),
         _Confirmacion(detalle: detalle, confirmando: state.confirmando),
+        if (orden.tipoEntrega == TipoEntrega.entrega &&
+            detalle.codigoEntrega != null) ...[
+          const SizedBox(height: 12),
+          BotonSuave(
+            texto: 'Chat con el repartidor',
+            icono: Icons.chat_bubble_outline,
+            onTap: () => Navigator.of(context).pushNamed(
+              AppRoutes.chatEntrega,
+              arguments: ChatEntregaArgs(
+                idOrden: orden.id,
+                tema: RolTema.cliente,
+                titulo: 'Chat con el repartidor',
+              ),
+            ),
+          ),
+        ],
+        if (orden.tipoEntrega == TipoEntrega.entrega &&
+            orden.tieneRepartidor &&
+            orden.estado == EstadoOrden.entregada) ...[
+          const SizedBox(height: 12),
+          BotonSuave(
+            texto: 'Dejar propina al repartidor',
+            icono: Icons.volunteer_activism_outlined,
+            onTap: () => Navigator.of(context)
+                .pushNamed(AppRoutes.propina, arguments: orden.id),
+          ),
+        ],
         const SizedBox(height: 24),
         _LineaDeTiempo(detalle: detalle, ahora: momento),
         const SizedBox(height: 24),

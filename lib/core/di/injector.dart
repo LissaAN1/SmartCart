@@ -16,6 +16,16 @@ import 'package:smartcart/features/referidos/domain/entities/referido.dart';
 import 'package:smartcart/features/referidos/domain/repository/referidos_repository.dart';
 import 'package:smartcart/features/referidos/domain/usecases/referidos_usecases.dart';
 import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
+import 'package:smartcart/features/chat_entrega/data/repository/chat_entrega_repository_impl.dart';
+import 'package:smartcart/features/chat_entrega/data/source/supabase_chat_entrega_data_source.dart';
+import 'package:smartcart/features/chat_entrega/domain/repository/chat_entrega_repository.dart';
+import 'package:smartcart/features/chat_entrega/domain/usecases/chat_entrega_usecases.dart';
+import 'package:smartcart/features/chat_entrega/presentation/bloc/chat_entrega_bloc.dart';
+import 'package:smartcart/features/propinas/data/repository/propinas_repository_impl.dart';
+import 'package:smartcart/features/propinas/data/source/supabase_propinas_data_source.dart';
+import 'package:smartcart/features/propinas/domain/repository/propinas_repository.dart';
+import 'package:smartcart/features/propinas/domain/usecases/propinas_usecases.dart';
+import 'package:smartcart/features/propinas/presentation/bloc/propina_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/data/source/supabase_ordenes_comercio_data_source.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -344,6 +354,12 @@ void setupDependencies() {
   sl.registerLazySingleton<SupabaseReferidosDataSource>(
     () => SupabaseReferidosDataSource(client: sl()),
   );
+  sl.registerLazySingleton<SupabaseChatEntregaDataSource>(
+    () => SupabaseChatEntregaDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabasePropinasDataSource>(
+    () => SupabasePropinasDataSource(client: sl()),
+  );
   sl.registerLazySingleton<SupabaseMisionesDataSource>(
     () => SupabaseMisionesDataSource(client: sl()),
   );
@@ -483,6 +499,12 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<ReferidosRepository>(
     () => ReferidosRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<ChatEntregaRepository>(
+    () => ChatEntregaRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<PropinasRepository>(
+    () => PropinasRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<MisionesRepository>(
     () => MisionesRepositoryImpl(dataSource: sl()),
@@ -658,6 +680,18 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => GetReferidosUseCase(colaborador: sl(), referidos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMensajesEntregaUseCase(sesion: sl(), chat: sl()),
+  );
+  sl.registerLazySingleton(
+    () => EnviarMensajeEntregaUseCase(sesion: sl(), chat: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetPropinaUseCase(sesion: sl(), propinas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => DejarPropinaUseCase(sesion: sl(), propinas: sl()),
   );
   sl.registerLazySingleton(
     () => ActualizarPerfilUseCase(sesion: sl(), ajustes: sl()),
@@ -946,6 +980,20 @@ void setupDependencies() {
   sl.registerFactory(() => AvisosBloc(consultar: sl(), guardar: sl()));
   sl.registerFactory(
     () => ReferirBloc(miCodigo: sl(), usarCodigo: sl()),
+  );
+  sl.registerFactoryParam<ChatEntregaBloc, String, void>(
+    (idOrden, _) => ChatEntregaBloc(
+      idOrden: idOrden,
+      mensajes: sl(),
+      enviar: sl(),
+    ),
+  );
+  sl.registerFactoryParam<PropinaBloc, String, void>(
+    (idOrden, _) => PropinaBloc(
+      idOrden: idOrden,
+      consultar: sl(),
+      dejar: sl(),
+    ),
   );
   sl.registerFactory<PaginatedBloc<Referido>>(
     () => PaginatedBloc<Referido>(
