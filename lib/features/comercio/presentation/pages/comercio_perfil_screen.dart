@@ -15,6 +15,7 @@ class ComercioPerfilScreen extends StatelessWidget {
 
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   final VoidCallback? onReportesComunidad;
+  final VoidCallback? onAbrirQuejas;
   const ComercioPerfilScreen({
     super.key,
     this.onTab,
@@ -22,6 +23,7 @@ class ComercioPerfilScreen extends StatelessWidget {
     required this.profile,
     required this.comercio,
     this.onReportesComunidad,
+    this.onAbrirQuejas,
   });
 
   @override
@@ -115,6 +117,7 @@ class ComercioPerfilScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
+          SeccionSoporte(onQuejas: onAbrirQuejas),
           BotonCerrarSesion(onConfirmar: onCerrarSesion),
         ],
       ),

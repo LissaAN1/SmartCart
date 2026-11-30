@@ -19,6 +19,7 @@ import 'package:smartcart/core/routes/app_navigation.dart';
 import 'package:smartcart/core/routes/app_routes.dart';
 import 'package:smartcart/core/pagination/paged_result.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/core/ui/roles/tema_rol.dart';
 import 'package:smartcart/features/auth/domain/entities/profile.dart';
 import 'package:smartcart/features/catalog/domain/entities/producto.dart';
 import 'package:smartcart/features/catalog/presentation/bloc/carga_csv_bloc.dart';
@@ -82,6 +83,11 @@ import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_
 import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
 import 'package:smartcart/features/gestion_incentivos/presentation/pages/gestion_incentivos_page.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
+import 'package:smartcart/features/quejas/domain/entities/queja.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/enviar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/gestionar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/pages/mis_quejas_page.dart';
+import 'package:smartcart/features/quejas/presentation/pages/quejas_admin_page.dart';
 import 'package:smartcart/features/moderacion/presentation/bloc/moderar_reporte_bloc.dart';
 import 'package:smartcart/features/moderacion/presentation/pages/moderacion_page.dart';
 import 'package:smartcart/features/puntos/domain/entities/movimiento_puntos.dart';
@@ -236,6 +242,28 @@ abstract final class AppRouter {
             BlocProvider(create: (_) => sl<GuardarIncentivoBloc>()),
           ],
           child: const GestionIncentivosPage(),
+        ),
+      AppRoutes.quejas when args is RolTema => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<PaginatedBloc<Queja>>(
+                instanceName: InstanciasSl.misQuejas,
+              )..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<EnviarQuejaBloc>()),
+          ],
+          child: MisQuejasPage(tema: args),
+        ),
+      AppRoutes.adminQuejas => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<PaginatedBloc<Queja>>(
+                instanceName: InstanciasSl.quejasAdmin,
+              )..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<GestionarQuejaBloc>()),
+          ],
+          child: const QuejasAdminPage(),
         ),
       AppRoutes.adminSolicitudDetalle when args is Solicitud => BlocProvider(
           create: (_) => sl<DecisionSolicitudBloc>(param1: args),

@@ -129,6 +129,12 @@ class SupabaseFunctions {
   static const incentivosAdmin = 'incentivos_admin';
   static const guardarIncentivo = 'guardar_incentivo';
 
+  /// Quejas y reclamos. Ver docs/sql/extras_quejas.sql.
+  static const crearQueja = 'crear_queja';
+  static const misQuejas = 'mis_quejas';
+  static const quejasAdmin = 'quejas_admin';
+  static const gestionarQueja = 'gestionar_queja';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -372,6 +378,15 @@ class SupabaseColumns {
   static const incentivoDescripcion = 'descripcion';
   static const incentivoCosto = 'costo_puntos';
   static const incentivoActivo = 'activo';
+
+  // Columnas que devuelven mis_quejas y quejas_admin
+  static const quejaId = 'id_queja';
+  static const quejaAsunto = 'asunto';
+  static const quejaDescripcion = 'descripcion';
+  static const quejaEstado = 'estado';
+  static const quejaRespuesta = 'respuesta';
+  static const quejaAutor = 'autor';
+  static const quejaCreadoEn = 'creado_en';
   static const canjeId = 'id_canje';
   static const canjeNombre = 'nombre';
   static const canjePuntos = 'puntos';

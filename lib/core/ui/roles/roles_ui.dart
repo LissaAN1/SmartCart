@@ -9,6 +9,7 @@ export 'widgets/botones.dart';
 export 'widgets/encabezado_perfil.dart';
 export 'widgets/etiqueta_estado.dart';
 export 'widgets/menu.dart';
+export 'widgets/seccion_soporte.dart';
 export 'widgets/tarjetas.dart';
 export 'widgets/titulo_seccion.dart';
 export 'widgets/varios.dart';

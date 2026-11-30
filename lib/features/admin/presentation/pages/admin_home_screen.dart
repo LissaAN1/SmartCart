@@ -18,6 +18,8 @@ class AdminHomeScreen extends StatelessWidget {
 
   final VoidCallback? onAbrirIncentivos;
 
+  final VoidCallback? onAbrirQuejas;
+
   /// HU-28: las cifras del panel; las consulta el `RolShell`.
   final EstadisticasState? estadisticas;
   final VoidCallback? onReintentar;
@@ -29,6 +31,7 @@ class AdminHomeScreen extends StatelessWidget {
     this.onAbrirAprobaciones,
     this.onAbrirModeracion,
     this.onAbrirIncentivos,
+    this.onAbrirQuejas,
     this.estadisticas,
     this.onReintentar,
   });
@@ -84,6 +87,13 @@ class AdminHomeScreen extends StatelessWidget {
             titulo: 'Moderación',
             subtitulo: 'Revisión de productos reportados',
             onTap: onAbrirModeracion ?? () => mostrarProximamente(context),
+          ),
+          const SizedBox(height: 12),
+          AccesoRapidoCard(
+            icono: Icons.error_outline,
+            titulo: 'Quejas',
+            subtitulo: 'Gestión de reclamos activos',
+            onTap: onAbrirQuejas ?? () => mostrarProximamente(context),
           ),
           const SizedBox(height: 12),
           AccesoRapidoCard(

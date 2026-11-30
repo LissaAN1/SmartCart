@@ -302,6 +302,14 @@ class _RolShellState extends State<RolShell> {
     if (mounted) _consultarEstadisticas();
   }
 
+  Future<void> _abrirQuejas() async {
+    await Navigator.of(context).pushNamed(AppRoutes.quejas, arguments: _tema);
+  }
+
+  Future<void> _abrirQuejasAdmin() async {
+    await Navigator.of(context).pushNamed(AppRoutes.adminQuejas);
+  }
+
   Future<void> _abrirIncentivosAdmin() async {
     await Navigator.of(context).pushNamed(AppRoutes.adminIncentivos);
   }
@@ -539,7 +547,8 @@ class _RolShellState extends State<RolShell> {
               itemsCarrito: itemsCarrito,
               onAbrirFavoritos: _cliente == null ? null : _abrirFavoritos,
               onAbrirOrdenes: _abrirOrdenes,
-              onAbrirUbicacion: _cliente == null ? null : _abrirMapa)),
+              onAbrirUbicacion: _cliente == null ? null : _abrirMapa,
+              onAbrirQuejas: _abrirQuejas)),
       (RolTema.colaborador, false) => _conMisReportes(),
       (RolTema.colaborador, true) => ColaboradorPerfilScreen(
           onTab: _onTab,
@@ -547,18 +556,23 @@ class _RolShellState extends State<RolShell> {
           profile: p,
           onVerPuntos: _abrirMisPuntos,
           onVerHistorial: _abrirMisReportes,
-          onPorConfirmar: _abrirPorConfirmar),
+          onPorConfirmar: _abrirPorConfirmar,
+          onAbrirQuejas: _abrirQuejas),
       // Aquí solo llega un repartidor aprobado (ver `build`).
       (RolTema.repartidor, false) => _conDisponibilidad(_panelRepartidor),
       (RolTema.repartidor, true) => RepartidorPerfilScreen(
-          onTab: _onTab, onCerrarSesion: _salir, profile: p),
+          onTab: _onTab,
+          onCerrarSesion: _salir,
+          profile: p,
+          onAbrirQuejas: _abrirQuejas),
       (RolTema.comercio, false) => _conComercioHome(),
       (RolTema.comercio, true) => _conComercio((c) => ComercioPerfilScreen(
           onTab: _onTab,
           onCerrarSesion: _salir,
           profile: p,
           comercio: c,
-          onReportesComunidad: _abrirReportesComunidad)),
+          onReportesComunidad: _abrirReportesComunidad,
+          onAbrirQuejas: _abrirQuejas)),
       (RolTema.admin, false) => _conEstadisticas(p.fullName),
       (RolTema.admin, true) =>
         AdminPerfilScreen(onTab: _onTab, onCerrarSesion: _salir, profile: p),
@@ -573,6 +587,7 @@ class _RolShellState extends State<RolShell> {
           onAbrirAprobaciones: _abrirAprobaciones,
           onAbrirModeracion: _abrirModeracion,
           onAbrirIncentivos: _abrirIncentivosAdmin,
+          onAbrirQuejas: _abrirQuejasAdmin,
           estadisticas: estado,
           onReintentar: _consultarEstadisticas,
         );

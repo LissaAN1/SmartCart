@@ -23,6 +23,8 @@ class ColaboradorPerfilScreen extends StatelessWidget {
   /// HU-15: reportes de otras personas que esperan confirmación.
   final VoidCallback? onPorConfirmar;
 
+  final VoidCallback? onAbrirQuejas;
+
   const ColaboradorPerfilScreen({
     super.key,
     this.onTab,
@@ -31,6 +33,7 @@ class ColaboradorPerfilScreen extends StatelessWidget {
     this.onVerPuntos,
     this.onVerHistorial,
     this.onPorConfirmar,
+    this.onAbrirQuejas,
   });
 
   @override
@@ -97,6 +100,8 @@ class ColaboradorPerfilScreen extends StatelessWidget {
                   onTap: onPorConfirmar ?? () => mostrarProximamente(context)),
             ],
           ),
+
+          SeccionSoporte(onQuejas: onAbrirQuejas),
 
           // ══ CUENTA ══
           const TituloSeccion(titulo: 'CUENTA'),

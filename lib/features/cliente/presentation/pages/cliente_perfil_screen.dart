@@ -29,6 +29,8 @@ class ClientePerfilScreen extends StatelessWidget {
   /// "próximamente".
   final VoidCallback? onAbrirUbicacion;
 
+  final VoidCallback? onAbrirQuejas;
+
   const ClientePerfilScreen({
     super.key,
     this.onTab,
@@ -40,6 +42,7 @@ class ClientePerfilScreen extends StatelessWidget {
     this.onAbrirOrdenes,
 
     this.onAbrirUbicacion,
+    this.onAbrirQuejas,
   });
 
   @override
@@ -124,6 +127,8 @@ class ClientePerfilScreen extends StatelessWidget {
                   onTap: onAbrirOrdenes ?? () => mostrarProximamente(context)),
             ],
           ),
+
+          SeccionSoporte(onQuejas: onAbrirQuejas),
 
           // ══ PREFERENCIAS ══
           const TituloSeccion(titulo: 'PREFERENCIAS'),

@@ -125,6 +125,15 @@ import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incent
 import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
 import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
+import 'package:smartcart/features/quejas/data/repository/quejas_repository_impl.dart';
+import 'package:smartcart/features/quejas/domain/entities/queja.dart';
+import 'package:smartcart/features/quejas/domain/repository/quejas_repository.dart';
+import 'package:smartcart/features/quejas/domain/usecases/enviar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/gestionar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_mis_quejas_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_quejas_admin_usecase.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/enviar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/gestionar_queja_bloc.dart';
 import 'package:smartcart/features/ofertas/data/repository/ofertas_repository_impl.dart';
 import 'package:smartcart/features/ofertas/domain/entities/oferta_cercana.dart';
 import 'package:smartcart/features/ofertas/domain/repository/ofertas_repository.dart';
@@ -627,6 +636,27 @@ void main() {
     final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
     final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
     expect(identical(todas, cafe), isFalse);
+  });
+
+  test('las quejas se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<QuejasRepository>(), isA<QuejasRepositoryImpl>());
+    expect(sl<EnviarQuejaUseCase>(), same(sl<EnviarQuejaUseCase>()));
+    expect(sl<GetMisQuejasUseCase>(), same(sl<GetMisQuejasUseCase>()));
+    expect(sl<GetQuejasAdminUseCase>(), same(sl<GetQuejasAdminUseCase>()));
+    expect(sl<GestionarQuejaUseCase>(), same(sl<GestionarQuejaUseCase>()));
+    expect(identical(sl<EnviarQuejaBloc>(), sl<EnviarQuejaBloc>()), isFalse);
+    expect(identical(sl<GestionarQuejaBloc>(), sl<GestionarQuejaBloc>()),
+        isFalse);
+    expect(sl<PaginatedBloc<Queja>>(instanceName: InstanciasSl.misQuejas),
+        isA<PaginatedBloc<Queja>>());
+    expect(sl<PaginatedBloc<Queja>>(instanceName: InstanciasSl.quejasAdmin),
+        isA<PaginatedBloc<Queja>>());
   });
 
   test('la gestión de incentivos se arma con el repositorio real', () {

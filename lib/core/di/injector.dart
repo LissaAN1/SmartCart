@@ -108,6 +108,17 @@ import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incent
 import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
 import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
+import 'package:smartcart/features/quejas/data/repository/quejas_repository_impl.dart';
+import 'package:smartcart/features/quejas/data/source/supabase_quejas_data_source.dart';
+import 'package:smartcart/features/quejas/domain/entities/queja.dart';
+import 'package:smartcart/features/quejas/domain/repository/quejas_repository.dart';
+import 'package:smartcart/features/quejas/domain/usecases/enviar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/gestionar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_mis_quejas_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_quejas_admin_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_sesion_activa_usecase.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/enviar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/gestionar_queja_bloc.dart';
 import 'package:smartcart/features/moderacion/data/source/supabase_moderacion_data_source.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
 import 'package:smartcart/features/moderacion/domain/repository/moderacion_repository.dart';
@@ -243,6 +254,11 @@ abstract final class InstanciasSl {
   static const explorarComercios = 'explorar-comercios';
   static const favoritosProductos = 'favoritos-productos';
   static const favoritosComercios = 'favoritos-comercios';
+
+  /// `PaginatedBloc<Queja>` se usa para las quejas del usuario y para la
+  /// bandeja del administrador.
+  static const misQuejas = 'mis-quejas';
+  static const quejasAdmin = 'quejas-admin';
 }
 
 /// Registra todas las dependencias. Se llama una sola vez en `main`, después
@@ -297,6 +313,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<SupabaseGestionIncentivosDataSource>(
     () => SupabaseGestionIncentivosDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabaseQuejasDataSource>(
+    () => SupabaseQuejasDataSource(client: sl()),
   );
   sl.registerLazySingleton<SupabaseCarritoDataSource>(
     () => SupabaseCarritoDataSource(client: sl()),
@@ -425,6 +444,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<GestionIncentivosRepository>(
     () => GestionIncentivosRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<QuejasRepository>(
+    () => QuejasRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<PreciosRepository>(
     () => PreciosRepositoryImpl(dataSource: sl()),
@@ -585,6 +607,19 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => GuardarIncentivoUseCase(administrador: sl(), incentivos: sl()),
+  );
+  sl.registerLazySingleton(() => GetSesionActivaUseCase(auth: sl()));
+  sl.registerLazySingleton(
+    () => EnviarQuejaUseCase(sesion: sl(), quejas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMisQuejasUseCase(sesion: sl(), quejas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetQuejasAdminUseCase(administrador: sl(), quejas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GestionarQuejaUseCase(administrador: sl(), quejas: sl()),
   );
 
   // HU-17: todos parten de GetClienteActivoUseCase.
@@ -838,6 +873,8 @@ void setupDependencies() {
   sl.registerFactory(() => CanjearBloc(canjear: sl()));
   sl.registerFactory(() => ModerarReporteBloc(moderar: sl()));
   sl.registerFactory(() => GuardarIncentivoBloc(guardar: sl()));
+  sl.registerFactory(() => EnviarQuejaBloc(enviar: sl()));
+  sl.registerFactory(() => GestionarQuejaBloc(gestionar: sl()));
 
   // HU-17: el carrito y los favoritos los crea el RolShell del cliente (uno
   // por sesión) y los comparten todas sus pantallas.
@@ -1000,6 +1037,20 @@ void setupDependencies() {
     ),
   );
   // HU-27: la bandeja de reportes del administrador.
+  sl.registerFactory<PaginatedBloc<Queja>>(
+    () => PaginatedBloc<Queja>(
+      fetchPage: sl<GetMisQuejasUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+    instanceName: InstanciasSl.misQuejas,
+  );
+  sl.registerFactory<PaginatedBloc<Queja>>(
+    () => PaginatedBloc<Queja>(
+      fetchPage: sl<GetQuejasAdminUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+    instanceName: InstanciasSl.quejasAdmin,
+  );
   sl.registerFactory<PaginatedBloc<IncentivoAdmin>>(
     () => PaginatedBloc<IncentivoAdmin>(
       fetchPage: sl<GetIncentivosAdminUseCase>().call,

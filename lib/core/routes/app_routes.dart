@@ -63,6 +63,11 @@ abstract final class AppRoutes {
   /// Configuración de los incentivos canjeables, del administrador.
   static const adminIncentivos = '/admin/incentivos';
 
+  /// Quejas y reclamos: las del usuario (recibe su `RolTema`) y la bandeja
+  /// del administrador.
+  static const quejas = '/quejas';
+  static const adminQuejas = '/admin/quejas';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 
