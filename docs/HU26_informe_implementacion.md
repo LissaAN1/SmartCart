@@ -2,6 +2,8 @@
 
 Informe de implementación. Rama: `feat/hu26-canje-puntos`, creada desde `develop`. Rutas relativas a la raíz del proyecto.
 
+> **Actualización posterior.** Los incentivos ya no solo se cambian en la tabla `incentivo`: el administrador los crea, edita y desactiva desde la app (extra HU-29, [docs/EXTRAS_informe_implementacion.md](EXTRAS_informe_implementacion.md)). El canje descuenta del saldo, no del nivel, y también suman al saldo los puntos de referidos (HU-33).
+
 ## 1. Objetivo
 
 > Como colaborador, quiero canjear mis puntos por incentivos, para recibir una recompensa por mis reportes de precios verificados. (Sprint Backlog 3, HU-26, 1 punto, Could.)

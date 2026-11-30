@@ -97,9 +97,13 @@ begin
   returning id_producto into v_hoy;
 
   delete from public.precio_producto where id_producto = v_sin;
+  -- El trigger precio_producto_fecha fija actualizado_en = now() en cada
+  -- cambio: se apaga solo para dejar un precio de hace 10 días.
+  alter table public.precio_producto disable trigger precio_producto_fecha;
   insert into public.precio_producto (id_producto, precio, actualizado_en)
   values (v_viejo, 5000, now() - interval '10 days'),
          (v_hoy, 5000, now());
+  alter table public.precio_producto enable trigger precio_producto_fecha;
 
   perform set_config('pruebas.sin', v_sin::text, true);
   perform set_config('pruebas.viejo', v_viejo::text, true);

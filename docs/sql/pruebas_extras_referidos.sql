@@ -153,10 +153,11 @@ begin
     'select count(*)::text from public.movimiento_puntos where tipo = ''referido'' and id_usuario in (%L, %L)',
     current_setting('pruebas.invita'), current_setting('pruebas.amigo'))) = '2',
     'B5: cada uno queda con su movimiento de puntos');
-  perform public.pruebas_ok(exists (
-    select 1 from public.notificacion n
-     where n.id_usuario = current_setting('pruebas.invita')::uuid
-       and n.titulo = 'Un amigo usó tu código'),
+  -- Se lee con pruebas_valor (security definer): quien usa el código es el
+  -- amigo, y la política de notificacion solo le deja ver sus propios avisos.
+  perform public.pruebas_ok(public.pruebas_valor(format(
+    'select count(*)::text from public.notificacion where id_usuario = %L and titulo = ''Un amigo usó tu código''',
+    current_setting('pruebas.invita'))) = '1',
     'B6: quien invita recibe un aviso');
 
   perform public.pruebas_falla(

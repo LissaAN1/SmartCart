@@ -67,4 +67,4 @@ Ver "Probar el panel del administrador (HU-28)" en el README.
 
 - El SQL ya se ejecutó en Supabase y sus 11 pruebas dan `OK`. Las pruebas de Flutter usan dobles; la prueba en el dispositivo se hace con el [recorrido del Sprint 3](../README.md#recorrido-para-probar-el-sprint-3) del README.
 - Las cifras no se actualizan solas mientras el panel está abierto.
-- "Moderación", "Quejas" e "Incentivos" siguen como "próximamente" (no son de esta historia).
+- "Moderación", "Quejas" e "Incentivos" seguían como "próximamente" cuando se escribió este informe (no son de esta historia). Hoy están conectados: la moderación es la HU-27 y las quejas y los incentivos son los extras HU-30 y HU-29 ([docs/EXTRAS_informe_implementacion.md](EXTRAS_informe_implementacion.md)).

@@ -35,7 +35,7 @@ Los tres escenarios tienen prueba automática en la app (`test/entregas/`) y en 
 
 **Diferencia con el Sprint Backlog.** El criterio de aceptación dice que no se muestran ganancias ni tarifas porque SmartCart no define comisiones ni tarifas de entrega. Primero mostramos una tarifa estimada que seguía el prototipo, pero nadie la pagaba. Al cerrar el sprint decidimos definirla: el domicilio contraentrega de la fila de arriba. El repartidor ve "DOMICILIO" en cada pedido y "Cobrar al cliente" (productos más domicilio) en la ruta. Al terminar ve "Domicilio (tu ganancia)" y "Cobrado al cliente". Es un cambio de alcance consciente y lo dejamos documentado aquí y en el README.
 
-**Fuera de alcance:** "Chat" con el cliente, "Editar" paradas, "+15 Puntos Smart" y "Propina del cliente" del prototipo (no son criterios de la HU-22).
+**Fuera de alcance de la HU-22:** "Chat" con el cliente, "Editar" paradas, "+15 Puntos Smart" y "Propina del cliente" del prototipo (no son criterios de la HU-22). Después del cierre del sprint se construyeron como extras: el chat (HU-34), la propina (HU-35) y los Puntos Smart (HU-36); ver [docs/EXTRAS_informe_implementacion.md](EXTRAS_informe_implementacion.md). "Editar" paradas sigue sin hacerse.
 
 ## 4. Archivos
 

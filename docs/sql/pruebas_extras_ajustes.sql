@@ -6,8 +6,8 @@
 -- datos cambiados. Cada prueba anota "OK ..." o se detiene con "FALLO ...".
 -- Al final devuelve una tabla con una fila por prueba.
 --
--- Necesita 2 usuarios. Dentro de la transacción el script le crea un
--- comercio aprobado al primero.
+-- Necesita 2 usuarios que no sean dueños de un comercio. Dentro de la
+-- transacción el script le crea un comercio aprobado al primero.
 -- =====================================================================
 
 begin;
@@ -56,23 +56,23 @@ begin
 end;
 $$;
 
+-- Usuarios sin comercio: así no hay que borrar uno que ya tenga órdenes.
 select
   set_config('pruebas.uno', coalesce((
     select u.id_usuario::text from public.usuario u
+     where not exists (select 1 from public.comercio c where c.id_usuario = u.id_usuario)
      order by u.id_usuario limit 1 offset 0), ''), true),
   set_config('pruebas.dos', coalesce((
     select u.id_usuario::text from public.usuario u
+     where not exists (select 1 from public.comercio c where c.id_usuario = u.id_usuario)
      order by u.id_usuario limit 1 offset 1), ''), true);
 
 do $$
 begin
   if '' in (current_setting('pruebas.uno'), current_setting('pruebas.dos')) then
-    raise exception 'FALLO: faltan datos (2 usuarios)';
+    raise exception 'FALLO: faltan datos (2 usuarios sin comercio)';
   end if;
 
-  delete from public.comercio
-   where id_usuario in (current_setting('pruebas.uno')::uuid,
-                        current_setting('pruebas.dos')::uuid);
   insert into public.comercio (id_usuario, nombre, direccion, ciudad,
                                hora_apertura, hora_cierre, tipo_servicio, estado)
   values (current_setting('pruebas.uno')::uuid, 'Tienda Prueba', 'Calle 1',

@@ -8,16 +8,17 @@ class PreguntaFrecuente {
 }
 
 abstract final class PreguntasFrecuentes {
-  static const _generales = [
-    PreguntaFrecuente(
-      '¿Cómo cambio mis datos o mi contraseña?',
-      'En Perfil → Ajustes de cuenta puedes editar tu nombre, tu teléfono y tu contraseña.',
-    ),
-    PreguntaFrecuente(
-      '¿Cómo reporto un problema?',
-      'En Perfil → Quejas y reclamos envías tu caso. El administrador lo revisa y te responde con un aviso.',
-    ),
-  ];
+  // "Ajustes de cuenta" solo existe para el cliente y el colaborador.
+  static const _cambiarDatos = PreguntaFrecuente(
+    '¿Cómo cambio mis datos o mi contraseña?',
+    'En Perfil → Ajustes de cuenta puedes editar tu nombre, tu teléfono y tu contraseña.',
+  );
+
+  // Todos envían quejas desde su Perfil, menos el administrador, que las responde.
+  static const _reportarProblema = PreguntaFrecuente(
+    '¿Cómo reporto un problema?',
+    'En Perfil → Quejas y reclamos envías tu caso. El administrador lo revisa y te responde con un aviso.',
+  );
 
   static const _cliente = [
     PreguntaFrecuente(
@@ -118,6 +119,8 @@ abstract final class PreguntasFrecuentes {
           RolTema.repartidor => _repartidor,
           RolTema.admin => _admin,
         },
-        ..._generales,
+        if (tema == RolTema.cliente || tema == RolTema.colaborador)
+          _cambiarDatos,
+        if (tema != RolTema.admin) _reportarProblema,
       ];
 }

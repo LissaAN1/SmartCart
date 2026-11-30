@@ -71,11 +71,11 @@ Cada precio se muestra con su fuente, la fecha en que se actualizó y su nivel d
 | Perfil | Qué puede hacer en la app |
 |---|---|
 | Todos | Registrarse eligiendo un perfil, iniciar y cerrar sesión, recuperar la sesión guardada y ver el resumen de su perfil |
-| Cliente | Buscar productos por nombre, marca o código de barras; ver el precio en cada comercio con su fuente, fecha y confianza; reportar un precio incorrecto; ver las ofertas reales cerca de él, por categoría; armar el carrito y guardar favoritos; configurar su ubicación y su radio en un mapa; comparar el carrito completo con tres criterios; confirmar la compra con recogida o entrega (con el domicilio contraentrega a la vista); seguir sus órdenes; confirmar la recogida o la recepción, y calificar al comercio y al repartidor |
-| Colaborador | Activar el modo desde el perfil del cliente, reportar precios con foto estando en el local, ver el estado y el motivo de cada reporte, confirmar los reportes dudosos de otros, ganar puntos, subir de nivel, ver su reputación y canjear puntos por incentivos |
-| Comercio | Registrar su establecimiento, gestionar el catálogo (también con CSV), poner precios, disponibilidad y promociones, confirmar o corregir los reportes de la comunidad y gestionar sus órdenes, con las ventas y los pedidos del día en el Home |
-| Repartidor | Registrarse, activar su disponibilidad, aceptar solicitudes de entrega, ver la ruta en el mapa y confirmar la recogida y la entrega con el código del cliente |
-| Administrador | Aprobar o rechazar comercios y repartidores, ver las estadísticas reales de la plataforma y moderar los reportes de precios disputados o sospechosos |
+| Cliente | Buscar productos por nombre, marca o código de barras; ver el precio en cada comercio con su fuente, fecha y confianza; reportar un precio incorrecto; ver las ofertas reales cerca de él, por categoría; armar el carrito y guardar favoritos; configurar su ubicación y su radio en un mapa; comparar el carrito completo con tres criterios; confirmar la compra con recogida o entrega (con el domicilio contraentrega a la vista); seguir sus órdenes; confirmar la recogida o la recepción, y calificar al comercio y al repartidor; dejar propina al repartidor y chatear con él durante la entrega; editar sus datos, cambiar su contraseña y apagar o encender sus avisos; consultar la ayuda y enviar quejas (extras HU-30, HU-32, HU-34 y HU-35) |
+| Colaborador | Activar el modo desde el perfil del cliente, reportar precios con foto estando en el local, ver el estado y el motivo de cada reporte, confirmar los reportes dudosos de otros, ganar puntos, subir de nivel, ver su reputación y canjear puntos por incentivos; ver sus misiones, invitar amigos con su código para ganar puntos y editar sus datos y su contraseña (extras HU-31, HU-32 y HU-33) |
+| Comercio | Registrar su establecimiento, gestionar el catálogo (también con CSV), poner precios, disponibilidad y promociones, confirmar o corregir los reportes de la comunidad y gestionar sus órdenes, con las ventas y los pedidos del día en el Home; editar el nombre, la dirección y el horario de su negocio (extra HU-32) |
+| Repartidor | Registrarse, activar su disponibilidad, aceptar solicitudes de entrega, ver la ruta en el mapa y confirmar la recogida y la entrega con el código del cliente; chatear con el cliente, recibir propinas y ganar 15 Puntos Smart por entrega (extras HU-34, HU-35 y HU-36) |
+| Administrador | Aprobar o rechazar comercios y repartidores, ver las estadísticas reales de la plataforma y moderar los reportes de precios disputados o sospechosos; configurar los incentivos que se canjean y gestionar las quejas de los usuarios (extras HU-29 y HU-30) |
 
 ## Roles
 
@@ -152,19 +152,19 @@ lib/
     ├── cart/ favoritos/ explorar/ HU-17: carrito, favoritos y exploración
     ├── comparacion/               HU-18: precios del carrito y alternativas según el criterio
     ├── orders/                    HU-20: confirmar la compra; HU-21: órdenes del comercio
-    ├── entregas/                  HU-22: solicitudes, ruta y entrega del repartidor
+    ├── entregas/                  HU-22: solicitudes, ruta y entrega del repartidor; HU-36: Puntos Smart por entrega
     ├── seguimiento/               HU-23: seguimiento de las órdenes y notificaciones push
     ├── calificaciones/            HU-25: calificar al comercio y al repartidor
     ├── estadisticas/              HU-28: cifras reales del panel del administrador
     ├── ofertas/                   cierre: promociones reales del Home y la pestaña Ofertas del cliente
     ├── moderacion/                HU-27: bandeja de reportes del administrador
-    ├── gestion_incentivos/        Extra: el administrador configura los incentivos canjeables
-    ├── quejas/                    Extra: quejas y reclamos de los usuarios y su gestión por el administrador
-    ├── misiones/                  Extra: productos que necesitan un reporte de precio, con su recompensa en puntos
-    ├── ajustes/                   Extra: ajustes de cuenta y del negocio, avisos y ayuda
-    ├── referidos/                 Extra: el colaborador invita amigos con su código y gana puntos
-    ├── chat_entrega/              Extra: chat entre el cliente y el repartidor de una entrega
-    └── propinas/                  Extra: propina que el cliente deja al repartidor
+    ├── gestion_incentivos/        HU-29: el administrador configura los incentivos canjeables
+    ├── quejas/                    HU-30: quejas y reclamos de los usuarios y su gestión por el administrador
+    ├── misiones/                  HU-31: productos que necesitan un reporte de precio, con su recompensa en puntos
+    ├── ajustes/                   HU-32: ajustes de cuenta y del negocio, avisos y ayuda
+    ├── referidos/                 HU-33: el colaborador invita amigos con su código y gana puntos
+    ├── chat_entrega/              HU-34: chat entre el cliente y el repartidor de una entrega
+    └── propinas/                  HU-35: propina que el cliente deja al repartidor
 ```
 
 Además, `docs/sql/` tiene los scripts de la base, `supabase/functions/enviar-push/` tiene la Edge Function de los push (HU-23) y `docs/` tiene los informes de implementación y de pruebas de cada historia. La carpeta `lib/features/notifications/` está vacía; los avisos viven en `notificaciones/`.
@@ -338,20 +338,20 @@ Los scripts están en `docs/sql/` y son idempotentes (se pueden volver a ejecuta
 | 34 | `pruebas_hu27_politicas.sql` | Pruebas de la bandeja, las decisiones, la reputación y los permisos | 26 en `OK` |
 | 35 | `sprint3_ofertas_home.sql` | `ofertas_cerca()`: las promociones vigentes para el Home y la pestaña **Ofertas** del cliente (por categoría y dentro de su radio) | Ejecutado |
 | 36 | `pruebas_ofertas_home.sql` | 9 pruebas de las ofertas: vigencia, descuento, categoría, radio, paginado y permisos | 9 en `OK` |
-| 37 | `extras_incentivos_admin.sql` | `incentivos_admin()` y `guardar_incentivo()`: el administrador crea, edita y desactiva los incentivos | Pendiente de ejecutar |
-| 38 | `pruebas_extras_incentivos_admin.sql` | Pruebas de la configuración de incentivos, sus reglas y los permisos (termina en `ROLLBACK`) | Pendiente de ejecutar |
-| 39 | `extras_quejas.sql` | `queja` con RLS, `crear_queja()`, `mis_quejas()`, `quejas_admin()` y `gestionar_queja()`; al resolver, el autor recibe un aviso | Pendiente de ejecutar |
-| 40 | `pruebas_extras_quejas.sql` | Pruebas de las quejas: envío, reglas, estados, aviso al autor y permisos (termina en `ROLLBACK`) | Pendiente de ejecutar |
-| 41 | `extras_misiones.sql` | `misiones_colaborador()`: los productos sin precio o con precio de más de 7 días, con la recompensa de la HU-16 | Pendiente de ejecutar |
-| 42 | `pruebas_extras_misiones.sql` | Pruebas de las misiones: motivos, recompensas, orden, paginado y permisos (termina en `ROLLBACK`) | Pendiente de ejecutar |
-| 43 | `extras_ajustes.sql` | `actualizar_mi_perfil()`, `actualizar_mi_comercio()` y los avisos activables (`usuario.avisos_activos`) | Pendiente de ejecutar |
-| 44 | `pruebas_extras_ajustes.sql` | Pruebas de los ajustes: datos personales, negocio, avisos y permisos (termina en `ROLLBACK`) | Pendiente de ejecutar |
-| 45 | `extras_referidos.sql` | Referir a un amigo: código del colaborador, `usar_codigo_referido()` (25 y 10 puntos) y `mis_referidos()` | Pendiente de ejecutar |
-| 46 | `pruebas_extras_referidos.sql` | Pruebas de los referidos: código, puntos, una sola vez, propio código y permisos (termina en `ROLLBACK`) | Pendiente de ejecutar |
-| 47 | `extras_repartidor.sql` | Chat de la entrega, propina del cliente y 15 Puntos Smart por entrega (vuelve a crear `confirmar_entrega()` y `resumen_repartidor_hoy()`) | Pendiente de ejecutar |
-| 48 | `pruebas_extras_repartidor.sql` | Pruebas del chat, la propina y los puntos: participantes, reglas y permisos (termina en `ROLLBACK`) | Pendiente de ejecutar |
+| 37 | `extras_incentivos_admin.sql` | **HU-29.** `incentivos_admin()` y `guardar_incentivo()`: el administrador crea, edita y desactiva los incentivos | Ejecutado |
+| 38 | `pruebas_extras_incentivos_admin.sql` | **HU-29.** Pruebas de la configuración de incentivos, sus reglas y los permisos (termina en `ROLLBACK`) | 15 en `OK` |
+| 39 | `extras_quejas.sql` | **HU-30.** `queja` con RLS, `crear_queja()`, `mis_quejas()`, `quejas_admin()` y `gestionar_queja()`; al resolver, el autor recibe un aviso | Ejecutado |
+| 40 | `pruebas_extras_quejas.sql` | **HU-30.** Pruebas de las quejas: envío, reglas, estados, aviso al autor y permisos (termina en `ROLLBACK`) | 20 en `OK` |
+| 41 | `extras_misiones.sql` | **HU-31.** `misiones_colaborador()`: los productos sin precio o con precio de más de 7 días, con la recompensa de la HU-16 | Ejecutado |
+| 42 | `pruebas_extras_misiones.sql` | **HU-31.** Pruebas de las misiones: motivos, recompensas, orden, paginado y permisos (termina en `ROLLBACK`) | 7 en `OK` |
+| 43 | `extras_ajustes.sql` | **HU-32.** `actualizar_mi_perfil()`, `actualizar_mi_comercio()` y los avisos activables (`usuario.avisos_activos`) | Ejecutado |
+| 44 | `pruebas_extras_ajustes.sql` | **HU-32.** Pruebas de los ajustes: datos personales, negocio, avisos y permisos (termina en `ROLLBACK`) | 16 en `OK` |
+| 45 | `extras_referidos.sql` | **HU-33.** Referir a un amigo: código del colaborador, `usar_codigo_referido()` (25 y 10 puntos) y `mis_referidos()` | Ejecutado |
+| 46 | `pruebas_extras_referidos.sql` | **HU-33.** Pruebas de los referidos: código, puntos, una sola vez, propio código y permisos (termina en `ROLLBACK`) | 17 en `OK` |
+| 47 | `extras_repartidor.sql` | **HU-34, HU-35 y HU-36.** Chat de la entrega, propina del cliente y 15 Puntos Smart por entrega (vuelve a crear `confirmar_entrega()` y `resumen_repartidor_hoy()`) | Ejecutado |
+| 48 | `pruebas_extras_repartidor.sql` | **HU-34, HU-35 y HU-36.** Pruebas del chat, la propina y los puntos: participantes, reglas y permisos (termina en `ROLLBACK`) | 37 en `OK` |
 
-Hay dependencias entre pasos: el 21 necesita el 19 y el 15; el 23 necesita el 21; el 25 necesita el 21; el 27 necesita el 25 (el aviso al cliente de cada cambio de estado es el de la HU-23); el 29 necesita el 25 y el 27; el 31 necesita el 19; el 33 necesita el 13 y el 19, y el 35 necesita el 15 y el 17. Los demás archivos de `docs/sql/` (`pruebas_hu24_politicas.sql`, `verificar_esquema.sql` y `sprint2_hu24_ajuste.sql`) son de apoyo a las historias anteriores. El paso 2a no es de apoyo: sin él el interruptor de disponibilidad del repartidor falla y `pruebas_hu22_politicas.sql` se detiene con "function public.cambiar_disponibilidad(boolean) does not exist".
+Hay dependencias entre pasos: el 21 necesita el 19 y el 15; el 23 necesita el 21; el 25 necesita el 21; el 27 necesita el 25 (el aviso al cliente de cada cambio de estado es el de la HU-23); el 29 necesita el 25 y el 27; el 31 necesita el 19; el 33 necesita el 13 y el 19, y el 35 necesita el 15 y el 17. Los extras: el 37 necesita el 31; el 39, el 2; el 41, el 19; el 43, el 1 y el 2; el 45, el 19 y el 2, y el 47, el 25, el 29 y el 2. `extras_referidos.sql` cambia la restricción de `movimiento_puntos.tipo` y `extras_repartidor.sql` vuelve a crear `confirmar_entrega()`: si algún día se vuelve a ejecutar `sprint3_hu15_hu16.sql` o `sprint3_hu22.sql`, hay que ejecutar esos dos después. Los demás archivos de `docs/sql/` (`pruebas_hu24_politicas.sql`, `verificar_esquema.sql` y `sprint2_hu24_ajuste.sql`) son de apoyo a las historias anteriores. El paso 2a no es de apoyo: sin él el interruptor de disponibilidad del repartidor falla y `pruebas_hu22_politicas.sql` se detiene con "function public.cambiar_disponibilidad(boolean) does not exist".
 
 Después de ejecutar el paso 19 conviene volver a correr el 10: la HU-15 ajustó las pruebas A3 y A3b, porque desde entonces el reporte se revisa al recibirlo.
 
@@ -393,7 +393,7 @@ La Paila, El Gringo y La Sazón De La Negra son los tres comercios de la [demost
 
 **Sprint 3: el flujo de compra completo.** Este sprint fue el que le dio sentido a todo lo anterior. Primero hicimos que el carrito mostrara precios y totales y lo comparara completo entre comercios con tres criterios (ahorro, calidad/precio y comodidad), reconociendo el mismo producto por código de barras o por nombre y marca. Le agregamos la ubicación del cliente, su radio de búsqueda y un mapa con los comercios cercanos. Sobre la alternativa elegida construimos la confirmación de la compra: el cliente elige recogida o entrega y se genera una orden por cada comercio. Para que la entrega tuviera un costo real definimos el domicilio contraentrega: el cliente lo ve y lo acepta antes de confirmar, queda guardado en la orden, lo paga al recibir y es lo que gana el repartidor. Después conectamos a los demás perfiles. El comercio recibe la orden, la acepta o la rechaza y la hace avanzar sin saltarse estados. El repartidor con disponibilidad activa la toma (solo uno puede hacerlo), ve la ruta y confirma la entrega con un código de 4 dígitos que tiene el cliente. El cliente sigue cada cambio de estado con una línea de tiempo y avisos, confirma la recogida o la recepción y califica al comercio y al repartidor. En paralelo cerramos la cadena de la comunidad: los reportes de precio se revisan solos al llegar, los dudosos esperan la confirmación de otro colaborador o del comercio, los validados publican el precio con la fuente "Comunidad", dan puntos y suben el nivel, y los puntos se pueden canjear por incentivos. Para el administrador reemplazamos las cifras inventadas del panel por estadísticas calculadas en la base y le dimos una bandeja para moderar los reportes disputados o sospechosos.
 
-**Lo que nos llevamos.** Al cerrar el proyecto quitamos los últimos datos de ejemplo. Las misiones del colaborador desaparecieron y las ofertas del Home del cliente pasaron a ser promociones reales de los comercios, filtradas por categoría. Conectamos las pestañas y la campana de avisos que todavía decían "próximamente" a las pantallas que ya existían, y quitamos los botones del prototipo que ninguna historia cubría (quejas, misiones, ajustes, ayuda, referidos, cadenas e integraciones) para que la app solo muestre lo que funciona. Mantuvimos la misma forma de trabajar en todas las historias: una rama por HU, reglas de negocio en Dart puro con sus pruebas, las reglas críticas repetidas en la base de datos y un informe por historia en `docs/`. Terminamos con más de 1.400 pruebas automáticas y 36 scripts SQL. Lo que no alcanzamos lo dejamos escrito en las [limitaciones](#limitaciones-conocidas-y-pendientes), sin maquillarlo.
+**Lo que nos llevamos.** Al cerrar el proyecto quitamos los últimos datos de ejemplo: las ofertas del Home del cliente pasaron a ser promociones reales de los comercios, filtradas por categoría, y conectamos las pestañas y la campana de avisos que todavía decían "próximamente" a las pantallas que ya existían. Como el prototipo tenía más pantallas que historias, al final construimos ocho extras que no estaban en el Sprint Backlog (HU-29 a HU-36): los incentivos que configura el administrador, las quejas, las misiones del colaborador, los ajustes y la ayuda, los referidos, y el chat, la propina y los Puntos Smart del repartidor. Los separamos de las doce historias comprometidas porque su estado es distinto: tienen pruebas automáticas, pero su SQL y su prueba en Android siguen pendientes. Lo único del prototipo que dejamos sin construir son las cadenas registradas y las integraciones del administrador, que dependen de una fuente de datos que no existe. Mantuvimos la misma forma de trabajar en todas las historias: una rama por HU, reglas de negocio en Dart puro con sus pruebas, las reglas críticas repetidas en la base de datos y un informe por historia en `docs/`. Terminamos con más de 1.500 pruebas automáticas y 48 scripts SQL. Lo que no alcanzamos lo dejamos escrito en las [limitaciones](#limitaciones-conocidas-y-pendientes), sin maquillarlo.
 
 ## Estado final de las historias de usuario
 
@@ -454,7 +454,22 @@ Ninguna historia del Sprint 3 quedó sin implementar ni a medias. Todas las prue
 
 **Fuera de las historias, al cerrar el sprint** hicimos dos ajustes para que la app no mostrara contenido falso:
 - **Ofertas reales en el Home del cliente.** "Ofertas cerca de ti", la pestaña **Ofertas** y las categorías del Home salen de `ofertas_cerca()` (pasos 35 y 36). Son las promociones vigentes de los comercios aprobados (HU-11), dentro del radio del cliente si guardó su ubicación (HU-19), con el botón de agregar al carrito (HU-17) y el detalle de precios (HU-13). El script ya se ejecutó y sus 9 pruebas dieron `OK` (29 de noviembre de 2026).
-- **Sin botones de funciones que no existen.** Quitamos del prototipo las pestañas **Quejas**, **Misiones** e **Incentivos** (del administrador) y las opciones de ajustes, ayuda, referidos, cadenas e integraciones de los perfiles. Ninguna historia las cubría.
+- **Sin botones que no funcionan.** Quitamos del prototipo las pestañas y las opciones que ninguna historia cubría y, después, construimos como extras las que valía la pena conservar (ver la tabla de abajo). Solo quedan sin hacer las cadenas registradas y las integraciones del administrador, que dependen de una fuente de datos que no existe (ver [Trabajo futuro](#trabajo-futuro-fuentes-de-precios-legales)).
+
+### Extras del Sprint 3 (HU-29 a HU-36)
+
+Después de cerrar las doce historias construimos las funcionalidades del prototipo que habíamos dejado fuera. **No estaban en el Sprint Backlog 3**: no cuentan en sus 12 historias ni en sus 37 puntos y no tienen estimación. Las tratamos como historias de todas formas y les asignamos los identificadores **HU-29 a HU-36**, porque el backlog dice que una historia nueva toma el siguiente identificador libre y la HU-28 era la última. Cada una tiene su carpeta en `lib/features/`, su script SQL con pruebas y sus pruebas automáticas. Cómo funciona cada una está en [Extras del prototipo](#extras-del-prototipo) y en [docs/EXTRAS_informe_implementacion.md](docs/EXTRAS_informe_implementacion.md).
+
+| HU | Título | Perfil | Estado | Evidencia y observaciones |
+|---|---|---|---|---|
+| HU-29 | Incentivos configurables por el administrador | Administrador | Implementada, con validaciones pendientes | Crear, editar y desactivar incentivos; sin borrarlos. Pruebas automáticas en `test/gestion_incentivos/`. Pasos 37 y 38 ejecutados (15 pruebas en `OK`); falta Android |
+| HU-30 | Quejas y reclamos | Cliente, colaborador, comercio y repartidor envían; el administrador gestiona | Implementada, con validaciones pendientes | Enviar, ver el estado, poner en revisión y responder con aviso al autor. Pruebas automáticas en `test/quejas/`. Pasos 39 y 40 ejecutados (20 pruebas en `OK`); falta Android |
+| HU-31 | Misiones del colaborador | Colaborador | Implementada, con validaciones pendientes | Productos sin precio o con precio de más de 7 días, con la recompensa de la HU-16. Pruebas automáticas en `test/misiones/`. Pasos 41 y 42 ejecutados (7 pruebas en `OK`); falta Android |
+| HU-32 | Ajustes de cuenta y del negocio, avisos y ayuda | Cliente, colaborador y comercio; la ayuda, todos | Implementada, con validaciones pendientes | Datos personales, contraseña, negocio, avisos activables y preguntas frecuentes por perfil. Pruebas automáticas en `test/ajustes/`. Pasos 43 y 44 ejecutados (16 pruebas en `OK`); falta Android |
+| HU-33 | Referir a un amigo | Colaborador | Implementada, con validaciones pendientes | Código propio, 25 y 10 puntos una sola vez por amigo. Pruebas automáticas en `test/referidos/`. Pasos 45 y 46 ejecutados (17 pruebas en `OK`); falta Android |
+| HU-34 | Chat de la entrega | Cliente y repartidor | Implementada, con validaciones pendientes | Mensajes de hasta 300 caracteres mientras la entrega está en curso; solo los ven los dos de esa orden. Pruebas automáticas en `test/chat_entrega/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); falta Android |
+| HU-35 | Propina al repartidor | Cliente | Implementada, con validaciones pendientes | Una propina por orden entregada, de $500 a $50.000, con aviso al repartidor. Pruebas automáticas en `test/propinas/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); falta Android |
+| HU-36 | Puntos Smart del repartidor | Repartidor | Implementada, con validaciones pendientes | 15 puntos por entrega confirmada con el código, en `perfil_repartidor.puntos_smart`; todavía no se canjean. Pruebas automáticas en `test/entregas/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); falta Android |
 
 ## Cómo navegar la app
 
@@ -646,10 +661,20 @@ Este recorrido prueba las doce historias del Sprint 3 en Android, en un orden en
 | 11 | HU-26 · Canje de puntos | Colaborador | Canje con saldo suficiente e insuficiente e historial de canjes |
 | 12 | HU-27 · Moderación de reportes | Administrador | Bandeja de reportes, rechazar con resta de reputación y "No hay información disponible" |
 | 13 | HU-28 · Panel al cierre | Administrador | Las órdenes y los reportes del recorrido aparecen en las cifras |
+| 14 | HU-29 · Incentivos configurables | Administrador | Crear, editar y desactivar un incentivo y verlo en el canje |
+| 15 | HU-31 · Misiones del colaborador | Colaborador | Productos sin precio o con precio viejo, con su recompensa |
+| 16 | HU-33 · Referir a un amigo | Dos colaboradores | Código, 25 y 10 puntos, y una sola vez por amigo |
+| 17 | HU-34 · Chat de la entrega | Repartidor y cliente | Mensajes entre los dos durante la entrega (dentro del paso 6) |
+| 18 | HU-36 · Puntos Smart del repartidor | Repartidor | +15 por entrega confirmada (al terminar el paso 6) |
+| 19 | HU-35 · Propina al repartidor | Cliente y repartidor | Una propina por orden entregada y su aviso |
+| 20 | HU-30 · Quejas y reclamos | Cualquier perfil y administrador | Enviar, poner en revisión y responder con aviso |
+| 21 | HU-32 · Ajustes de cuenta, avisos y ayuda | Cliente, colaborador y comercio | Datos, contraseña, avisos, negocio y preguntas frecuentes |
+
+**Las filas 14 a 21 son los extras del sprint** (HU-29 a HU-36), que no estaban en el Sprint Backlog. Se prueban después de las doce historias, con una excepción: el chat, los Puntos Smart y la propina dependen de una entrega real, así que se prueban **dentro del flujo de los pasos 6 y 7** (cada paso lo indica). Antes hay que ejecutar en Supabase los scripts 37 a 48.
 
 ### Paso 0. Preparación (una sola vez)
 
-**Base de datos.** Ejecutar en Supabase todos los scripts de la [tabla de scripts](#scripts-de-la-base-sprints-2-y-3) del 1 al 36, en orden y sin saltarse el 2a. Los del Sprint 3 son los pasos 15 a 36. Recomendamos correr también los `pruebas_*` y comprobar que todas sus filas digan `OK`: así sabemos que la base quedó bien antes de usar la app.
+**Base de datos.** Ejecutar en Supabase todos los scripts de la [tabla de scripts](#scripts-de-la-base-sprints-2-y-3) del 1 al 36, en orden y sin saltarse el 2a. Los del Sprint 3 son los pasos 15 a 36. Los pasos 37 a 48 son de los extras (HU-29 a HU-36) y solo hacen falta para los pasos 14 a 21 del recorrido. Recomendamos correr también los `pruebas_*` y comprobar que todas sus filas digan `OK`: así sabemos que la base quedó bien antes de usar la app.
 
 **App.** Completar el `.env`, correr `flutter pub get` y lanzar la app en un teléfono o emulador Android: `flutter run -d <id del dispositivo>`. El dispositivo necesita internet (el mapa descarga las calles de OpenStreetMap) y, para la HU-19, la ubicación activada. La app pide estos permisos durante el recorrido:
 
@@ -854,7 +879,7 @@ La revisión automática también rechaza sola un reporte cuya ubicación no coi
 | 2. Reporte rechazado | Después del escenario 2 del paso 9 | No suma puntos. Que el comercio corrija un precio no baja la reputación; un reporte falso (ubicación o foto) o el rechazo del administrador (paso 12) la bajan 5 |
 | 3. Subida de nivel | Acumular 100 puntos (o 500) | El nivel pasa de **Nuevo** a **Frecuente** (o a **Experto**) y la barra muestra el progreso al siguiente |
 
-El Home del colaborador muestra solo datos reales: los puntos, el nivel y su progreso (que salen de los puntos acumulados, así que no bajan al canjear) y los últimos reportes. Ya no muestra misiones de ejemplo.
+El Home del colaborador muestra solo datos reales: los puntos, el nivel y su progreso (que salen de los puntos acumulados, así que no bajan al canjear) y los últimos reportes. Las misiones del Home ya no son de ejemplo: son las de la HU-31 (paso 15).
 
 ### 11. HU-26 · Canje de puntos por incentivos
 
@@ -889,13 +914,157 @@ El ícono del reloj abre **Mis canjes** con el historial paginado. Al volver al 
 
 Volver al **Panel de control** (pestaña **Panel**). Los pedidos de hoy y las órdenes por estado ya muestran las órdenes del recorrido (generadas, rechazada, recogida y entregada), y los reportes de precio pendientes bajaron con la moderación. Las cifras se vuelven a consultar al abrir el panel, al volver de Aprobaciones o de Moderación y al tocar la pestaña **Panel**.
 
+### 14. HU-29 · Incentivos configurables por el administrador
+
+- **Preparación:** pasos 37 y 38 ejecutados (el 37 necesita el 31, el de la HU-26).
+- **Cuenta:** `admin@gmail.com`.
+- **Ruta:** Panel de control → acceso rápido **Incentivos** → pantalla **Incentivos**.
+
+1. La lista muestra todos los incentivos con su costo en puntos, también los desactivados, marcados **Desactivado**. Al principio están los cuatro de la HU-26 (100, 150, 200 y 500 puntos).
+2. Tocar **+** (Nuevo incentivo). Escribir **Nombre** "Bono de prueba", una **Descripción** y **Costo en puntos** 30 (un valor que alcance el saldo del colaborador del paso 16), dejar **Disponible para canjear** activado y tocar **Guardar**. Aparece en la lista.
+3. Tocar un incentivo existente (**Editar incentivo**), cambiarle el costo o apagar **Disponible para canjear** y **Guardar**.
+
+| Escenario | Qué hacer | Resultado esperado |
+|---|---|---|
+| Validaciones | Guardar sin nombre, sin costo, con costo 0 y con el nombre de otro incentivo | "Escribe el nombre del incentivo.", "Escribe el costo en puntos.", "El costo debe ser de al menos 1 punto." y "Ya existe un incentivo con ese nombre." |
+| Se refleja en el canje (HU-26) | Con `catalina@gmail.com`, tocar **Canjear** en su Home | Aparece "Bono de prueba" con su costo; el incentivo desactivado no aparece |
+| Solo el administrador | Lo comprueba `pruebas_extras_incentivos_admin.sql` | La base rechaza a cualquier otro perfil |
+
+No se pueden borrar incentivos: para retirar uno se desactiva, y así los canjes ya hechos siguen en el historial. Cerrar sesión.
+
+### 15. HU-31 · Misiones del colaborador
+
+- **Preparación:** pasos 41 y 42 ejecutados.
+- **Cuenta:** `catalina@gmail.com`.
+- **Ruta:** Home del colaborador → sección **MISIONES** → **Ver todas** (o **Misiones para ti**).
+
+Una misión es un producto de un comercio aprobado **sin precio** o con el **precio de más de 7 días**. La recompensa es la de la HU-16: 20 puntos si no tiene precio y 15 si está desactualizado. No se guarda nada: se calcula con los datos del momento.
+
+1. Abrir **Misiones**. Con los datos de la demostración sale el producto de La Paila que quedó sin precio, como "Sin precio registrado" y "+20 pts".
+2. Para ver una "Precio desactualizado" (+15 pts), en el SQL Editor:
+
+```sql
+alter table public.precio_producto disable trigger precio_producto_fecha;
+update public.precio_producto set actualizado_en = now() - interval '10 days'
+ where id_producto = (select p.id_producto from public.producto p
+                       join public.comercio c on c.id_comercio = p.id_comercio
+                      where c.nombre = 'El Gringo' and p.nombre = 'Banano por libra');
+alter table public.precio_producto enable trigger precio_producto_fecha;
+```
+
+3. Tocar **Actualizar** (arriba a la derecha) y ver la misión nueva.
+4. Tocar una misión: abre el flujo de **reporte de precio** (HU-14). Ojo: abre el primer paso, así que hay que elegir el establecimiento y buscar el producto. Hay que estar a menos de 150 m del comercio.
+5. Cuando el reporte queda validado, el producto sale de las misiones y los puntos suben (HU-15 y HU-16).
+
+Sin misiones, la lista dice "No hay información disponible". Cerrar sesión.
+
+### 16. HU-33 · Referir a un amigo
+
+- **Preparación:** pasos 45 y 46 ejecutados. Dos cuentas con el modo **Colaborador** activo: `catalina@gmail.com` (la que invita) y otra cuenta Cliente con el modo activado (HU-06).
+- **Ruta:** Perfil → **Referir a un amigo**.
+
+1. Con `catalina@gmail.com`: en **TU CÓDIGO** aparece un código con el formato `SC` y 6 letras o números (por ejemplo `SC1234AB`). **Copiar código** muestra "Copiamos tu código.". Cerrar sesión.
+2. Con la segunda cuenta: **Perfil → Referir a un amigo** → **¿TE INVITÓ UN AMIGO?** → escribir el código en **Código de tu amigo** → **Usar código**. La cuenta gana 10 puntos.
+3. Volver con `catalina@gmail.com`: llega el aviso "Un amigo usó tu código", el saldo sube 25 puntos y el amigo aparece en **AMIGOS QUE USARON TU CÓDIGO**. En **Mis puntos** el movimiento aparece como referido.
+
+| Escenario | Qué hacer | Resultado esperado |
+|---|---|---|
+| Una sola vez | Que la segunda cuenta use otro código | "Ya usaste el código de un amigo." |
+| Su propio código | Escribir el propio | "No puedes usar tu propio código." |
+| Código inexistente | Escribir `SCZZZZZZ` | "No encontramos ese código." |
+| Formato | Escribir `ABC` | "El código tiene el formato SC1234AB." |
+
+Los puntos de referidos suman al saldo (se canjean en la HU-26) pero **no al nivel**, que solo cuenta los reportes validados. Cerrar sesión.
+
+### 17. HU-34 · Chat de la entrega
+
+- **Preparación:** pasos 47 y 48 ejecutados. **Se prueba dentro del paso 6**: con la entrega ya aceptada y antes de tocar **Confirmar entrega**.
+- **Cuentas:** `lina@gmail.com` (repartidor) y el cliente de la orden. Mejor con dos teléfonos.
+- **Ruta:** del repartidor, **Ruta en curso → Chat con el cliente**. Del cliente, **Historial → la orden → Chat con el repartidor**.
+
+1. Repartidor: abrir **Chat con el cliente**, escribir un mensaje y tocar **Enviar**.
+2. Cliente: llega el aviso "Mensaje de tu repartidor" (también con la campana). En el detalle de la orden, **Chat con el repartidor** muestra el mensaje; responder.
+3. Repartidor: tocar **Actualizar** y ver la respuesta ("Mensaje de tu cliente").
+
+| Escenario | Qué hacer | Resultado esperado |
+|---|---|---|
+| Mensaje vacío | Enviar sin escribir | "Escribe un mensaje." |
+| Mensaje largo | Enviar más de 300 caracteres | No se envía: el máximo es 300 |
+| Sin repartidor | Abrir una orden con entrega que nadie ha aceptado | No aparece el botón del chat |
+| Solo los dos de la orden | Lo comprueba `pruebas_extras_repartidor.sql` | Otro usuario no ve ni escribe en el chat |
+
+El chat **no es en tiempo real**: se actualiza al abrirlo, al enviar y con **Actualizar**. Cada mensaje avisa al otro. Cuando el cliente confirma la recepción (HU-23) el chat se cierra.
+
+### 18. HU-36 · Puntos Smart del repartidor
+
+- **Preparación:** pasos 47 y 48 ejecutados. **Se prueba al terminar el paso 6.**
+- **Cuenta:** `lina@gmail.com`.
+
+1. Al escribir el código correcto en **Confirmar entrega**, la pantalla **¡Entrega completada!** muestra **+15 Puntos Smart**.
+2. En el **Panel del Mensajero**, el **Resumen de hoy** muestra **PUNTOS SMART** (el total acumulado) y **PROPINAS HOY**.
+3. En el SQL Editor: `select u.correo, r.puntos_smart from public.perfil_repartidor r join public.usuario u on u.id_usuario = r.id_usuario;` debe mostrar 15 puntos más para `lina@gmail.com`.
+
+Son 15 puntos por cada entrega confirmada con el código, una sola vez por entrega. Tienen su propio saldo y todavía no se canjean: el prototipo no define incentivos para repartidores.
+
+### 19. HU-35 · Propina al repartidor
+
+- **Preparación:** pasos 47 y 48 ejecutados. Una orden con entrega ya en **Entregada** (paso 6).
+- **Cuenta:** el cliente de esa orden (por ejemplo `adri@gmail.com`).
+- **Ruta:** Historial → la orden entregada → **Dejar propina al repartidor** → **Propina para tu repartidor**.
+
+1. Sin elegir un valor, tocar **Dejar propina**: "Elige cuánto quieres dejar.".
+2. En **ELIGE UN VALOR**, tocar $ 1.000, $ 2.000, $ 3.000 o $ 5.000 y **Dejar propina**: "Gracias, tu repartidor recibirá tu propina.".
+3. Volver a abrir la propina de la misma orden: "Dejaste una propina de $ …. ¡Gracias!". Solo se deja una por orden.
+4. Entrar con `lina@gmail.com`: llega el aviso "Recibiste una propina" y **PROPINAS HOY** en el Panel del Mensajero la suma.
+
+La base solo acepta propinas de $500 a $50.000, de órdenes con entrega ya entregadas y de su propio cliente. La app **no cobra**: la propina se entrega en efectivo como el resto de la compra. Esas reglas las comprueba `pruebas_extras_repartidor.sql`. Cerrar sesión.
+
+### 20. HU-30 · Quejas y reclamos
+
+- **Preparación:** pasos 39 y 40 ejecutados.
+- **Cuentas:** cualquier perfil que no sea administrador (por ejemplo `adri@gmail.com`) y `admin@gmail.com`.
+- **Ruta:** Perfil → **Quejas y reclamos**. El administrador: Panel de control → acceso rápido **Quejas**.
+
+1. Cliente: en **Quejas y reclamos** tocar **+** (Nueva queja). Escribir un **Asunto** de 3 a 80 caracteres y **Cuéntanos qué pasó** de 10 a 500, y **Enviar**: "Recibimos tu queja. Te avisaremos cuando la respondamos.". Aparece como **Abierta**. Cerrar sesión.
+2. Administrador: en **Quejas** aparece la queja con el nombre de su autor. Tocar **En revisión**: "La queja quedó en revisión.". Luego **Responder**, escribir una **Respuesta** de 10 a 500 caracteres y **Responder**: "Respondiste la queja. El usuario recibió un aviso.". Cerrar sesión.
+3. Cliente: llega el aviso "Respondimos tu queja" y en **Quejas y reclamos** queda **Resuelta** con la respuesta.
+
+| Escenario | Qué hacer | Resultado esperado |
+|---|---|---|
+| Validaciones | Enviar sin asunto o con una descripción corta | "Escribe el asunto de la queja." y "Cuéntanos qué pasó." |
+| Queja ya resuelta | Intentar responderla otra vez | "Esta queja ya fue resuelta." |
+| Cada uno ve lo suyo | Entrar con otro perfil | Solo ve sus quejas; solo el administrador ve todas |
+| Otros perfiles | Repetir el paso 1 con colaborador, comercio y repartidor | Todos tienen **Quejas y reclamos** en su Perfil; el administrador solo las gestiona |
+
+### 21. HU-32 · Ajustes de cuenta, avisos y ayuda
+
+- **Preparación:** pasos 43 y 44 ejecutados.
+- **Cuentas:** el cliente, el colaborador y el comercio.
+- **Cuidado:** no cambiar el nombre de los comercios de la demostración (`precios_comparacion.sql` los busca por nombre) ni la contraseña de las cuentas de prueba (están en este README). Para probar la contraseña, usar una cuenta nueva o volver a poner `Adri7979`.
+
+**Cliente y colaborador: Perfil → Ajustes de cuenta**
+
+1. **MIS DATOS:** cambiar **Nombre completo** y **Teléfono** y tocar **Guardar datos**: "Guardamos tus datos.". Un teléfono inválido o un nombre vacío muestran su error.
+2. **CONTRASEÑA:** escribir **Contraseña nueva** (mínimo 8 caracteres) y **Repite la contraseña** y tocar **Cambiar contraseña**: "Cambiaste tu contraseña.". Cerrar sesión y entrar con la contraseña nueva.
+3. Solo el **cliente** ve **NOTIFICACIONES → Recibir avisos**. Apagarlo: los avisos nuevos ya no se crean (ni el push); por ejemplo, el comercio cambia el estado de una orden y el cliente no recibe nada. Volver a encenderlo y repetir: el aviso llega.
+
+**Comercio: Perfil → Ajustes del negocio**
+
+4. Cambiar la **Dirección** y el horario (**Apertura** y **Cierre** con formato HH:mm) y tocar **Guardar cambios**: "Guardamos los datos de tu negocio.". Un cierre antes de la apertura da error. El estado de aprobación no cambia.
+
+**Todos los perfiles: Perfil → Ayuda y soporte**
+
+5. Se ven las **PREGUNTAS FRECUENTES** del perfil (cada rol tiene las suyas) y **¿NECESITAS MÁS AYUDA?**, con un atajo a **Quejas y reclamos** (HU-30), que el administrador no tiene porque las responde.
+
+El repartidor y el administrador no tienen pantalla de ajustes de cuenta.
+
 ## Pruebas y validaciones
 
 Hicimos tres tipos de verificación y los mantuvimos separados:
 
 | Tipo | Qué comprueba | Cómo se ejecuta | Resultado |
 |---|---|---|---|
-| Pruebas automáticas de Flutter | Reglas de negocio, casos de uso, Blocs, pantallas (incluidas pantallas de 320 px), navegación, inyección de dependencias y paginado. Usan repositorios falsos (`test/support/`), no Supabase | `flutter test --concurrency=1` | **1535 pruebas, todas aprobadas** (30 de noviembre de 2026) |
+| Pruebas automáticas de Flutter | Reglas de negocio, casos de uso, Blocs, pantallas (incluidas pantallas de 320 px), navegación, inyección de dependencias y paginado. Usan repositorios falsos (`test/support/`), no Supabase | `flutter test --concurrency=1` | **1539 pruebas, todas aprobadas** (30 de noviembre de 2026) |
 | Análisis estático | Errores, advertencias y estilo | `flutter analyze` | Sin problemas |
 | Pruebas SQL en Supabase | Políticas RLS, triggers y funciones contra la base real | Scripts `pruebas_*.sql` en el SQL Editor | Ver la columna "Resultado" de la [tabla de scripts](#scripts-de-la-base-sprints-2-y-3) |
 | Pruebas manuales en Android | El GPS, la cámara, el escáner, el mapa, el geocodificador y los flujos con la base real | El recorrido de este README | Sprint 2: las hizo el equipo (ver cada HU). Sprint 3: con el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3) |
@@ -922,6 +1091,7 @@ Usamos `--concurrency=1` porque, con poca memoria libre, el compilador de las pr
 | `orders/`, `calificaciones/` | HU-20, HU-21 y HU-25: compra, transiciones permitidas y no permitidas, Home del comercio y calificaciones |
 | `entregas/`, `seguimiento/` | HU-22 y HU-23: asignación, ruta, entrega con código, seguimiento, detalle y push |
 | `canje/`, `moderacion/`, `estadisticas/` | HU-26, HU-27 y HU-28: canje, bandeja de moderación y panel del administrador |
+| `gestion_incentivos/`, `quejas/`, `misiones/`, `ajustes/`, `referidos/`, `chat_entrega/`, `propinas/` | Extras HU-29 a HU-36: reglas, casos de uso, Blocs y pantallas de cada uno (el chat, la propina y los Puntos Smart también en `entregas/` y `seguimiento/`) |
 | `ofertas/` | Ofertas reales del Home y la pantalla Ofertas: descuento, filtro por categoría, vacío, error, agregar al carrito, detalle y 320 px |
 
 ## Informe de criterios de calidad
@@ -938,7 +1108,7 @@ El profesor nos pidió revisar el Sprint 1 con una lista de criterios de calidad
 | Diseño | Los colores y estilos salen de `TemaRol` (por perfil), `ColoresEstado` y `ColoresUi`; fuera de `core/ui/roles/` ninguna pantalla escribe un `Color(0x…)`. Arreglamos los desbordes de texto en pantallas angostas: las pantallas nuevas tienen pruebas a 320 px. | `lib/core/ui/roles/` |
 | Navegación | Flecha de regreso en bienvenida, selección de perfil, login y registro. La app arranca en la bienvenida. Al cerrar sesión borramos el historial, así que no se puede regresar al Home con el botón atrás. Las pestañas de cada perfil abren sus pantallas reales. | `lib/app.dart`, `lib/core/routes/`, `lib/features/home/` |
 | Manejo de errores y experiencia de usuario | Los errores de Supabase se traducen a mensajes en español. Los formularios validan antes de enviar, muestran carga y no dejan enviar dos veces. Las listas tienen estados de carga, vacío y error con **Reintentar**. Los botones de funciones fuera del alcance muestran "Esta función estará disponible próximamente." en vez de quedar sin respuesta. | `lib/features/auth/domain/failures/`, `lib/core/ui/` |
-| Calidad y pruebas | `flutter analyze` no reporta problemas y `flutter test` pasa las 1535 pruebas. Cada historia tiene además su script de pruebas SQL. | `test/`, `docs/sql/` |
+| Calidad y pruebas | `flutter analyze` no reporta problemas y `flutter test` pasa las 1539 pruebas. Cada historia tiene además su script de pruebas SQL. | `test/`, `docs/sql/` |
 | Paginado | Base reutilizable: `PageRequest`, `PagedResult`, `PaginatedBloc<T>` y `PaginatedListView<T>`. La usan todas las listas con datos de Supabase: solicitudes (HU-24), catálogo (HU-10), búsqueda (HU-12), reportes (HU-14 y HU-15), exploración y favoritos (HU-17), historial de puntos (HU-16), órdenes del comercio (HU-21), solicitudes de entrega (HU-22), órdenes del cliente (HU-23), incentivos y canjes (HU-26) y la bandeja de moderación (HU-27). | `lib/core/pagination/`, `lib/core/ui/pagination/`, `test/pagination/` |
 
 ### Auditoría del Service Locator (GetIt)
@@ -982,7 +1152,7 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 **Pendientes en Supabase y servicios externos**
 
 - Los scripts 1 a 36 de la tabla están ejecutados y todas sus pruebas SQL dieron sus filas en `OK` (29 de noviembre de 2026), incluidas las del domicilio contraentrega y las de las ofertas del Home.
-- Los scripts 37 a 48 son los de los extras del prototipo y faltan por ejecutar. Se ejecutan en este orden, cada uno seguido de su prueba: `extras_incentivos_admin`, `extras_quejas`, `extras_misiones`, `extras_ajustes`, `extras_referidos` y `extras_repartidor`. `extras_repartidor.sql` vuelve a crear `confirmar_entrega()` y `resumen_repartidor_hoy()`: si algún día se vuelve a ejecutar `sprint3_hu22.sql`, hay que ejecutarlo después.
+- Los scripts 37 a 48 son los de los extras del prototipo. Todos se ejecutaron y todas sus pruebas dieron todas sus filas en `OK` (30 de noviembre de 2026). Tres pruebas (42, 44 y 46) se corrigieron antes de pasar porque su preparación o una comprobación estaba mal escrita; las funciones no cambiaron. Se ejecutan en este orden, cada uno seguido de su prueba: `extras_incentivos_admin`, `extras_quejas`, `extras_misiones`, `extras_ajustes`, `extras_referidos` y `extras_repartidor`. `extras_repartidor.sql` vuelve a crear `confirmar_entrega()` y `resumen_repartidor_hoy()`: si algún día se vuelve a ejecutar `sprint3_hu22.sql`, hay que ejecutarlo después.
 - Las notificaciones push necesitan el proyecto de Firebase, `google-services.json` y la Edge Function `enviar-push` con su webhook; no se suben al repositorio porque son credenciales. Sin eso, los avisos se ven dentro de la app.
 
 **Diferencias con lo planeado**
@@ -993,7 +1163,7 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 **Fuera del alcance**
 
 - **Continuar con Google** y **¿Olvidaste tu contraseña?** están en el diseño, pero no están implementados (muestran "próximamente"). Google requiere configurar el proveedor y los enlaces de retorno en Supabase.
-- Del prototipo quitamos lo que ninguna historia cubría y todavía no está: las **cadenas registradas** y las **integraciones** de los perfiles. Lo demás que quedó fuera al principio (quejas, misiones, incentivos del administrador, ajustes, ayuda, notificaciones, referidos y el chat, la propina y los "Puntos Smart" del repartidor) se construyó después como extras; ver [Extras del prototipo](#extras-del-prototipo).
+- Del prototipo del administrador quedaron sin construir **Gestionar cadenas registradas** e **Integraciones**: dependen de la fuente "Cadenas", que no existe porque ninguna cadena ofrece una API pública de precios (ver [Trabajo futuro](#trabajo-futuro-fuentes-de-precios-legales)). Todo lo demás que se quitó al principio (quejas, misiones, incentivos del administrador, ajustes, ayuda, notificaciones, referidos y el chat, la propina y los "Puntos Smart" del repartidor) se construyó después como extras; ver [Extras del prototipo](#extras-del-prototipo).
 
 **Comportamientos que conviene conocer**
 
@@ -1007,26 +1177,32 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 - **Ubicación (HU-19):** buscar una dirección usa el geocodificador del teléfono (no funciona en Windows y puede fallar en emuladores sin Google Play). Sin internet el mapa muestra el círculo y los puntos, pero no las calles.
 - **Órdenes (HU-20 a HU-23):** no hay pagos dentro de la app; la compra se paga en el establecimiento o al recibir, y el domicilio, al recibir. Las ventas del comercio (HU-21) y las cifras del panel (HU-28) cuentan solo los productos. Las órdenes con entrega anteriores al domicilio no lo tienen guardado: al repartidor le aparece calculado con la misma fórmula. Un repartidor lleva una entrega a la vez. El código de recogida es `SC-<número de la orden>`. Si una cuenta fuera a la vez dueña de un comercio y repartidora, sus dos promedios de calificación se mezclarían (se guardan en `usuario`).
 - **Panel del administrador (HU-28):** "Usuarios registrados" va por rol (una cuenta con dos perfiles cuenta en ambos), y "Reportes de precio" pendientes cuenta la tabla `reporte_precio`; los reportes de precio incorrecto de los clientes se revisan en la moderación.
-- **Extras del prototipo:** quejas, misiones, ajustes, referidos, chat, propina y puntos del repartidor tienen prueba automática, pero sus scripts SQL (37 a 48) y su prueba en Android siguen pendientes.
+- **Extras del prototipo (HU-29 a HU-36):**
+  - Tienen pruebas automáticas. Sus scripts SQL ya están ejecutados y todas sus pruebas dieron `OK`. Su prueba en Android sigue pendiente.
+  - **Referidos (HU-33):** no hay tope de invitados, y una persona puede crear cuentas nuevas para ganar los 25 puntos. El backlog no define límites; para producción habría que acotarlos.
+  - **Avisos (HU-32):** el cliente que los apaga deja de recibir todos, incluidos los cambios de estado de sus órdenes y el push. Solo el cliente ve esa opción.
+  - **Ajustes (HU-32):** solo el cliente y el colaborador editan sus datos y su contraseña, y no se pide la contraseña actual. El comercio edita su negocio. El repartidor y el administrador no tienen pantalla de ajustes.
+  - **Misiones (HU-31):** tocar una abre el flujo de reporte, pero no trae el producto: hay que elegir el establecimiento y buscarlo. La lista no depende de la ubicación del colaborador.
+  - **Chat (HU-34):** no es en tiempo real; se actualiza al abrirlo, al enviar y con **Actualizar**.
 - La app declara el permiso `INTERNET` en el manifiesto de Android: sin él, una versión *release* no se conecta a Supabase.
 
 ## Extras del prototipo
 
-Funcionalidades del prototipo que ninguna historia cubría y que agregamos al final. Cada una tiene su carpeta en `lib/features/`, su script en `docs/sql/` con su prueba y sus pruebas automáticas.
+Funcionalidades del prototipo que ninguna historia cubría y que agregamos al final. Les asignamos los identificadores **HU-29 a HU-36** (ver el [estado de los extras](#extras-del-sprint-3-hu-29-a-hu-36)). Cada una tiene su carpeta en `lib/features/`, su script en `docs/sql/` con su prueba y sus pruebas automáticas.
 
 | Extra | Quién | Dónde está | Cómo funciona |
 |---|---|---|---|
-| **Quejas y reclamos** | Cliente, colaborador, comercio y repartidor envían; el administrador gestiona | Perfil → Quejas y reclamos; en el administrador, la tarjeta Quejas del Home | La persona envía asunto y descripción y ve sus quejas con su estado. El administrador las pasa a "en revisión" o las responde, y el autor recibe un aviso con la respuesta |
-| **Incentivos del administrador** | Administrador | Home del administrador → Incentivos | Crea, edita y desactiva los incentivos que el colaborador canjea (HU-26); antes solo se cambiaban en la tabla `incentivo` |
-| **Misiones** | Colaborador | Home del colaborador → Misiones | Lista los productos de comercios aprobados sin precio o con precio de más de 7 días, con la recompensa de la HU-16 (20 o 15 puntos). Se calculan de datos reales; tocar una abre el reporte de precio |
-| **Ajustes de cuenta** | Cliente y colaborador | Perfil → Ajustes de cuenta | Editar el nombre y el teléfono y cambiar la contraseña (mínimo 8 caracteres, con Supabase Auth) |
-| **Ajustes del negocio** | Comercio | Perfil → Ajustes del negocio | Editar el nombre, la dirección y el horario. El estado de aprobación no cambia |
-| **Notificaciones** | Cliente | Perfil → Ajustes de cuenta → Notificaciones | Activar o desactivar los avisos. Con los avisos apagados no se crean notificaciones nuevas, y por eso tampoco sale el push |
-| **Ayuda y soporte** | Todos | Perfil → Ayuda y soporte | Preguntas frecuentes de cada perfil y un atajo a las quejas |
-| **Referir a un amigo** | Colaborador | Perfil → Referir a un amigo | Cada colaborador tiene un código (`SC` y 6 letras o números). Quien lo comparte gana 25 puntos por amigo y el amigo gana 10 al usarlo, una sola vez. Suman al saldo canjeable, no al nivel |
-| **Chat de la entrega** | Cliente y repartidor | Ruta en curso del repartidor y detalle de la orden del cliente | Mensajes de hasta 300 caracteres mientras la entrega tiene repartidor y no está cerrada. Solo lo ven los dos de esa orden y cada mensaje avisa al otro |
-| **Propina** | Cliente | Detalle de la orden entregada → Dejar propina | De $500 a $50.000, una sola vez por orden. El repartidor recibe un aviso y la ve en su resumen de hoy |
-| **Puntos Smart del repartidor** | Repartidor | Entrega completada y Panel del Mensajero | 15 puntos por cada entrega confirmada con el código. Tienen su propio saldo (`perfil_repartidor.puntos_smart`) y todavía no se canjean |
+| **HU-30 · Quejas y reclamos** | Cliente, colaborador, comercio y repartidor envían; el administrador gestiona | Perfil → Quejas y reclamos; en el administrador, la tarjeta Quejas del Home | La persona envía asunto y descripción y ve sus quejas con su estado. El administrador las pasa a "en revisión" o las responde, y el autor recibe un aviso con la respuesta |
+| **HU-29 · Incentivos del administrador** | Administrador | Home del administrador → Incentivos | Crea, edita y desactiva los incentivos que el colaborador canjea (HU-26); antes solo se cambiaban en la tabla `incentivo` |
+| **HU-31 · Misiones** | Colaborador | Home del colaborador → Misiones | Lista los productos de comercios aprobados sin precio o con precio de más de 7 días, con la recompensa de la HU-16 (20 o 15 puntos). Se calculan de datos reales; tocar una abre el flujo de reporte de precio (hay que elegir el establecimiento y el producto) |
+| **HU-32 · Ajustes de cuenta** | Cliente y colaborador | Perfil → Ajustes de cuenta | Editar el nombre y el teléfono y cambiar la contraseña (mínimo 8 caracteres, con Supabase Auth) |
+| **HU-32 · Ajustes del negocio** | Comercio | Perfil → Ajustes del negocio | Editar el nombre, la dirección y el horario. El estado de aprobación no cambia |
+| **HU-32 · Notificaciones** | Cliente | Perfil → Ajustes de cuenta → Notificaciones | Activar o desactivar los avisos. Con los avisos apagados no se crean notificaciones nuevas, y por eso tampoco sale el push |
+| **HU-32 · Ayuda y soporte** | Todos | Perfil → Ayuda y soporte | Preguntas frecuentes de cada perfil y un atajo a las quejas |
+| **HU-33 · Referir a un amigo** | Colaborador | Perfil → Referir a un amigo | Cada colaborador tiene un código (`SC` y 6 letras o números). Quien lo comparte gana 25 puntos por amigo y el amigo gana 10 al usarlo, una sola vez. Suman al saldo canjeable, no al nivel |
+| **HU-34 · Chat de la entrega** | Cliente y repartidor | Ruta en curso del repartidor y detalle de la orden del cliente | Mensajes de hasta 300 caracteres mientras la entrega tiene repartidor y no está cerrada. Solo lo ven los dos de esa orden y cada mensaje avisa al otro |
+| **HU-35 · Propina** | Cliente | Detalle de la orden entregada → Dejar propina | De $500 a $50.000, una sola vez por orden. El repartidor recibe un aviso y la ve en su resumen de hoy |
+| **HU-36 · Puntos Smart del repartidor** | Repartidor | Entrega completada y Panel del Mensajero | 15 puntos por cada entrega confirmada con el código. Tienen su propio saldo (`perfil_repartidor.puntos_smart`) y todavía no se canjean |
 
 Decisiones que tomamos porque el prototipo no las definía:
 
@@ -1053,34 +1229,44 @@ La fuente "Cadenas" del diseño original quedó sin implementar. Al cerrar el pr
 
 ## Pendientes de probar en Android
 
-**Al 30 de noviembre de 2026 ya probamos en Android la HU-28, la HU-19 y la HU-18** (la comparación del carrito con los tres criterios). Faltan las historias de esta tabla. Conviene seguir **en este orden**, porque cada una deja los datos que necesita la siguiente. Los pasos completos de cada una están en el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3).
+**Al 30 de noviembre de 2026 ya probamos en Android la HU-28, la HU-19 y la HU-18** (la comparación del carrito con los tres criterios). Faltan las historias de esta tabla, que incluye los **extras HU-29 a HU-36** (negrita). Conviene seguir **en este orden**, porque cada una deja los datos que necesita la siguiente. Los pasos completos de cada una están en el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3).
 
 **Lo que ya está listo, no hay que repetirlo:**
-- En Supabase están ejecutados todos los scripts (pasos 1 a 36 y el 2a) y todas sus pruebas dieron `OK`.
+- En Supabase están ejecutados los scripts 1 a 48 y el 2a, y todas sus pruebas dieron `OK`.
 - Están cargados los datos de la demostración ([docs/ejemplos](docs/ejemplos/README.md)): **La Paila** (45 productos), **El Gringo** (32) y **La Sazón De La Negra** (29), con precios, calificaciones y tres promociones.
 - Firebase está configurado para el push (HU-23).
+
+**Los scripts 37 a 48 de los extras también están ejecutados**, y todas sus pruebas dieron `OK` (30 de noviembre de 2026). Si se prueba contra otra base de Supabase, hay que ejecutarlos en este orden, cada uno seguido de su prueba: `extras_incentivos_admin`, `extras_quejas`, `extras_misiones`, `extras_ajustes`, `extras_referidos` y `extras_repartidor`. Sin ellos, las pantallas de los extras muestran un error al abrirlas.
 
 | ✔ | Orden | Qué probar | Cuenta | Dónde están los pasos | Qué necesita antes |
 |---|---|---|---|---|---|
 | ☐ | 1 | **Ofertas del Home** (lo que falta de la HU-18) | Cliente `adri@gmail.com` | [Paso 3b](#3b-ofertas-del-home-del-cliente-cierre-del-sprint) | Nada: las promociones ya están (Yogur fresa en La Paila, Chocolate en El Gringo, Detergente en La Sazón) |
 | ☐ | 2 | **HU-20** · Confirmar la compra y el domicilio contraentrega | Cliente `adri@gmail.com` | [Paso 4](#4-hu-20--confirmación-del-carrito-y-generación-de-órdenes) | El carrito de demostración. Dejar creadas tres órdenes: una de **recogida**, una con **entrega** y otra para rechazar |
-| ☐ | 3 | **HU-21** · El comercio acepta, prepara y rechaza | La cuenta del comercio de cada orden (por ejemplo `paila@gmail.com`) | [Paso 5](#5-hu-21--gestión-de-órdenes-del-comercio) | Las órdenes del paso 2. Llevar la de entrega hasta **Lista para recoger** |
+| ☐ | 3 | **HU-21** · El comercio acepta, prepara y rechaza | La cuenta del comercio de cada orden (por ejemplo `paila@gmail.com`) | [Paso 5](#5-hu-21--gestión-de-órdenes-del-comercio) | Las órdenes de la fila 2. Llevar la de entrega hasta **Lista para recoger** |
 | ☐ | 4 | **HU-22** · El repartidor acepta, recoge y entrega con el código | Repartidor `lina@gmail.com` | [Paso 6](#6-hu-22--solicitud-y-entrega-por-el-repartidor) | La orden con entrega en **Lista para recoger** y el código de 4 dígitos que el cliente ve en su orden. Mejor con dos teléfonos: cliente y repartidor |
-| ☐ | 5 | **HU-23** · Seguimiento, avisos, push y confirmar recogida o recepción | Cliente `adri@gmail.com` | [Paso 7](#7-hu-23--seguimiento-y-notificaciones-de-órdenes) | Las órdenes de los pasos anteriores. Para el push: teléfono real, permiso de notificaciones aceptado y la app en segundo plano |
-| ☐ | 6 | **HU-25** · Calificar al comercio y al repartidor | Cliente `adri@gmail.com` | [Paso 8](#8-hu-25--calificaciones-de-comercios-y-repartidores) | Una orden **Recogida** y otra **Entregada** |
-| ☐ | 7 | **HU-15** · Reporte validado, rechazado y por confirmar | Colaborador `catalina@gmail.com`, otro colaborador y el comercio | [Paso 9](#9-hu-15--validación-y-estado-de-los-reportes) | Estar a menos de 150 m del comercio (en el emulador, poner la ubicación en la del comercio). **Dejar un reporte pendiente sin confirmar** para el paso 10 |
-| ☐ | 8 | **HU-16** · Puntos, nivel y reputación | Colaborador `catalina@gmail.com` | [Paso 10](#10-hu-16--puntos-niveles-y-reputación) | Los reportes del paso 7 |
-| ☐ | 9 | **HU-26** · Canjear puntos e historial de canjes | Colaborador `catalina@gmail.com` | [Paso 11](#11-hu-26--canje-de-puntos-por-incentivos) | Puntos suficientes. El paso 11 trae una consulta para dárselos si no alcanzan |
-| ☐ | 10 | **HU-27** · Moderar reportes | Administrador `admin@gmail.com` | [Paso 12](#12-hu-27--moderación-de-reportes-de-precios) | El reporte pendiente del paso 7 y un reporte de precio incorrecto de un cliente (HU-13) |
-| ☐ | 11 | **HU-28** · El panel al cierre | Administrador `admin@gmail.com` | [Paso 13](#13-hu-28--el-panel-al-cierre) | Lo anterior: las cifras deben mostrar las órdenes y los reportes del recorrido |
+| ☐ | 5 | **HU-34** · **Chat de la entrega** | Repartidor `lina@gmail.com` y el cliente de la orden | [Paso 17](#17-hu-34--chat-de-la-entrega) | **Se prueba dentro de la fila 4**: con la entrega aceptada y antes de confirmar la entrega. Scripts 47 y 48 (ya ejecutados) |
+| ☐ | 6 | **HU-36** · **Puntos Smart del repartidor** | Repartidor `lina@gmail.com` | [Paso 18](#18-hu-36--puntos-smart-del-repartidor) | **Se prueba al terminar la fila 4**: al confirmar la entrega con el código. Scripts 47 y 48 (ya ejecutados) |
+| ☐ | 7 | **HU-23** · Seguimiento, avisos, push y confirmar recogida o recepción | Cliente `adri@gmail.com` | [Paso 7](#7-hu-23--seguimiento-y-notificaciones-de-órdenes) | Las órdenes de las filas anteriores. Para el push: teléfono real, permiso de notificaciones aceptado y la app en segundo plano |
+| ☐ | 8 | **HU-35** · **Propina al repartidor** | Cliente `adri@gmail.com` y repartidor `lina@gmail.com` | [Paso 19](#19-hu-35--propina-al-repartidor) | Una orden con entrega **Entregada** (fila 4). Scripts 47 y 48 (ya ejecutados) |
+| ☐ | 9 | **HU-25** · Calificar al comercio y al repartidor | Cliente `adri@gmail.com` | [Paso 8](#8-hu-25--calificaciones-de-comercios-y-repartidores) | Una orden **Recogida** y otra **Entregada** |
+| ☐ | 10 | **HU-15** · Reporte validado, rechazado y por confirmar | Colaborador `catalina@gmail.com`, otro colaborador y el comercio | [Paso 9](#9-hu-15--validación-y-estado-de-los-reportes) | Estar a menos de 150 m del comercio (en el emulador, poner la ubicación en la del comercio). **Dejar un reporte pendiente sin confirmar** para la fila 16 |
+| ☐ | 11 | **HU-16** · Puntos, nivel y reputación | Colaborador `catalina@gmail.com` | [Paso 10](#10-hu-16--puntos-niveles-y-reputación) | Los reportes de la fila 10 |
+| ☐ | 12 | **HU-33** · **Referir a un amigo** | `catalina@gmail.com` y otra cuenta con el modo Colaborador | [Paso 16](#16-hu-33--referir-a-un-amigo) | Scripts 45 y 46 (ya ejecutados). Los 25 puntos que gana Catalina le sirven para la fila 15 |
+| ☐ | 13 | **HU-31** · **Misiones del colaborador** | Colaborador `catalina@gmail.com` | [Paso 15](#15-hu-31--misiones-del-colaborador) | Scripts 41 y 42 (ya ejecutados). Para ver una misión de "Precio desactualizado", la consulta del paso 15 |
+| ☐ | 14 | **HU-29** · **Incentivos configurables** | Administrador `admin@gmail.com` | [Paso 14](#14-hu-29--incentivos-configurables-por-el-administrador) | Scripts 37 y 38 (ya ejecutados). Crear un incentivo barato (por ejemplo 30 puntos) para la fila siguiente |
+| ☐ | 15 | **HU-26** · Canjear puntos e historial de canjes | Colaborador `catalina@gmail.com` | [Paso 11](#11-hu-26--canje-de-puntos-por-incentivos) | Puntos suficientes (reportes de la fila 10 y referidos de la fila 12). El paso 11 trae una consulta para dárselos si no alcanzan. Probar también el incentivo nuevo de la fila 14 |
+| ☐ | 16 | **HU-27** · Moderar reportes | Administrador `admin@gmail.com` | [Paso 12](#12-hu-27--moderación-de-reportes-de-precios) | El reporte pendiente de la fila 10 y un reporte de precio incorrecto de un cliente (HU-13) |
+| ☐ | 17 | **HU-30** · **Quejas y reclamos** | Cualquier perfil y administrador `admin@gmail.com` | [Paso 20](#20-hu-30--quejas-y-reclamos) | Scripts 39 y 40 (ya ejecutados) |
+| ☐ | 18 | **HU-32** · **Ajustes de cuenta, avisos y ayuda** | Cliente, colaborador y comercio | [Paso 21](#21-hu-32--ajustes-de-cuenta-avisos-y-ayuda) | Scripts 43 y 44 (ya ejecutados). No cambiar el nombre de los comercios de la demostración ni las contraseñas de las cuentas de prueba |
+| ☐ | 19 | **HU-28** · El panel al cierre | Administrador `admin@gmail.com` | [Paso 13](#13-hu-28--el-panel-al-cierre) | Lo anterior: las cifras deben mostrar las órdenes, los reportes y las quejas del recorrido |
 
 **Consejos para no trabarse:**
 - Para cambiar de perfil: **Perfil → Cerrar sesión → Selecciona tu perfil**. Las contraseñas están en [Cuentas de prueba](#cuentas-de-prueba).
-- Los avisos (orden nueva, cambio de estado, reporte validado) salen al entrar al Home o al tocar la **campana**.
+- Los avisos (orden nueva, cambio de estado, reporte validado, mensaje del chat, propina, queja respondida) salen al entrar al Home o al tocar la **campana**.
 - En la comparación y la compra, dejar **Sin límite** en la distancia máxima: El Gringo y La Sazón están en Jamundí y La Paila en Cali.
 - Si algo no sale como dice el recorrido, anotar el paso y el mensaje que muestra la app, con una captura.
 
-**Al terminar cada fila**, marcarla con ☑ en esta tabla y registrarla en la [tabla de estado](#estado-final-de-las-historias-de-usuario) como "Probada en Android", con la fecha.
+**Al terminar cada fila**, marcarla con ☑ en esta tabla y registrarla como "Probada en Android", con la fecha, en la [tabla de estado](#estado-final-de-las-historias-de-usuario) (las HU-29 a HU-36, en la de [extras](#extras-del-sprint-3-hu-29-a-hu-36)).
 
 ## Equipo
 
