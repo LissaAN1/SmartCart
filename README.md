@@ -23,7 +23,8 @@ Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi,
 15. [Informe de criterios de calidad](#informe-de-criterios-de-calidad)
 16. [Limitaciones conocidas y pendientes](#limitaciones-conocidas-y-pendientes)
 17. [Trabajo futuro: fuentes de precios legales](#trabajo-futuro-fuentes-de-precios-legales)
-18. [Equipo](#equipo)
+18. [Pendientes de probar en Android](#pendientes-de-probar-en-android)
+19. [Equipo](#equipo)
 
 ## ¿Qué es SmartCart?
 
@@ -358,9 +359,11 @@ Estas son las cuentas que tenemos creadas en nuestro proyecto de Supabase, una p
 | loira@gmail.com | Loira | Cliente | Loira123 |
 | lina@gmail.com | Lina | Repartidor | Adri7979 |
 | paila@gmail.com | La Paila | Comercio | Adri7979 |
+| gringo@gmail.com | El Gringo | Comercio (Jamundí) | Adri7979 |
+| sazon@gmail.com | La Sazón De La Negra | Comercio (Jamundí) | Adri7979 |
 | catalina@gmail.com | Catalina | Colaborador | Adri7979 |
 
-El perfil **Colaborador** se prueba con `catalina@gmail.com`. Como un mismo correo puede ser Cliente y Colaborador, también sirve registrar una cuenta nueva y activarle el modo (ver [HU-06](#probar-el-modo-colaborador-hu-06)). Para los flujos que necesitan **dos comercios**, **dos colaboradores** o **dos repartidores**, se registran cuentas nuevas desde la app con el perfil correspondiente y el administrador las aprueba (HU-07, HU-08 y HU-24).
+La Paila, El Gringo y La Sazón De La Negra son los tres comercios de la [demostración de la comparación](docs/ejemplos/README.md). El perfil **Colaborador** se prueba con `catalina@gmail.com`. Como un mismo correo puede ser Cliente y Colaborador, también sirve registrar una cuenta nueva y activarle el modo (ver [HU-06](#probar-el-modo-colaborador-hu-06)). Para los flujos que necesitan **dos comercios**, **dos colaboradores** o **dos repartidores**, se registran cuentas nuevas desde la app con el perfil correspondiente y el administrador las aprueba (HU-07, HU-08 y HU-24).
 
 ## Lo que construimos en los tres sprints
 
@@ -414,11 +417,11 @@ El Sprint Backlog 3 comprometió 12 historias y 37 puntos. Estas son las doce:
 
 | HU | Título | Prioridad | Estado | Evidencia y observaciones |
 |---|---|---|---|---|
-| HU-18 | Alternativas de carrito según el criterio | Must | Completada y verificada | Los seis escenarios con pruebas automáticas; 10 pruebas SQL en `OK`. Calidad/precio usa las calificaciones de la HU-25. [Implementación](docs/HU18_informe_implementacion.md) · [Pruebas](docs/HU18_informe_pruebas.md) |
-| HU-19 | Ubicación, radio de búsqueda y mapa | Must | Completada y verificada | Los tres escenarios con pruebas automáticas; 16 pruebas SQL en `OK`. [Implementación](docs/HU19_informe_implementacion.md) · [Pruebas](docs/HU19_informe_pruebas.md) |
+| HU-18 | Alternativas de carrito según el criterio | Must | Completada y verificada | Los seis escenarios con pruebas automáticas; 10 pruebas SQL en `OK`. Calidad/precio usa las calificaciones de la HU-25. **Probada en Android** (30 de noviembre de 2026) con la demostración de tres comercios de [docs/ejemplos](docs/ejemplos/README.md): los tres criterios dieron los resultados esperados. Falta probar las ofertas del Home (paso 3b). [Implementación](docs/HU18_informe_implementacion.md) · [Pruebas](docs/HU18_informe_pruebas.md) |
+| HU-19 | Ubicación, radio de búsqueda y mapa | Must | Completada y verificada | Los tres escenarios con pruebas automáticas; 16 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU19_informe_implementacion.md) · [Pruebas](docs/HU19_informe_pruebas.md) |
 | HU-20 | Confirmación del carrito y generación de órdenes | Must | Completada y verificada | Los cuatro escenarios con pruebas automáticas; con el domicilio contraentrega (ver la HU-22), 52 pruebas SQL en `OK` (con la HU-25). [Implementación](docs/HU20_HU25_informe_implementacion.md) |
 | HU-21 | Gestión de órdenes del comercio | Must | Completada y verificada | Transiciones, rechazo, avisos y Home real con pruebas automáticas; 26 pruebas SQL en `OK` (transiciones, rechazo, un aviso por cambio, ventas de hoy y permisos). [Implementación](docs/HU21_informe_implementacion.md) · [Pruebas](docs/HU21_informe_pruebas.md) |
-| HU-28 | Estadísticas reales del panel del administrador | Must | Completada y verificada | Sin cifras fijas ni "Estado del sistema"; 11 pruebas SQL en `OK`. [Implementación](docs/HU28_informe_implementacion.md) · [Pruebas](docs/HU28_informe_pruebas.md) |
+| HU-28 | Estadísticas reales del panel del administrador | Must | Completada y verificada | Sin cifras fijas ni "Estado del sistema"; 11 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU28_informe_implementacion.md) · [Pruebas](docs/HU28_informe_pruebas.md) |
 | HU-22 | Solicitud y entrega por el repartidor | Should | Implementada con diferencias respecto a la planificación | Disponibilidad, asignación a un solo repartidor, ruta en el mapa, recogida y entrega con código; 18 pruebas SQL en `OK`. **Diferencia justificada:** el backlog no muestra ganancias porque SmartCart no definía cómo se pagan las entregas. Nosotros lo definimos: domicilio contraentrega ($3.000 + $800 por km), que el cliente acepta al confirmar (HU-20), paga al recibir y el repartidor cobra. Con el domicilio, 20 pruebas SQL en `OK`. [Implementación](docs/HU22_informe_implementacion.md) |
 | HU-23 | Seguimiento y notificaciones de órdenes | Should | Implementada, con validaciones pendientes | Lista y detalle con línea de tiempo, el domicilio y el total a pagar, confirmar recogida o recepción y avisos dentro de la app; 16 pruebas SQL en `OK`. Lo único pendiente es el push: está programado (Firebase y la Edge Function `enviar-push`), pero necesita la configuración externa descrita arriba. [Implementación](docs/HU23_informe_implementacion.md) |
 | HU-15 | Validación y estado de los reportes | Should | Completada y verificada | Revisión por ubicación, evidencia y coherencia (30 %), confirmación de otro colaborador o del comercio, precio con fuente Comunidad; 42 pruebas SQL en `OK` (con la HU-16). [Implementación](docs/HU15_HU16_informe_implementacion.md) |
@@ -1001,6 +1004,37 @@ La fuente "Cadenas" del diseño original quedó sin implementar. Al cerrar el pr
 | **Open Prices** (del mismo proyecto Open Food Facts) | Precios reportados por la comunidad, con datos abiertos y API | Una fuente complementaria a nuestra comunidad colaboradora, mostrada con su propia fuente y su fecha (HU-13) | Probablemente tiene pocos datos de Colombia; no reemplaza a los comercios ni a nuestros colaboradores |
 
 **Cómo lo integraríamos sin romper la arquitectura.** Cada fuente sería un data source más en la capa de datos, detrás de un contrato del dominio, igual que hicimos con Supabase y Firebase. La app nunca llamaría directo a la API externa: una Edge Function de Supabase o un proceso programado traería los datos a nuestras tablas, con su fuente y su fecha. Así se conservan las reglas de confianza de la HU-13 y las políticas RLS. Antes de usar cualquiera de estas fuentes hay que revisar sus términos y su licencia vigentes.
+
+## Pendientes de probar en Android
+
+**Al 30 de noviembre de 2026 ya probamos en Android la HU-28, la HU-19 y la HU-18** (la comparación del carrito con los tres criterios). Faltan las historias de esta tabla. Conviene seguir **en este orden**, porque cada una deja los datos que necesita la siguiente. Los pasos completos de cada una están en el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3).
+
+**Lo que ya está listo, no hay que repetirlo:**
+- En Supabase están ejecutados todos los scripts (pasos 1 a 36 y el 2a) y todas sus pruebas dieron `OK`.
+- Están cargados los datos de la demostración ([docs/ejemplos](docs/ejemplos/README.md)): **La Paila** (45 productos), **El Gringo** (32) y **La Sazón De La Negra** (29), con precios, calificaciones y tres promociones.
+- Firebase está configurado para el push (HU-23).
+
+| ✔ | Orden | Qué probar | Cuenta | Dónde están los pasos | Qué necesita antes |
+|---|---|---|---|---|---|
+| ☐ | 1 | **Ofertas del Home** (lo que falta de la HU-18) | Cliente `adri@gmail.com` | [Paso 3b](#3b-ofertas-del-home-del-cliente-cierre-del-sprint) | Nada: las promociones ya están (Yogur fresa en La Paila, Chocolate en El Gringo, Detergente en La Sazón) |
+| ☐ | 2 | **HU-20** · Confirmar la compra y el domicilio contraentrega | Cliente `adri@gmail.com` | [Paso 4](#4-hu-20--confirmación-del-carrito-y-generación-de-órdenes) | El carrito de demostración. Dejar creadas tres órdenes: una de **recogida**, una con **entrega** y otra para rechazar |
+| ☐ | 3 | **HU-21** · El comercio acepta, prepara y rechaza | La cuenta del comercio de cada orden (por ejemplo `paila@gmail.com`) | [Paso 5](#5-hu-21--gestión-de-órdenes-del-comercio) | Las órdenes del paso 2. Llevar la de entrega hasta **Lista para recoger** |
+| ☐ | 4 | **HU-22** · El repartidor acepta, recoge y entrega con el código | Repartidor `lina@gmail.com` | [Paso 6](#6-hu-22--solicitud-y-entrega-por-el-repartidor) | La orden con entrega en **Lista para recoger** y el código de 4 dígitos que el cliente ve en su orden. Mejor con dos teléfonos: cliente y repartidor |
+| ☐ | 5 | **HU-23** · Seguimiento, avisos, push y confirmar recogida o recepción | Cliente `adri@gmail.com` | [Paso 7](#7-hu-23--seguimiento-y-notificaciones-de-órdenes) | Las órdenes de los pasos anteriores. Para el push: teléfono real, permiso de notificaciones aceptado y la app en segundo plano |
+| ☐ | 6 | **HU-25** · Calificar al comercio y al repartidor | Cliente `adri@gmail.com` | [Paso 8](#8-hu-25--calificaciones-de-comercios-y-repartidores) | Una orden **Recogida** y otra **Entregada** |
+| ☐ | 7 | **HU-15** · Reporte validado, rechazado y por confirmar | Colaborador `catalina@gmail.com`, otro colaborador y el comercio | [Paso 9](#9-hu-15--validación-y-estado-de-los-reportes) | Estar a menos de 150 m del comercio (en el emulador, poner la ubicación en la del comercio). **Dejar un reporte pendiente sin confirmar** para el paso 10 |
+| ☐ | 8 | **HU-16** · Puntos, nivel y reputación | Colaborador `catalina@gmail.com` | [Paso 10](#10-hu-16--puntos-niveles-y-reputación) | Los reportes del paso 7 |
+| ☐ | 9 | **HU-26** · Canjear puntos e historial de canjes | Colaborador `catalina@gmail.com` | [Paso 11](#11-hu-26--canje-de-puntos-por-incentivos) | Puntos suficientes. El paso 11 trae una consulta para dárselos si no alcanzan |
+| ☐ | 10 | **HU-27** · Moderar reportes | Administrador `admin@gmail.com` | [Paso 12](#12-hu-27--moderación-de-reportes-de-precios) | El reporte pendiente del paso 7 y un reporte de precio incorrecto de un cliente (HU-13) |
+| ☐ | 11 | **HU-28** · El panel al cierre | Administrador `admin@gmail.com` | [Paso 13](#13-hu-28--el-panel-al-cierre) | Lo anterior: las cifras deben mostrar las órdenes y los reportes del recorrido |
+
+**Consejos para no trabarse:**
+- Para cambiar de perfil: **Perfil → Cerrar sesión → Selecciona tu perfil**. Las contraseñas están en [Cuentas de prueba](#cuentas-de-prueba).
+- Los avisos (orden nueva, cambio de estado, reporte validado) salen al entrar al Home o al tocar la **campana**.
+- En la comparación y la compra, dejar **Sin límite** en la distancia máxima: El Gringo y La Sazón están en Jamundí y La Paila en Cali.
+- Si algo no sale como dice el recorrido, anotar el paso y el mensaje que muestra la app, con una captura.
+
+**Al terminar cada fila**, marcarla con ☑ en esta tabla y registrarla en la [tabla de estado](#estado-final-de-las-historias-de-usuario) como "Probada en Android", con la fecha.
 
 ## Equipo
 
