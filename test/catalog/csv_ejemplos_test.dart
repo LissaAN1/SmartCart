@@ -38,6 +38,39 @@ void main() {
     expect(env.catalogo.deComercio('c1').length, 45);
   });
 
+  // Los catálogos de los comercios B y C de la demostración de la
+  // comparación (docs/ejemplos/README.md).
+  test('productos_comercio_b.csv carga 32 productos sin errores', () async {
+    final resultado =
+        await env.cargarProductosCsv(leer('productos_comercio_b.csv'));
+
+    expect(resultado.cargados, 32);
+    expect(resultado.errores, isEmpty);
+  });
+
+  test('productos_comercio_c.csv carga 29 productos sin errores', () async {
+    final resultado =
+        await env.cargarProductosCsv(leer('productos_comercio_c.csv'));
+
+    expect(resultado.cargados, 29);
+    expect(resultado.errores, isEmpty);
+  });
+
+  test('los tres catálogos de la demostración usan las mismas filas', () {
+    Set<String> filas(String archivo) => leer(archivo)
+        .replaceAll('\r', '')
+        .split('\n')
+        .skip(1)
+        .where((f) => f.trim().isNotEmpty)
+        .toSet();
+    final a = filas('productos_validos.csv');
+
+    // Cada fila de B y C está tal cual en A: mismo código o mismo nombre y
+    // marca, así la app reconoce el mismo producto en los tres comercios.
+    expect(a.containsAll(filas('productos_comercio_b.csv')), isTrue);
+    expect(a.containsAll(filas('productos_comercio_c.csv')), isTrue);
+  });
+
   test('productos_con_errores.csv solo: carga 4 y reporta 7 filas', () async {
     final resultado =
         await env.cargarProductosCsv(leer('productos_con_errores.csv'));
