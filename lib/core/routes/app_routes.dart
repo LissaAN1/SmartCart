@@ -68,6 +68,9 @@ abstract final class AppRoutes {
   static const quejas = '/quejas';
   static const adminQuejas = '/admin/quejas';
 
+  /// Misiones del colaborador: productos que necesitan un reporte de precio.
+  static const misiones = '/colaborador/misiones';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 

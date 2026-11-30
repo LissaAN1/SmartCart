@@ -82,6 +82,8 @@ import 'package:smartcart/features/canje/presentation/pages/mis_canjes_page.dart
 import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_admin.dart';
 import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
 import 'package:smartcart/features/gestion_incentivos/presentation/pages/gestion_incentivos_page.dart';
+import 'package:smartcart/features/misiones/domain/entities/mision.dart';
+import 'package:smartcart/features/misiones/presentation/pages/misiones_page.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
 import 'package:smartcart/features/quejas/domain/entities/queja.dart';
 import 'package:smartcart/features/quejas/presentation/bloc/enviar_queja_bloc.dart';
@@ -253,6 +255,11 @@ abstract final class AppRouter {
             BlocProvider(create: (_) => sl<EnviarQuejaBloc>()),
           ],
           child: MisQuejasPage(tema: args),
+        ),
+      AppRoutes.misiones => BlocProvider(
+          create: (_) =>
+              sl<PaginatedBloc<Mision>>()..add(PaginatedStarted()),
+          child: const MisionesPage(),
         ),
       AppRoutes.adminQuejas => MultiBlocProvider(
           providers: [

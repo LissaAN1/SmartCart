@@ -124,6 +124,10 @@ import 'package:smartcart/features/gestion_incentivos/domain/repository/gestion_
 import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incentivos_admin_usecase.dart';
 import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
 import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
+import 'package:smartcart/features/misiones/data/repository/misiones_repository_impl.dart';
+import 'package:smartcart/features/misiones/domain/entities/mision.dart';
+import 'package:smartcart/features/misiones/domain/repository/misiones_repository.dart';
+import 'package:smartcart/features/misiones/domain/usecases/get_misiones_usecase.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
 import 'package:smartcart/features/quejas/data/repository/quejas_repository_impl.dart';
 import 'package:smartcart/features/quejas/domain/entities/queja.dart';
@@ -636,6 +640,18 @@ void main() {
     final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
     final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
     expect(identical(todas, cafe), isFalse);
+  });
+
+  test('las misiones se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<MisionesRepository>(), isA<MisionesRepositoryImpl>());
+    expect(sl<GetMisionesUseCase>(), same(sl<GetMisionesUseCase>()));
+    expect(sl<PaginatedBloc<Mision>>(), isA<PaginatedBloc<Mision>>());
   });
 
   test('las quejas se arman con el repositorio real', () {

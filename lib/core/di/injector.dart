@@ -107,6 +107,11 @@ import 'package:smartcart/features/gestion_incentivos/domain/repository/gestion_
 import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incentivos_admin_usecase.dart';
 import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
 import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
+import 'package:smartcart/features/misiones/data/repository/misiones_repository_impl.dart';
+import 'package:smartcart/features/misiones/data/source/supabase_misiones_data_source.dart';
+import 'package:smartcart/features/misiones/domain/entities/mision.dart';
+import 'package:smartcart/features/misiones/domain/repository/misiones_repository.dart';
+import 'package:smartcart/features/misiones/domain/usecases/get_misiones_usecase.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
 import 'package:smartcart/features/quejas/data/repository/quejas_repository_impl.dart';
 import 'package:smartcart/features/quejas/data/source/supabase_quejas_data_source.dart';
@@ -317,6 +322,9 @@ void setupDependencies() {
   sl.registerLazySingleton<SupabaseQuejasDataSource>(
     () => SupabaseQuejasDataSource(client: sl()),
   );
+  sl.registerLazySingleton<SupabaseMisionesDataSource>(
+    () => SupabaseMisionesDataSource(client: sl()),
+  );
   sl.registerLazySingleton<SupabaseCarritoDataSource>(
     () => SupabaseCarritoDataSource(client: sl()),
   );
@@ -447,6 +455,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<QuejasRepository>(
     () => QuejasRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<MisionesRepository>(
+    () => MisionesRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<PreciosRepository>(
     () => PreciosRepositoryImpl(dataSource: sl()),
@@ -607,6 +618,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => GuardarIncentivoUseCase(administrador: sl(), incentivos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMisionesUseCase(colaborador: sl(), misiones: sl()),
   );
   sl.registerLazySingleton(() => GetSesionActivaUseCase(auth: sl()));
   sl.registerLazySingleton(
@@ -1050,6 +1064,12 @@ void setupDependencies() {
       errorMessageFor: mensajeDeFallo,
     ),
     instanceName: InstanciasSl.quejasAdmin,
+  );
+  sl.registerFactory<PaginatedBloc<Mision>>(
+    () => PaginatedBloc<Mision>(
+      fetchPage: sl<GetMisionesUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
   );
   sl.registerFactory<PaginatedBloc<IncentivoAdmin>>(
     () => PaginatedBloc<IncentivoAdmin>(

@@ -135,6 +135,9 @@ class SupabaseFunctions {
   static const quejasAdmin = 'quejas_admin';
   static const gestionarQueja = 'gestionar_queja';
 
+  /// Misiones del colaborador. Ver docs/sql/extras_misiones.sql.
+  static const misionesColaborador = 'misiones_colaborador';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -387,6 +390,14 @@ class SupabaseColumns {
   static const quejaRespuesta = 'respuesta';
   static const quejaAutor = 'autor';
   static const quejaCreadoEn = 'creado_en';
+
+  // Columnas que devuelve misiones_colaborador
+  static const misionIdProducto = 'id_producto';
+  static const misionProducto = 'producto';
+  static const misionIdComercio = 'id_comercio';
+  static const misionComercio = 'comercio';
+  static const misionMotivo = 'motivo';
+  static const misionPuntos = 'puntos';
   static const canjeId = 'id_canje';
   static const canjeNombre = 'nombre';
   static const canjePuntos = 'puntos';

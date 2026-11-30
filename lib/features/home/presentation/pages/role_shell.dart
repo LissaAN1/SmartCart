@@ -302,6 +302,13 @@ class _RolShellState extends State<RolShell> {
     if (mounted) _consultarEstadisticas();
   }
 
+  Future<void> _abrirMisiones() async {
+    await Navigator.of(context).pushNamed(AppRoutes.misiones);
+    if (!mounted) return;
+    _recargarMisReportes();
+    _actualizarPerfil();
+  }
+
   Future<void> _abrirQuejas() async {
     await Navigator.of(context).pushNamed(AppRoutes.quejas, arguments: _tema);
   }
@@ -745,6 +752,7 @@ class _RolShellState extends State<RolShell> {
         resumen: resumen,
         onCanjear: _abrirIncentivos,
         onAvisos: _revisarAvisos,
+        onVerMisiones: _abrirMisiones,
       ));
     }
 
