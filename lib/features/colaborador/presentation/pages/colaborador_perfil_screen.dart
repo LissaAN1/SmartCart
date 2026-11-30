@@ -23,6 +23,11 @@ class ColaboradorPerfilScreen extends StatelessWidget {
   /// HU-15: reportes de otras personas que esperan confirmación.
   final VoidCallback? onPorConfirmar;
 
+  final VoidCallback? onAbrirQuejas;
+  final VoidCallback? onAbrirAjustes;
+  final VoidCallback? onAbrirReferir;
+  final VoidCallback? onAbrirAyuda;
+
   const ColaboradorPerfilScreen({
     super.key,
     this.onTab,
@@ -31,6 +36,10 @@ class ColaboradorPerfilScreen extends StatelessWidget {
     this.onVerPuntos,
     this.onVerHistorial,
     this.onPorConfirmar,
+    this.onAbrirQuejas,
+    this.onAbrirAjustes,
+    this.onAbrirReferir,
+    this.onAbrirAyuda,
   });
 
   @override
@@ -96,6 +105,23 @@ class ColaboradorPerfilScreen extends StatelessWidget {
                   subtitulo: 'Ayuda a validar precios dudosos',
                   onTap: onPorConfirmar ?? () => mostrarProximamente(context)),
             ],
+          ),
+
+          SeccionSoporte(
+            extras: [
+              ItemMenu(
+                  icono: Icons.group_add_outlined,
+                  titulo: 'Referir a un amigo',
+                  subtitulo: 'Invita y gana puntos',
+                  onTap: onAbrirReferir ?? () => mostrarProximamente(context)),
+              ItemMenu(
+                  icono: Icons.manage_accounts_outlined,
+                  titulo: 'Ajustes de cuenta',
+                  subtitulo: 'Tus datos y tu contraseña',
+                  onTap: onAbrirAjustes ?? () => mostrarProximamente(context)),
+            ],
+            onAyuda: onAbrirAyuda,
+            onQuejas: onAbrirQuejas,
           ),
 
           // ══ CUENTA ══

@@ -2,6 +2,7 @@
 enum TipoMovimientoPuntos {
   reporteValidado('reporte_validado'),
   canje('canje'),
+  referido('referido'),
   ajuste('ajuste');
 
   const TipoMovimientoPuntos(this.dbName);

@@ -253,6 +253,31 @@ void main() {
       expect(find.textContaining('Confirmaste la recepción'), findsOneWidget);
     });
 
+    testWidgets('una entrega con repartidor ofrece dejar propina',
+        (tester) async {
+      await pumpDetalle(
+        tester,
+        ordenSeguimiento(
+          estado: EstadoOrden.entregada,
+          tipo: TipoEntrega.entrega,
+          tieneRepartidor: true,
+        ),
+      );
+
+      expect(find.text('Dejar propina al repartidor', skipOffstage: false),
+          findsOneWidget);
+    });
+
+    testWidgets('sin repartidor o en recogida no hay propina', (tester) async {
+      await pumpDetalle(
+        tester,
+        ordenSeguimiento(estado: EstadoOrden.entregada, tipo: TipoEntrega.entrega),
+      );
+
+      expect(find.text('Dejar propina al repartidor', skipOffstage: false),
+          findsNothing);
+    });
+
     testWidgets('si la orden no carga deja reintentar', (tester) async {
       setScreenSize(tester, 420, 900);
       final env = TestEnv()..iniciarSesionComoClienteConOrdenes();

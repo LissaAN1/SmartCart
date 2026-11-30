@@ -124,6 +124,37 @@ class SupabaseFunctions {
   static const moderarReporte = 'moderar_reporte';
   static const revisarReporteIncorrecto = 'revisar_reporte_incorrecto';
 
+  /// El administrador configura los incentivos canjeables. Ver
+  /// docs/sql/extras_incentivos_admin.sql.
+  static const incentivosAdmin = 'incentivos_admin';
+  static const guardarIncentivo = 'guardar_incentivo';
+
+  /// Quejas y reclamos. Ver docs/sql/extras_quejas.sql.
+  static const crearQueja = 'crear_queja';
+  static const misQuejas = 'mis_quejas';
+  static const quejasAdmin = 'quejas_admin';
+  static const gestionarQueja = 'gestionar_queja';
+
+  /// Misiones del colaborador. Ver docs/sql/extras_misiones.sql.
+  static const misionesColaborador = 'misiones_colaborador';
+
+  /// Ajustes de cuenta y del negocio. Ver docs/sql/extras_ajustes.sql.
+  static const actualizarMiPerfil = 'actualizar_mi_perfil';
+  static const actualizarMiComercio = 'actualizar_mi_comercio';
+  static const misAvisosActivos = 'mis_avisos_activos';
+  static const guardarAvisosActivos = 'guardar_avisos_activos';
+
+  /// Referir a un amigo. Ver docs/sql/extras_referidos.sql.
+  static const miCodigoReferido = 'mi_codigo_referido';
+  static const usarCodigoReferido = 'usar_codigo_referido';
+  static const misReferidos = 'mis_referidos';
+
+  /// Chat, propina y puntos del repartidor. Ver docs/sql/extras_repartidor.sql.
+  static const mensajesEntrega = 'mensajes_entrega';
+  static const enviarMensajeEntrega = 'enviar_mensaje_entrega';
+  static const dejarPropina = 'dejar_propina';
+  static const propinaOrden = 'propina_orden';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -366,6 +397,29 @@ class SupabaseColumns {
   static const incentivoNombre = 'nombre';
   static const incentivoDescripcion = 'descripcion';
   static const incentivoCosto = 'costo_puntos';
+  static const incentivoActivo = 'activo';
+
+  // Columnas que devuelven mis_quejas y quejas_admin
+  static const quejaId = 'id_queja';
+  static const quejaAsunto = 'asunto';
+  static const quejaDescripcion = 'descripcion';
+  static const quejaEstado = 'estado';
+  static const quejaRespuesta = 'respuesta';
+  static const quejaAutor = 'autor';
+  static const quejaCreadoEn = 'creado_en';
+
+  // Columnas que devuelve misiones_colaborador
+  static const misionIdProducto = 'id_producto';
+  static const misionProducto = 'producto';
+  static const misionIdComercio = 'id_comercio';
+  static const misionComercio = 'comercio';
+  static const misionMotivo = 'motivo';
+  static const misionPuntos = 'puntos';
+
+  // Columnas que devuelve mis_referidos
+  static const referidoNombre = 'nombre';
+  static const referidoPuntos = 'puntos';
+  static const referidoCreadoEn = 'creado_en';
   static const canjeId = 'id_canje';
   static const canjeNombre = 'nombre';
   static const canjePuntos = 'puntos';
@@ -454,6 +508,16 @@ class SupabaseColumns {
   static const resumenGanancias = 'ganancias';
   static const resumenCalificacion = 'calificacion';
   static const resumenCalificaciones = 'calificaciones';
+  static const resumenPropinas = 'propinas';
+  static const resumenPuntosSmart = 'puntos_smart';
+  static const entregaPuntos = 'puntos';
+
+  // Columnas que devuelve mensajes_entrega
+  static const mensajeId = 'id_mensaje';
+  static const mensajeMio = 'mio';
+  static const mensajeAutor = 'autor';
+  static const mensajeTexto = 'texto';
+  static const mensajeCreadoEn = 'creado_en';
 
   // orden_item (HU-20) y orden_estado (HU-23).
   static const itemOrden = 'id_orden';

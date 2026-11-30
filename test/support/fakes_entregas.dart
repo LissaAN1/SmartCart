@@ -77,6 +77,8 @@ class FakeEntregasRepository implements EntregasRepository {
     distanciaM: 18000,
     calificacion: 4.9,
     calificaciones: 12,
+    propinas: 2000,
+    puntosSmart: 60,
   );
   String codigo = '4821';
 
@@ -194,6 +196,8 @@ class FakeEntregasRepository implements EntregasRepository {
       distanciaM: resumen.distanciaM + (a.distanciaM ?? 0),
       calificacion: resumen.calificacion,
       calificaciones: resumen.calificaciones,
+      propinas: resumen.propinas,
+      puntosSmart: resumen.puntosSmart + 15,
     );
     return EntregaFinalizada(
       numero: a.numero,
@@ -202,6 +206,7 @@ class FakeEntregasRepository implements EntregasRepository {
       minutos: 24,
       direccionEntrega: a.direccionEntrega,
       entregadaEn: ahoraEntregas,
+      puntos: 15,
     );
   }
 

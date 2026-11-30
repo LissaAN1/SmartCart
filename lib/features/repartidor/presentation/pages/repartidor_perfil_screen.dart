@@ -10,11 +10,15 @@ import '../widgets/repartidor_widgets.dart';
 class RepartidorPerfilScreen extends StatelessWidget {
   final ValueChanged<int>? onTab;
   final VoidCallback? onCerrarSesion;
+  final VoidCallback? onAbrirQuejas;
+  final VoidCallback? onAbrirAyuda;
   final Profile profile;
   const RepartidorPerfilScreen({
     super.key,
     this.onTab,
     this.onCerrarSesion,
+    this.onAbrirQuejas,
+    this.onAbrirAyuda,
     required this.profile,
   });
 
@@ -84,6 +88,10 @@ class RepartidorPerfilScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
+          SeccionSoporte(
+            onAyuda: onAbrirAyuda,
+            onQuejas: onAbrirQuejas,
+          ),
           BotonCerrarSesion(onConfirmar: onCerrarSesion),
         ],
       ),

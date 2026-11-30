@@ -111,6 +111,9 @@ void main() {
       expect(find.text('Estás en línea'), findsOneWidget);
       expect(find.text('4.9'), findsOneWidget);
       expect(find.text('18.0 km'), findsOneWidget);
+      expect(find.text('PROPINAS HOY', skipOffstage: false), findsOneWidget);
+      expect(find.text('PUNTOS SMART', skipOffstage: false), findsOneWidget);
+      expect(find.text('60', skipOffstage: false), findsOneWidget);
       expect(find.text('2 cerca'), findsOneWidget);
       expect(find.text('Mercado Local Centro'), findsOneWidget);
       expect(find.text('ORDEN #SC-4029'), findsOneWidget);
@@ -154,6 +157,7 @@ void main() {
       expect(e.repo.aceptarCalls, 1);
       expect(find.text('Ruta en curso'), findsOneWidget);
       expect(find.text('Estado del viaje'), findsOneWidget);
+      expect(find.text('Chat con el cliente'), findsOneWidget);
       expect(find.text('RECOGIDA · SC-4029'), findsOneWidget);
       expect(find.text('ENTREGA · SC-4029'), findsOneWidget);
       expect(find.text('Confirmar recogida'), findsOneWidget);
@@ -249,6 +253,7 @@ void main() {
       await tester.tap(find.byKey(const Key('boton-finalizar')));
       await tester.pumpAndSettle();
       expect(find.text('¡Entrega completada!'), findsOneWidget);
+      expect(find.text('+15 Puntos Smart'), findsOneWidget);
       expect(find.text(r'$ 4.000 COP'), findsOneWidget);
       expect(find.text('24 min'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Cobrado al cliente'), 200);
@@ -335,6 +340,8 @@ void main() {
       expect(find.text('CÓDIGO PARA EL REPARTIDOR'), findsOneWidget);
       expect(find.byKey(const Key('codigo-entrega')), findsOneWidget);
       expect(find.text('4821'), findsOneWidget);
+      expect(find.text('Chat con el repartidor', skipOffstage: false),
+          findsOneWidget);
       expect(find.textContaining('Dale este código al repartidor'),
           findsOneWidget);
     });

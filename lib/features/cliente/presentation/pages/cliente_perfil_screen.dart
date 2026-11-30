@@ -29,6 +29,10 @@ class ClientePerfilScreen extends StatelessWidget {
   /// "próximamente".
   final VoidCallback? onAbrirUbicacion;
 
+  final VoidCallback? onAbrirQuejas;
+  final VoidCallback? onAbrirAjustes;
+  final VoidCallback? onAbrirAyuda;
+
   const ClientePerfilScreen({
     super.key,
     this.onTab,
@@ -40,6 +44,9 @@ class ClientePerfilScreen extends StatelessWidget {
     this.onAbrirOrdenes,
 
     this.onAbrirUbicacion,
+    this.onAbrirQuejas,
+    this.onAbrirAjustes,
+    this.onAbrirAyuda,
   });
 
   @override
@@ -123,6 +130,18 @@ class ClientePerfilScreen extends StatelessWidget {
                   subtitulo: 'Tus órdenes y calificaciones',
                   onTap: onAbrirOrdenes ?? () => mostrarProximamente(context)),
             ],
+          ),
+
+          SeccionSoporte(
+            extras: [
+              ItemMenu(
+                  icono: Icons.manage_accounts_outlined,
+                  titulo: 'Ajustes de cuenta',
+                  subtitulo: 'Tus datos, contraseña y avisos',
+                  onTap: onAbrirAjustes ?? () => mostrarProximamente(context)),
+            ],
+            onAyuda: onAbrirAyuda,
+            onQuejas: onAbrirQuejas,
           ),
 
           // ══ PREFERENCIAS ══

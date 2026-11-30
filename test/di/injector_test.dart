@@ -1,6 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartcart/core/di/injector.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/features/ajustes/data/repository/ajustes_repository_impl.dart';
+import 'package:smartcart/features/ajustes/domain/repository/ajustes_repository.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/actualizar_perfil_usecase.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
+import 'package:smartcart/features/referidos/data/repository/referidos_repository_impl.dart';
+import 'package:smartcart/features/referidos/domain/entities/referido.dart';
+import 'package:smartcart/features/referidos/domain/repository/referidos_repository.dart';
+import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
+import 'package:smartcart/features/chat_entrega/data/repository/chat_entrega_repository_impl.dart';
+import 'package:smartcart/features/chat_entrega/domain/repository/chat_entrega_repository.dart';
+import 'package:smartcart/features/chat_entrega/presentation/bloc/chat_entrega_bloc.dart';
+import 'package:smartcart/features/propinas/data/repository/propinas_repository_impl.dart';
+import 'package:smartcart/features/propinas/domain/repository/propinas_repository.dart';
+import 'package:smartcart/features/propinas/presentation/bloc/propina_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/domain/entities/estado_orden.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -118,7 +134,26 @@ import 'package:smartcart/features/canje/domain/usecases/canjear_incentivo_useca
 import 'package:smartcart/features/canje/domain/usecases/get_incentivos_usecase.dart';
 import 'package:smartcart/features/canje/domain/usecases/get_mis_canjes_usecase.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
+import 'package:smartcart/features/gestion_incentivos/data/repository/gestion_incentivos_repository_impl.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_admin.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/repository/gestion_incentivos_repository.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incentivos_admin_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
+import 'package:smartcart/features/misiones/data/repository/misiones_repository_impl.dart';
+import 'package:smartcart/features/misiones/domain/entities/mision.dart';
+import 'package:smartcart/features/misiones/domain/repository/misiones_repository.dart';
+import 'package:smartcart/features/misiones/domain/usecases/get_misiones_usecase.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
+import 'package:smartcart/features/quejas/data/repository/quejas_repository_impl.dart';
+import 'package:smartcart/features/quejas/domain/entities/queja.dart';
+import 'package:smartcart/features/quejas/domain/repository/quejas_repository.dart';
+import 'package:smartcart/features/quejas/domain/usecases/enviar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/gestionar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_mis_quejas_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_quejas_admin_usecase.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/enviar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/gestionar_queja_bloc.dart';
 import 'package:smartcart/features/ofertas/data/repository/ofertas_repository_impl.dart';
 import 'package:smartcart/features/ofertas/domain/entities/oferta_cercana.dart';
 import 'package:smartcart/features/ofertas/domain/repository/ofertas_repository.dart';
@@ -621,6 +656,95 @@ void main() {
     final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
     final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
     expect(identical(todas, cafe), isFalse);
+  });
+
+  test('el chat y la propina de la entrega se arman con sus repositorios', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<ChatEntregaRepository>(), isA<ChatEntregaRepositoryImpl>());
+    expect(sl<PropinasRepository>(), isA<PropinasRepositoryImpl>());
+    expect(sl<ChatEntregaBloc>(param1: 'o1').idOrden, 'o1');
+    expect(sl<PropinaBloc>(param1: 'o1').idOrden, 'o1');
+  });
+
+  test('los referidos se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<ReferidosRepository>(), isA<ReferidosRepositoryImpl>());
+    expect(sl<ReferirBloc>(), isA<ReferirBloc>());
+    expect(sl<PaginatedBloc<Referido>>(), isA<PaginatedBloc<Referido>>());
+  });
+
+  test('los ajustes se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<AjustesRepository>(), isA<AjustesRepositoryImpl>());
+    expect(sl<ActualizarPerfilUseCase>(), same(sl<ActualizarPerfilUseCase>()));
+    expect(sl<AjustesCuentaBloc>(), isA<AjustesCuentaBloc>());
+    expect(sl<AjustesNegocioBloc>(), isA<AjustesNegocioBloc>());
+    expect(sl<AvisosBloc>(), isA<AvisosBloc>());
+  });
+
+  test('las misiones se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<MisionesRepository>(), isA<MisionesRepositoryImpl>());
+    expect(sl<GetMisionesUseCase>(), same(sl<GetMisionesUseCase>()));
+    expect(sl<PaginatedBloc<Mision>>(), isA<PaginatedBloc<Mision>>());
+  });
+
+  test('las quejas se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<QuejasRepository>(), isA<QuejasRepositoryImpl>());
+    expect(sl<EnviarQuejaUseCase>(), same(sl<EnviarQuejaUseCase>()));
+    expect(sl<GetMisQuejasUseCase>(), same(sl<GetMisQuejasUseCase>()));
+    expect(sl<GetQuejasAdminUseCase>(), same(sl<GetQuejasAdminUseCase>()));
+    expect(sl<GestionarQuejaUseCase>(), same(sl<GestionarQuejaUseCase>()));
+    expect(identical(sl<EnviarQuejaBloc>(), sl<EnviarQuejaBloc>()), isFalse);
+    expect(identical(sl<GestionarQuejaBloc>(), sl<GestionarQuejaBloc>()),
+        isFalse);
+    expect(sl<PaginatedBloc<Queja>>(instanceName: InstanciasSl.misQuejas),
+        isA<PaginatedBloc<Queja>>());
+    expect(sl<PaginatedBloc<Queja>>(instanceName: InstanciasSl.quejasAdmin),
+        isA<PaginatedBloc<Queja>>());
+  });
+
+  test('la gestión de incentivos se arma con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<GestionIncentivosRepository>(),
+        isA<GestionIncentivosRepositoryImpl>());
+    expect(sl<GetIncentivosAdminUseCase>(), same(sl<GetIncentivosAdminUseCase>()));
+    expect(sl<GuardarIncentivoUseCase>(), same(sl<GuardarIncentivoUseCase>()));
+    expect(identical(sl<GuardarIncentivoBloc>(), sl<GuardarIncentivoBloc>()),
+        isFalse);
+    expect(sl<PaginatedBloc<IncentivoAdmin>>(),
+        isA<PaginatedBloc<IncentivoAdmin>>());
   });
 
   test('HU-27: la moderación de reportes se arma con el repositorio real', () {

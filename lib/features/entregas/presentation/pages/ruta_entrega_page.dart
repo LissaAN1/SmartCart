@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smartcart/components/error_message.dart';
+import 'package:smartcart/core/routes/app_routes.dart';
 import 'package:smartcart/core/ui/aviso_ui.dart';
 import 'package:smartcart/core/ui/roles/roles_ui.dart';
 import 'package:smartcart/core/utils/format_helpers.dart';
+import 'package:smartcart/features/chat_entrega/presentation/pages/chat_entrega_page.dart';
 import 'package:smartcart/features/entregas/domain/entities/entrega.dart';
 import 'package:smartcart/features/entregas/domain/entregas_reglas.dart';
 import 'package:smartcart/features/entregas/presentation/bloc/ruta_entrega_bloc.dart';
@@ -170,6 +172,19 @@ class _Ruta extends StatelessWidget {
               child: _ProximaParada(entrega: entrega),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        BotonSuave(
+          texto: 'Chat con el cliente',
+          icono: Icons.chat_bubble_outline,
+          onTap: () => Navigator.of(context).pushNamed(
+            AppRoutes.chatEntrega,
+            arguments: ChatEntregaArgs(
+              idOrden: entrega.idOrden,
+              tema: RolTema.repartidor,
+              titulo: 'Chat con el cliente',
+            ),
+          ),
         ),
         TituloSeccion(
           titulo: 'Estado del viaje',
@@ -470,6 +485,27 @@ class _EntregaCompletada extends StatelessWidget {
             ],
           ),
         ),
+        if (finalizada.puntos > 0) ...[
+          const SizedBox(height: 14),
+          TarjetaSuave(
+            radio: 20,
+            child: Row(
+              children: [
+                Icon(Icons.bolt, color: t.primario),
+                const SizedBox(width: 10),
+                Text(
+                  '+${finalizada.puntos} Puntos Smart',
+                  key: const Key('puntos-entrega'),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: t.texto,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         Row(
           children: [

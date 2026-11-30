@@ -46,6 +46,10 @@ class ColaboradorHomeScreen extends StatelessWidget {
   /// avisa "próximamente".
   final VoidCallback? onAvisos;
 
+  /// Abre las misiones: productos que necesitan un reporte de precio. Sin él
+  /// avisa "próximamente".
+  final VoidCallback? onVerMisiones;
+
   /// Cuántos reportes se muestran en el Home; el resto está en el historial.
   static const reportesEnHome = 3;
 
@@ -64,6 +68,7 @@ class ColaboradorHomeScreen extends StatelessWidget {
     this.resumen,
     this.onCanjear,
     this.onAvisos,
+    this.onVerMisiones,
   });
 
   @override
@@ -121,6 +126,24 @@ class ColaboradorHomeScreen extends StatelessWidget {
                   subtitulo: 'Código de barras',
                   onTap: onReportarPrecio ?? () => mostrarProximamente(context),
                 ),
+              ),
+            ],
+          ),
+
+          // ══ MISIONES ══
+          TituloSeccion(
+            titulo: 'MISIONES',
+            accion: 'Ver todas',
+            onAccion: onVerMisiones ?? () => mostrarProximamente(context),
+            padding: const EdgeInsets.only(top: 14, bottom: 8),
+          ),
+          GrupoMenu(
+            items: [
+              ItemMenu(
+                icono: Icons.flag_outlined,
+                titulo: 'Misiones para ti',
+                subtitulo: 'Productos que necesitan un reporte de precio',
+                onTap: onVerMisiones ?? () => mostrarProximamente(context),
               ),
             ],
           ),

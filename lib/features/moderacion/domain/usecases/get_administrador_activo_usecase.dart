@@ -21,11 +21,11 @@ class GetAdministradorActivoUseCase {
   Future<String> call() async {
     final user = _auth.currentUser();
     if (user == null) {
-      throw const AuthFailure('Inicia sesión para moderar reportes.');
+      throw const AuthFailure('Inicia sesión para continuar.');
     }
     final profile = await _profiles.getProfile(user.id);
     if (!profile.hasRole(UserRole.administrador)) {
-      throw const AuthFailure('Solo el administrador puede moderar reportes.');
+      throw const AuthFailure('Solo el administrador puede hacer esto.');
     }
     return user.id;
   }

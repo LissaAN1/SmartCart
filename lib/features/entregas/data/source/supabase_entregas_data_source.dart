@@ -124,6 +124,7 @@ class SupabaseEntregasDataSource {
             row[SupabaseColumns.ordenDireccionEntrega] as String?,
         entregadaEn:
             _fecha(row[SupabaseColumns.entregaEntregadaEn]) ?? DateTime.now(),
+        puntos: parseInt(row[SupabaseColumns.entregaPuntos]) ?? 0,
       );
     });
   }
@@ -141,6 +142,8 @@ class SupabaseEntregasDataSource {
         calificacion: parseDouble(row[SupabaseColumns.resumenCalificacion]),
         calificaciones:
             parseInt(row[SupabaseColumns.resumenCalificaciones]) ?? 0,
+        propinas: parseInt(row[SupabaseColumns.resumenPropinas]) ?? 0,
+        puntosSmart: parseInt(row[SupabaseColumns.resumenPuntosSmart]) ?? 0,
       );
     });
   }

@@ -1,5 +1,31 @@
 import 'package:get_it/get_it.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/features/ajustes/data/repository/ajustes_repository_impl.dart';
+import 'package:smartcart/features/ajustes/data/source/supabase_ajustes_data_source.dart';
+import 'package:smartcart/features/ajustes/domain/repository/ajustes_repository.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/actualizar_negocio_usecase.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/actualizar_perfil_usecase.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/avisos_usecases.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/cambiar_contrasena_usecase.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
+import 'package:smartcart/features/referidos/data/repository/referidos_repository_impl.dart';
+import 'package:smartcart/features/referidos/data/source/supabase_referidos_data_source.dart';
+import 'package:smartcart/features/referidos/domain/entities/referido.dart';
+import 'package:smartcart/features/referidos/domain/repository/referidos_repository.dart';
+import 'package:smartcart/features/referidos/domain/usecases/referidos_usecases.dart';
+import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
+import 'package:smartcart/features/chat_entrega/data/repository/chat_entrega_repository_impl.dart';
+import 'package:smartcart/features/chat_entrega/data/source/supabase_chat_entrega_data_source.dart';
+import 'package:smartcart/features/chat_entrega/domain/repository/chat_entrega_repository.dart';
+import 'package:smartcart/features/chat_entrega/domain/usecases/chat_entrega_usecases.dart';
+import 'package:smartcart/features/chat_entrega/presentation/bloc/chat_entrega_bloc.dart';
+import 'package:smartcart/features/propinas/data/repository/propinas_repository_impl.dart';
+import 'package:smartcart/features/propinas/data/source/supabase_propinas_data_source.dart';
+import 'package:smartcart/features/propinas/domain/repository/propinas_repository.dart';
+import 'package:smartcart/features/propinas/domain/usecases/propinas_usecases.dart';
+import 'package:smartcart/features/propinas/presentation/bloc/propina_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/data/source/supabase_ordenes_comercio_data_source.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -100,7 +126,30 @@ import 'package:smartcart/features/canje/domain/usecases/canjear_incentivo_useca
 import 'package:smartcart/features/canje/domain/usecases/get_incentivos_usecase.dart';
 import 'package:smartcart/features/canje/domain/usecases/get_mis_canjes_usecase.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
+import 'package:smartcart/features/gestion_incentivos/data/repository/gestion_incentivos_repository_impl.dart';
+import 'package:smartcart/features/gestion_incentivos/data/source/supabase_gestion_incentivos_data_source.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_admin.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/repository/gestion_incentivos_repository.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incentivos_admin_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
+import 'package:smartcart/features/misiones/data/repository/misiones_repository_impl.dart';
+import 'package:smartcart/features/misiones/data/source/supabase_misiones_data_source.dart';
+import 'package:smartcart/features/misiones/domain/entities/mision.dart';
+import 'package:smartcart/features/misiones/domain/repository/misiones_repository.dart';
+import 'package:smartcart/features/misiones/domain/usecases/get_misiones_usecase.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
+import 'package:smartcart/features/quejas/data/repository/quejas_repository_impl.dart';
+import 'package:smartcart/features/quejas/data/source/supabase_quejas_data_source.dart';
+import 'package:smartcart/features/quejas/domain/entities/queja.dart';
+import 'package:smartcart/features/quejas/domain/repository/quejas_repository.dart';
+import 'package:smartcart/features/quejas/domain/usecases/enviar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/gestionar_queja_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_mis_quejas_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_quejas_admin_usecase.dart';
+import 'package:smartcart/features/quejas/domain/usecases/get_sesion_activa_usecase.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/enviar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/gestionar_queja_bloc.dart';
 import 'package:smartcart/features/moderacion/data/source/supabase_moderacion_data_source.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
 import 'package:smartcart/features/moderacion/domain/repository/moderacion_repository.dart';
@@ -236,6 +285,11 @@ abstract final class InstanciasSl {
   static const explorarComercios = 'explorar-comercios';
   static const favoritosProductos = 'favoritos-productos';
   static const favoritosComercios = 'favoritos-comercios';
+
+  /// `PaginatedBloc<Queja>` se usa para las quejas del usuario y para la
+  /// bandeja del administrador.
+  static const misQuejas = 'mis-quejas';
+  static const quejasAdmin = 'quejas-admin';
 }
 
 /// Registra todas las dependencias. Se llama una sola vez en `main`, después
@@ -287,6 +341,27 @@ void setupDependencies() {
   // HU-27: moderación de reportes de precios.
   sl.registerLazySingleton<SupabaseModeracionDataSource>(
     () => SupabaseModeracionDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabaseGestionIncentivosDataSource>(
+    () => SupabaseGestionIncentivosDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabaseQuejasDataSource>(
+    () => SupabaseQuejasDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabaseAjustesDataSource>(
+    () => SupabaseAjustesDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabaseReferidosDataSource>(
+    () => SupabaseReferidosDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabaseChatEntregaDataSource>(
+    () => SupabaseChatEntregaDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabasePropinasDataSource>(
+    () => SupabasePropinasDataSource(client: sl()),
+  );
+  sl.registerLazySingleton<SupabaseMisionesDataSource>(
+    () => SupabaseMisionesDataSource(client: sl()),
   );
   sl.registerLazySingleton<SupabaseCarritoDataSource>(
     () => SupabaseCarritoDataSource(client: sl()),
@@ -412,6 +487,27 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<ModeracionRepository>(
     () => ModeracionRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<GestionIncentivosRepository>(
+    () => GestionIncentivosRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<QuejasRepository>(
+    () => QuejasRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<AjustesRepository>(
+    () => AjustesRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<ReferidosRepository>(
+    () => ReferidosRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<ChatEntregaRepository>(
+    () => ChatEntregaRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<PropinasRepository>(
+    () => PropinasRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<MisionesRepository>(
+    () => MisionesRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<PreciosRepository>(
     () => PreciosRepositoryImpl(dataSource: sl()),
@@ -566,6 +662,64 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => ModerarReporteUseCase(administrador: sl(), moderacion: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetIncentivosAdminUseCase(administrador: sl(), incentivos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GuardarIncentivoUseCase(administrador: sl(), incentivos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMisionesUseCase(colaborador: sl(), misiones: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMiCodigoReferidoUseCase(colaborador: sl(), referidos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => UsarCodigoReferidoUseCase(colaborador: sl(), referidos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetReferidosUseCase(colaborador: sl(), referidos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMensajesEntregaUseCase(sesion: sl(), chat: sl()),
+  );
+  sl.registerLazySingleton(
+    () => EnviarMensajeEntregaUseCase(sesion: sl(), chat: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetPropinaUseCase(sesion: sl(), propinas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => DejarPropinaUseCase(sesion: sl(), propinas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => ActualizarPerfilUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => CambiarContrasenaUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => ActualizarNegocioUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetAvisosActivosUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GuardarAvisosUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(() => GetSesionActivaUseCase(auth: sl()));
+  sl.registerLazySingleton(
+    () => EnviarQuejaUseCase(sesion: sl(), quejas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetMisQuejasUseCase(sesion: sl(), quejas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetQuejasAdminUseCase(administrador: sl(), quejas: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GestionarQuejaUseCase(administrador: sl(), quejas: sl()),
   );
 
   // HU-17: todos parten de GetClienteActivoUseCase.
@@ -818,6 +972,37 @@ void setupDependencies() {
   sl.registerFactory(() => ResumenPuntosBloc(getResumen: sl()));
   sl.registerFactory(() => CanjearBloc(canjear: sl()));
   sl.registerFactory(() => ModerarReporteBloc(moderar: sl()));
+  sl.registerFactory(() => GuardarIncentivoBloc(guardar: sl()));
+  sl.registerFactory(
+    () => AjustesCuentaBloc(actualizarPerfil: sl(), cambiarContrasena: sl()),
+  );
+  sl.registerFactory(() => AjustesNegocioBloc(actualizar: sl()));
+  sl.registerFactory(() => AvisosBloc(consultar: sl(), guardar: sl()));
+  sl.registerFactory(
+    () => ReferirBloc(miCodigo: sl(), usarCodigo: sl()),
+  );
+  sl.registerFactoryParam<ChatEntregaBloc, String, void>(
+    (idOrden, _) => ChatEntregaBloc(
+      idOrden: idOrden,
+      mensajes: sl(),
+      enviar: sl(),
+    ),
+  );
+  sl.registerFactoryParam<PropinaBloc, String, void>(
+    (idOrden, _) => PropinaBloc(
+      idOrden: idOrden,
+      consultar: sl(),
+      dejar: sl(),
+    ),
+  );
+  sl.registerFactory<PaginatedBloc<Referido>>(
+    () => PaginatedBloc<Referido>(
+      fetchPage: sl<GetReferidosUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
+  sl.registerFactory(() => EnviarQuejaBloc(enviar: sl()));
+  sl.registerFactory(() => GestionarQuejaBloc(gestionar: sl()));
 
   // HU-17: el carrito y los favoritos los crea el RolShell del cliente (uno
   // por sesión) y los comparten todas sus pantallas.
@@ -980,6 +1165,32 @@ void setupDependencies() {
     ),
   );
   // HU-27: la bandeja de reportes del administrador.
+  sl.registerFactory<PaginatedBloc<Queja>>(
+    () => PaginatedBloc<Queja>(
+      fetchPage: sl<GetMisQuejasUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+    instanceName: InstanciasSl.misQuejas,
+  );
+  sl.registerFactory<PaginatedBloc<Queja>>(
+    () => PaginatedBloc<Queja>(
+      fetchPage: sl<GetQuejasAdminUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+    instanceName: InstanciasSl.quejasAdmin,
+  );
+  sl.registerFactory<PaginatedBloc<Mision>>(
+    () => PaginatedBloc<Mision>(
+      fetchPage: sl<GetMisionesUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
+  sl.registerFactory<PaginatedBloc<IncentivoAdmin>>(
+    () => PaginatedBloc<IncentivoAdmin>(
+      fetchPage: sl<GetIncentivosAdminUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
   sl.registerFactory<PaginatedBloc<ReporteModeracion>>(
     () => PaginatedBloc<ReporteModeracion>(
       fetchPage: sl<GetBandejaModeracionUseCase>().call,

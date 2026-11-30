@@ -3,6 +3,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smartcart/core/domain/approval_status.dart';
 import 'package:smartcart/core/domain/user_role.dart';
 import 'package:smartcart/core/di/injector.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/pages/ajustes_cuenta_page.dart';
+import 'package:smartcart/features/ajustes/presentation/pages/ajustes_negocio_page.dart';
+import 'package:smartcart/features/ajustes/presentation/pages/ayuda_page.dart';
+import 'package:smartcart/features/comercio/domain/entities/comercio.dart';
+import 'package:smartcart/features/referidos/domain/entities/referido.dart';
+import 'package:smartcart/features/referidos/presentation/bloc/referir_bloc.dart';
+import 'package:smartcart/features/referidos/presentation/pages/referir_page.dart';
+import 'package:smartcart/features/chat_entrega/presentation/bloc/chat_entrega_bloc.dart';
+import 'package:smartcart/features/chat_entrega/presentation/pages/chat_entrega_page.dart';
+import 'package:smartcart/features/propinas/presentation/bloc/propina_bloc.dart';
+import 'package:smartcart/features/propinas/presentation/pages/propina_page.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
 import 'package:smartcart/features/orders/presentation/bloc/orden_comercio_bloc.dart';
 import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
@@ -19,6 +33,7 @@ import 'package:smartcart/core/routes/app_navigation.dart';
 import 'package:smartcart/core/routes/app_routes.dart';
 import 'package:smartcart/core/pagination/paged_result.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/core/ui/roles/tema_rol.dart';
 import 'package:smartcart/features/auth/domain/entities/profile.dart';
 import 'package:smartcart/features/catalog/domain/entities/producto.dart';
 import 'package:smartcart/features/catalog/presentation/bloc/carga_csv_bloc.dart';
@@ -78,7 +93,17 @@ import 'package:smartcart/features/canje/domain/entities/incentivo.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
 import 'package:smartcart/features/canje/presentation/pages/incentivos_page.dart';
 import 'package:smartcart/features/canje/presentation/pages/mis_canjes_page.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_admin.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/pages/gestion_incentivos_page.dart';
+import 'package:smartcart/features/misiones/domain/entities/mision.dart';
+import 'package:smartcart/features/misiones/presentation/pages/misiones_page.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
+import 'package:smartcart/features/quejas/domain/entities/queja.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/enviar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/bloc/gestionar_queja_bloc.dart';
+import 'package:smartcart/features/quejas/presentation/pages/mis_quejas_page.dart';
+import 'package:smartcart/features/quejas/presentation/pages/quejas_admin_page.dart';
 import 'package:smartcart/features/moderacion/presentation/bloc/moderar_reporte_bloc.dart';
 import 'package:smartcart/features/moderacion/presentation/pages/moderacion_page.dart';
 import 'package:smartcart/features/puntos/domain/entities/movimiento_puntos.dart';
@@ -223,6 +248,86 @@ abstract final class AppRouter {
             BlocProvider(create: (_) => sl<ModerarReporteBloc>()),
           ],
           child: const ModeracionPage(),
+        ),
+      AppRoutes.adminIncentivos => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  sl<PaginatedBloc<IncentivoAdmin>>()..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<GuardarIncentivoBloc>()),
+          ],
+          child: const GestionIncentivosPage(),
+        ),
+      AppRoutes.quejas when args is RolTema => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<PaginatedBloc<Queja>>(
+                instanceName: InstanciasSl.misQuejas,
+              )..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<EnviarQuejaBloc>()),
+          ],
+          child: MisQuejasPage(tema: args),
+        ),
+      AppRoutes.ajustesCuenta when args is AjustesCuentaArgs =>
+          MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => sl<AjustesCuentaBloc>()),
+              BlocProvider(
+                create: (_) {
+                  final bloc = sl<AvisosBloc>();
+                  if (args.tema == RolTema.cliente) {
+                    bloc.add(AvisosConsultados());
+                  }
+                  return bloc;
+                },
+              ),
+            ],
+            child: AjustesCuentaPage(profile: args.profile, tema: args.tema),
+          ),
+      AppRoutes.ajustesNegocio when args is Comercio => BlocProvider(
+          create: (_) => sl<AjustesNegocioBloc>(),
+          child: AjustesNegocioPage(comercio: args),
+        ),
+      AppRoutes.ayuda when args is RolTema => AyudaPage(tema: args),
+      AppRoutes.chatEntrega when args is ChatEntregaArgs => BlocProvider(
+          create: (_) =>
+              sl<ChatEntregaBloc>(param1: args.idOrden)..add(ChatConsultado()),
+          child: ChatEntregaPage(tema: args.tema, titulo: args.titulo),
+        ),
+      AppRoutes.propina when args is String => BlocProvider(
+          create: (_) =>
+              sl<PropinaBloc>(param1: args)..add(PropinaConsultada()),
+          child: const PropinaPage(),
+        ),
+      AppRoutes.referir => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<ReferirBloc>()..add(CodigoConsultado()),
+            ),
+            BlocProvider(
+              create: (_) =>
+                  sl<PaginatedBloc<Referido>>()..add(PaginatedStarted()),
+            ),
+          ],
+          child: const ReferirPage(),
+        ),
+      AppRoutes.misiones => BlocProvider(
+          create: (_) =>
+              sl<PaginatedBloc<Mision>>()..add(PaginatedStarted()),
+          child: const MisionesPage(),
+        ),
+      AppRoutes.adminQuejas => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<PaginatedBloc<Queja>>(
+                instanceName: InstanciasSl.quejasAdmin,
+              )..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<GestionarQuejaBloc>()),
+          ],
+          child: const QuejasAdminPage(),
         ),
       AppRoutes.adminSolicitudDetalle when args is Solicitud => BlocProvider(
           create: (_) => sl<DecisionSolicitudBloc>(param1: args),

@@ -90,6 +90,9 @@ class EntregaFinalizada {
   final String? direccionEntrega;
   final DateTime entregadaEn;
 
+  /// Puntos Smart que ganó por esta entrega.
+  final int puntos;
+
   const EntregaFinalizada({
     required this.numero,
     required this.tarifa,
@@ -97,6 +100,7 @@ class EntregaFinalizada {
     required this.minutos,
     this.direccionEntrega,
     required this.entregadaEn,
+    this.puntos = 0,
   });
 }
 
@@ -110,12 +114,18 @@ class ResumenRepartidor {
   final double? calificacion;
   final int calificaciones;
 
+  /// Propinas de los clientes hoy y total de Puntos Smart del repartidor.
+  final int propinas;
+  final int puntosSmart;
+
   const ResumenRepartidor({
     this.entregas = 0,
     this.ganancias = 0,
     this.distanciaM = 0,
     this.calificacion,
     this.calificaciones = 0,
+    this.propinas = 0,
+    this.puntosSmart = 0,
   });
 }
 
