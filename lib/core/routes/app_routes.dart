@@ -60,6 +60,9 @@ abstract final class AppRoutes {
   /// administrador.
   static const adminModeracion = '/admin/moderacion';
 
+  /// Configuración de los incentivos canjeables, del administrador.
+  static const adminIncentivos = '/admin/incentivos';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 

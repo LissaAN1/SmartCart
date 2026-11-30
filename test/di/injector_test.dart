@@ -118,6 +118,12 @@ import 'package:smartcart/features/canje/domain/usecases/canjear_incentivo_useca
 import 'package:smartcart/features/canje/domain/usecases/get_incentivos_usecase.dart';
 import 'package:smartcart/features/canje/domain/usecases/get_mis_canjes_usecase.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
+import 'package:smartcart/features/gestion_incentivos/data/repository/gestion_incentivos_repository_impl.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_admin.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/repository/gestion_incentivos_repository.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incentivos_admin_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
 import 'package:smartcart/features/ofertas/data/repository/ofertas_repository_impl.dart';
 import 'package:smartcart/features/ofertas/domain/entities/oferta_cercana.dart';
@@ -621,6 +627,23 @@ void main() {
     final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
     final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
     expect(identical(todas, cafe), isFalse);
+  });
+
+  test('la gestión de incentivos se arma con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<GestionIncentivosRepository>(),
+        isA<GestionIncentivosRepositoryImpl>());
+    expect(sl<GetIncentivosAdminUseCase>(), same(sl<GetIncentivosAdminUseCase>()));
+    expect(sl<GuardarIncentivoUseCase>(), same(sl<GuardarIncentivoUseCase>()));
+    expect(identical(sl<GuardarIncentivoBloc>(), sl<GuardarIncentivoBloc>()),
+        isFalse);
+    expect(sl<PaginatedBloc<IncentivoAdmin>>(),
+        isA<PaginatedBloc<IncentivoAdmin>>());
   });
 
   test('HU-27: la moderación de reportes se arma con el repositorio real', () {

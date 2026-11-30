@@ -78,6 +78,9 @@ import 'package:smartcart/features/canje/domain/entities/incentivo.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
 import 'package:smartcart/features/canje/presentation/pages/incentivos_page.dart';
 import 'package:smartcart/features/canje/presentation/pages/mis_canjes_page.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_admin.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/pages/gestion_incentivos_page.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
 import 'package:smartcart/features/moderacion/presentation/bloc/moderar_reporte_bloc.dart';
 import 'package:smartcart/features/moderacion/presentation/pages/moderacion_page.dart';
@@ -223,6 +226,16 @@ abstract final class AppRouter {
             BlocProvider(create: (_) => sl<ModerarReporteBloc>()),
           ],
           child: const ModeracionPage(),
+        ),
+      AppRoutes.adminIncentivos => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  sl<PaginatedBloc<IncentivoAdmin>>()..add(PaginatedStarted()),
+            ),
+            BlocProvider(create: (_) => sl<GuardarIncentivoBloc>()),
+          ],
+          child: const GestionIncentivosPage(),
         ),
       AppRoutes.adminSolicitudDetalle when args is Solicitud => BlocProvider(
           create: (_) => sl<DecisionSolicitudBloc>(param1: args),

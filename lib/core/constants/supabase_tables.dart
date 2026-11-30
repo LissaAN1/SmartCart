@@ -124,6 +124,11 @@ class SupabaseFunctions {
   static const moderarReporte = 'moderar_reporte';
   static const revisarReporteIncorrecto = 'revisar_reporte_incorrecto';
 
+  /// El administrador configura los incentivos canjeables. Ver
+  /// docs/sql/extras_incentivos_admin.sql.
+  static const incentivosAdmin = 'incentivos_admin';
+  static const guardarIncentivo = 'guardar_incentivo';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.
@@ -366,6 +371,7 @@ class SupabaseColumns {
   static const incentivoNombre = 'nombre';
   static const incentivoDescripcion = 'descripcion';
   static const incentivoCosto = 'costo_puntos';
+  static const incentivoActivo = 'activo';
   static const canjeId = 'id_canje';
   static const canjeNombre = 'nombre';
   static const canjePuntos = 'puntos';

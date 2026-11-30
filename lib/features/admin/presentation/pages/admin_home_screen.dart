@@ -16,6 +16,8 @@ class AdminHomeScreen extends StatelessWidget {
   /// HU-27: abre la bandeja de reportes de precios por moderar.
   final VoidCallback? onAbrirModeracion;
 
+  final VoidCallback? onAbrirIncentivos;
+
   /// HU-28: las cifras del panel; las consulta el `RolShell`.
   final EstadisticasState? estadisticas;
   final VoidCallback? onReintentar;
@@ -26,6 +28,7 @@ class AdminHomeScreen extends StatelessWidget {
     required this.nombre,
     this.onAbrirAprobaciones,
     this.onAbrirModeracion,
+    this.onAbrirIncentivos,
     this.estadisticas,
     this.onReintentar,
   });
@@ -81,6 +84,13 @@ class AdminHomeScreen extends StatelessWidget {
             titulo: 'Moderación',
             subtitulo: 'Revisión de productos reportados',
             onTap: onAbrirModeracion ?? () => mostrarProximamente(context),
+          ),
+          const SizedBox(height: 12),
+          AccesoRapidoCard(
+            icono: Icons.card_giftcard,
+            titulo: 'Incentivos',
+            subtitulo: 'Configuración de los canjes por puntos',
+            onTap: onAbrirIncentivos ?? () => mostrarProximamente(context),
           ),
           const SizedBox(height: 24),
 

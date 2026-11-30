@@ -302,6 +302,10 @@ class _RolShellState extends State<RolShell> {
     if (mounted) _consultarEstadisticas();
   }
 
+  Future<void> _abrirIncentivosAdmin() async {
+    await Navigator.of(context).pushNamed(AppRoutes.adminIncentivos);
+  }
+
   /// HU-21: la lista de órdenes del comercio; al volver se releen las
   /// cifras.
   Future<void> _abrirOrdenesComercio() async {
@@ -568,6 +572,7 @@ class _RolShellState extends State<RolShell> {
           nombre: nombre,
           onAbrirAprobaciones: _abrirAprobaciones,
           onAbrirModeracion: _abrirModeracion,
+          onAbrirIncentivos: _abrirIncentivosAdmin,
           estadisticas: estado,
           onReintentar: _consultarEstadisticas,
         );

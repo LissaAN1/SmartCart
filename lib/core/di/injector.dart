@@ -100,6 +100,13 @@ import 'package:smartcart/features/canje/domain/usecases/canjear_incentivo_useca
 import 'package:smartcart/features/canje/domain/usecases/get_incentivos_usecase.dart';
 import 'package:smartcart/features/canje/domain/usecases/get_mis_canjes_usecase.dart';
 import 'package:smartcart/features/canje/presentation/bloc/canjear_bloc.dart';
+import 'package:smartcart/features/gestion_incentivos/data/repository/gestion_incentivos_repository_impl.dart';
+import 'package:smartcart/features/gestion_incentivos/data/source/supabase_gestion_incentivos_data_source.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/entities/incentivo_admin.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/repository/gestion_incentivos_repository.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/get_incentivos_admin_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/domain/usecases/guardar_incentivo_usecase.dart';
+import 'package:smartcart/features/gestion_incentivos/presentation/bloc/guardar_incentivo_bloc.dart';
 import 'package:smartcart/features/moderacion/data/repository/moderacion_repository_impl.dart';
 import 'package:smartcart/features/moderacion/data/source/supabase_moderacion_data_source.dart';
 import 'package:smartcart/features/moderacion/domain/entities/reporte_moderacion.dart';
@@ -288,6 +295,9 @@ void setupDependencies() {
   sl.registerLazySingleton<SupabaseModeracionDataSource>(
     () => SupabaseModeracionDataSource(client: sl()),
   );
+  sl.registerLazySingleton<SupabaseGestionIncentivosDataSource>(
+    () => SupabaseGestionIncentivosDataSource(client: sl()),
+  );
   sl.registerLazySingleton<SupabaseCarritoDataSource>(
     () => SupabaseCarritoDataSource(client: sl()),
   );
@@ -412,6 +422,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<ModeracionRepository>(
     () => ModeracionRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<GestionIncentivosRepository>(
+    () => GestionIncentivosRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<PreciosRepository>(
     () => PreciosRepositoryImpl(dataSource: sl()),
@@ -566,6 +579,12 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => ModerarReporteUseCase(administrador: sl(), moderacion: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetIncentivosAdminUseCase(administrador: sl(), incentivos: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GuardarIncentivoUseCase(administrador: sl(), incentivos: sl()),
   );
 
   // HU-17: todos parten de GetClienteActivoUseCase.
@@ -818,6 +837,7 @@ void setupDependencies() {
   sl.registerFactory(() => ResumenPuntosBloc(getResumen: sl()));
   sl.registerFactory(() => CanjearBloc(canjear: sl()));
   sl.registerFactory(() => ModerarReporteBloc(moderar: sl()));
+  sl.registerFactory(() => GuardarIncentivoBloc(guardar: sl()));
 
   // HU-17: el carrito y los favoritos los crea el RolShell del cliente (uno
   // por sesión) y los comparten todas sus pantallas.
@@ -980,6 +1000,12 @@ void setupDependencies() {
     ),
   );
   // HU-27: la bandeja de reportes del administrador.
+  sl.registerFactory<PaginatedBloc<IncentivoAdmin>>(
+    () => PaginatedBloc<IncentivoAdmin>(
+      fetchPage: sl<GetIncentivosAdminUseCase>().call,
+      errorMessageFor: mensajeDeFallo,
+    ),
+  );
   sl.registerFactory<PaginatedBloc<ReporteModeracion>>(
     () => PaginatedBloc<ReporteModeracion>(
       fetchPage: sl<GetBandejaModeracionUseCase>().call,

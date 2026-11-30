@@ -156,7 +156,8 @@ lib/
     ├── calificaciones/            HU-25: calificar al comercio y al repartidor
     ├── estadisticas/              HU-28: cifras reales del panel del administrador
     ├── ofertas/                   cierre: promociones reales del Home y la pestaña Ofertas del cliente
-    └── moderacion/                HU-27: bandeja de reportes del administrador
+    ├── moderacion/                HU-27: bandeja de reportes del administrador
+    └── gestion_incentivos/        Extra: el administrador configura los incentivos canjeables
 ```
 
 Además, `docs/sql/` tiene los scripts de la base, `supabase/functions/enviar-push/` tiene la Edge Function de los push (HU-23) y `docs/` tiene los informes de implementación y de pruebas de cada historia. La carpeta `lib/features/notifications/` está vacía; los avisos viven en `notificaciones/`.
@@ -330,6 +331,8 @@ Los scripts están en `docs/sql/` y son idempotentes (se pueden volver a ejecuta
 | 34 | `pruebas_hu27_politicas.sql` | Pruebas de la bandeja, las decisiones, la reputación y los permisos | 26 en `OK` |
 | 35 | `sprint3_ofertas_home.sql` | `ofertas_cerca()`: las promociones vigentes para el Home y la pestaña **Ofertas** del cliente (por categoría y dentro de su radio) | Ejecutado |
 | 36 | `pruebas_ofertas_home.sql` | 9 pruebas de las ofertas: vigencia, descuento, categoría, radio, paginado y permisos | 9 en `OK` |
+| 37 | `extras_incentivos_admin.sql` | `incentivos_admin()` y `guardar_incentivo()`: el administrador crea, edita y desactiva los incentivos | Pendiente de ejecutar |
+| 38 | `pruebas_extras_incentivos_admin.sql` | Pruebas de la configuración de incentivos, sus reglas y los permisos (termina en `ROLLBACK`) | Pendiente de ejecutar |
 
 Hay dependencias entre pasos: el 21 necesita el 19 y el 15; el 23 necesita el 21; el 25 necesita el 21; el 27 necesita el 25 (el aviso al cliente de cada cambio de estado es el de la HU-23); el 29 necesita el 25 y el 27; el 31 necesita el 19; el 33 necesita el 13 y el 19, y el 35 necesita el 15 y el 17. Los demás archivos de `docs/sql/` (`pruebas_hu24_politicas.sql`, `verificar_esquema.sql` y `sprint2_hu24_ajuste.sql`) son de apoyo a las historias anteriores. El paso 2a no es de apoyo: sin él el interruptor de disponibilidad del repartidor falla y `pruebas_hu22_politicas.sql` se detiene con "function public.cambiar_disponibilidad(boolean) does not exist".
 
