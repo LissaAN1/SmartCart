@@ -22,7 +22,8 @@ Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi,
 14. [Pruebas y validaciones](#pruebas-y-validaciones)
 15. [Informe de criterios de calidad](#informe-de-criterios-de-calidad)
 16. [Limitaciones conocidas y pendientes](#limitaciones-conocidas-y-pendientes)
-17. [Equipo](#equipo)
+17. [Trabajo futuro: fuentes de precios legales](#trabajo-futuro-fuentes-de-precios-legales)
+18. [Equipo](#equipo)
 
 ## ¿Qué es SmartCart?
 
@@ -59,7 +60,7 @@ Queríamos que una persona pudiera pasar de buscar productos a recibir su compra
 |---|---|---|
 | Comercios registrados | Administran sus propios productos, precios y promociones | Implementada (HU-10 y HU-11) |
 | Comunidad colaboradora | Personas que visitan tiendas, reportan precios y ganan puntos | Implementada (HU-14, HU-15 y HU-16) |
-| Cadenas | Catálogo y precios por API o integración autorizada | No implementada: no tuvimos acceso a una integración real (ver [limitaciones](#limitaciones-conocidas-y-pendientes)) |
+| Cadenas | Catálogo y precios por API o integración autorizada | No implementada: las cadenas no tienen una API pública de precios (ver [trabajo futuro](#trabajo-futuro-fuentes-de-precios-legales)) |
 
 Cada precio se muestra con su fuente, la fecha en que se actualizó y su nivel de confianza.
 
@@ -958,7 +959,7 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 **Diferencias con lo planeado**
 
 - **HU-22:** el backlog no muestra ganancias porque SmartCart no definía cómo se pagan las entregas. Lo definimos nosotros, el domicilio contraentrega: $3.000 más $800 por km (`tarifa_entrega()`, en `sprint3_hu20_hu25.sql`), calculado al confirmar la compra, guardado en `orden.tarifa_entrega`, pagado por el cliente al recibir y cobrado por el repartidor. La app no procesa el pago: es en efectivo, como el resto de la compra.
-- **Fuente "Cadenas":** no hay integración con supermercados de cadena; los precios vienen de comercios registrados y de la comunidad.
+- **Fuente "Cadenas":** no hay integración con supermercados de cadena; los precios vienen de comercios registrados y de la comunidad. Ninguna cadena colombiana ofrece una API pública de precios, y extraerlos de sus tiendas en línea sin permiso no es legal. Las alternativas abiertas están en [Trabajo futuro](#trabajo-futuro-fuentes-de-precios-legales).
 
 **Fuera del alcance**
 
@@ -979,6 +980,22 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 - **Órdenes (HU-20 a HU-23):** no hay pagos dentro de la app; la compra se paga en el establecimiento o al recibir, y el domicilio, al recibir. Las ventas del comercio (HU-21) y las cifras del panel (HU-28) cuentan solo los productos. Las órdenes con entrega anteriores al domicilio no lo tienen guardado: al repartidor le aparece calculado con la misma fórmula. Un repartidor lleva una entrega a la vez. El código de recogida es `SC-<número de la orden>`. Si una cuenta fuera a la vez dueña de un comercio y repartidora, sus dos promedios de calificación se mezclarían (se guardan en `usuario`).
 - **Panel del administrador (HU-28):** "Usuarios registrados" va por rol (una cuenta con dos perfiles cuenta en ambos), y "Reportes de precio" pendientes cuenta la tabla `reporte_precio`; los reportes de precio incorrecto de los clientes se revisan en la moderación.
 - La app declara el permiso `INTERNET` en el manifiesto de Android: sin él, una versión *release* no se conecta a Supabase.
+
+## Trabajo futuro: fuentes de precios legales
+
+La fuente "Cadenas" del diseño original quedó sin implementar. Al cerrar el proyecto revisamos qué alternativas legales había, porque es lo primero que haríamos para seguir con SmartCart. Encontramos esto:
+
+**Las cadenas no tienen una API pública de precios.** Ni Éxito, ni Carulla, ni Olímpica, ni D1, ni Ara, ni Jumbo ofrecen una para terceros, y tampoco Rappi ni Merqueo. Sus tiendas en línea muestran precios, pero sus términos de uso no autorizan extraerlos para otra aplicación. Hacerlo sería *scraping* sin permiso: lo pueden bloquear en cualquier momento y expone al proyecto a un reclamo. Por eso lo descartamos. La vía correcta con una cadena es un **convenio**: pedirle acceso a su catálogo o a un archivo de precios. A eso se refería el Product Backlog con "integración autorizada".
+
+**Estas fuentes sí son abiertas y legales, y encajan con lo que ya construimos:**
+
+| Fuente | Qué ofrece | Cómo lo usaríamos en SmartCart | Límites |
+|---|---|---|---|
+| **SIPSA del DANE** (Sistema de Información de Precios del Sector Agropecuario), publicado como datos abiertos en datos.gov.co | Precios mayoristas de frutas, verduras, carnes, lácteos y granos en las centrales de abasto del país, incluida Cavasa en Cali, consultables por API | Un "precio de referencia mayorista" junto al precio del comercio en el detalle (HU-13). También una regla más para la validación de reportes (HU-15): avisar cuando un precio reportado se aleja demasiado de la referencia | Son precios mayoristas, no de góndola, y su frecuencia de actualización depende del producto. Sirven de referencia, no para comprar |
+| **Open Food Facts** | Base abierta de productos por código de barras: nombre, marca, categoría, foto e ingredientes, con API gratuita y licencia abierta (ODbL) | Al escanear un código en el catálogo (HU-10) o en el reporte de precio (HU-14), llenar solos el nombre, la marca y la foto. Habría menos errores de digitación y el mismo producto se reconocería mejor entre comercios (HU-12 y HU-18) | No trae precios. Hay que citar la fuente y respetar las condiciones de la licencia. No todos los productos colombianos están |
+| **Open Prices** (del mismo proyecto Open Food Facts) | Precios reportados por la comunidad, con datos abiertos y API | Una fuente complementaria a nuestra comunidad colaboradora, mostrada con su propia fuente y su fecha (HU-13) | Probablemente tiene pocos datos de Colombia; no reemplaza a los comercios ni a nuestros colaboradores |
+
+**Cómo lo integraríamos sin romper la arquitectura.** Cada fuente sería un data source más en la capa de datos, detrás de un contrato del dominio, igual que hicimos con Supabase y Firebase. La app nunca llamaría directo a la API externa: una Edge Function de Supabase o un proceso programado traería los datos a nuestras tablas, con su fuente y su fecha. Así se conservan las reglas de confianza de la HU-13 y las políticas RLS. Antes de usar cualquiera de estas fuentes hay que revisar sus términos y su licencia vigentes.
 
 ## Equipo
 
