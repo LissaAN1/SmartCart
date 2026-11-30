@@ -8,11 +8,13 @@ import '../widgets/admin_widgets.dart';
 class AdminPerfilScreen extends StatelessWidget {
   final ValueChanged<int>? onTab;
   final VoidCallback? onCerrarSesion;
+  final VoidCallback? onAbrirAyuda;
   final Profile profile;
   const AdminPerfilScreen({
     super.key,
     this.onTab,
     this.onCerrarSesion,
+    this.onAbrirAyuda,
     required this.profile,
   });
 
@@ -59,6 +61,7 @@ class AdminPerfilScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 26),
+          SeccionSoporte(mostrarQuejas: false, onAyuda: onAbrirAyuda),
           BotonCerrarSesion(onConfirmar: onCerrarSesion),
         ],
       ),

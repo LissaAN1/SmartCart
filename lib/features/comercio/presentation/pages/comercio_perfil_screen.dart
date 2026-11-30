@@ -16,6 +16,8 @@ class ComercioPerfilScreen extends StatelessWidget {
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   final VoidCallback? onReportesComunidad;
   final VoidCallback? onAbrirQuejas;
+  final VoidCallback? onAbrirAjustes;
+  final VoidCallback? onAbrirAyuda;
   const ComercioPerfilScreen({
     super.key,
     this.onTab,
@@ -24,6 +26,8 @@ class ComercioPerfilScreen extends StatelessWidget {
     required this.comercio,
     this.onReportesComunidad,
     this.onAbrirQuejas,
+    this.onAbrirAjustes,
+    this.onAbrirAyuda,
   });
 
   @override
@@ -117,7 +121,17 @@ class ComercioPerfilScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          SeccionSoporte(onQuejas: onAbrirQuejas),
+          SeccionSoporte(
+            extras: [
+              ItemMenu(
+                  icono: Icons.storefront_outlined,
+                  titulo: 'Ajustes del negocio',
+                  subtitulo: 'Nombre, dirección y horario',
+                  onTap: onAbrirAjustes ?? () => mostrarProximamente(context)),
+            ],
+            onAyuda: onAbrirAyuda,
+            onQuejas: onAbrirQuejas,
+          ),
           BotonCerrarSesion(onConfirmar: onCerrarSesion),
         ],
       ),

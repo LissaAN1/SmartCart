@@ -1,6 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartcart/core/di/injector.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/features/ajustes/data/repository/ajustes_repository_impl.dart';
+import 'package:smartcart/features/ajustes/domain/repository/ajustes_repository.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/actualizar_perfil_usecase.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/domain/entities/estado_orden.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -640,6 +646,20 @@ void main() {
     final todas = sl<PaginatedBloc<OfertaCercana>>(param1: null);
     final cafe = sl<PaginatedBloc<OfertaCercana>>(param1: 'Café');
     expect(identical(todas, cafe), isFalse);
+  });
+
+  test('los ajustes se arman con el repositorio real', () {
+    setupDependencies();
+    sl.unregister<SupabaseClient>();
+    sl.registerLazySingleton<SupabaseClient>(
+      () => SupabaseClient('http://localhost:54321', 'llave-de-prueba'),
+    );
+
+    expect(sl<AjustesRepository>(), isA<AjustesRepositoryImpl>());
+    expect(sl<ActualizarPerfilUseCase>(), same(sl<ActualizarPerfilUseCase>()));
+    expect(sl<AjustesCuentaBloc>(), isA<AjustesCuentaBloc>());
+    expect(sl<AjustesNegocioBloc>(), isA<AjustesNegocioBloc>());
+    expect(sl<AvisosBloc>(), isA<AvisosBloc>());
   });
 
   test('las misiones se arman con el repositorio real', () {

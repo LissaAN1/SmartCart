@@ -138,6 +138,12 @@ class SupabaseFunctions {
   /// Misiones del colaborador. Ver docs/sql/extras_misiones.sql.
   static const misionesColaborador = 'misiones_colaborador';
 
+  /// Ajustes de cuenta y del negocio. Ver docs/sql/extras_ajustes.sql.
+  static const actualizarMiPerfil = 'actualizar_mi_perfil';
+  static const actualizarMiComercio = 'actualizar_mi_comercio';
+  static const misAvisosActivos = 'mis_avisos_activos';
+  static const guardarAvisosActivos = 'guardar_avisos_activos';
+
   /// HU-20: la vista previa de la compra (cada producto con su comercio y el
   /// precio de hoy), la confirmación (una orden por comercio) y las órdenes
   /// del cliente. Ver docs/sql/sprint3_hu20_hu25.sql.

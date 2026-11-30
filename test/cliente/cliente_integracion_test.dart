@@ -242,7 +242,7 @@ void main() {
       await tester.tap(find.text('Perfil'));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Mi ubicación'));
+      await tester.scrollUntilVisible(find.text('Mi ubicación'), 200);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mi ubicación'));
       await tester.pumpAndSettle();

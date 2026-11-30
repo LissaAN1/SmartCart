@@ -24,6 +24,8 @@ class ColaboradorPerfilScreen extends StatelessWidget {
   final VoidCallback? onPorConfirmar;
 
   final VoidCallback? onAbrirQuejas;
+  final VoidCallback? onAbrirAjustes;
+  final VoidCallback? onAbrirAyuda;
 
   const ColaboradorPerfilScreen({
     super.key,
@@ -34,6 +36,8 @@ class ColaboradorPerfilScreen extends StatelessWidget {
     this.onVerHistorial,
     this.onPorConfirmar,
     this.onAbrirQuejas,
+    this.onAbrirAjustes,
+    this.onAbrirAyuda,
   });
 
   @override
@@ -101,7 +105,17 @@ class ColaboradorPerfilScreen extends StatelessWidget {
             ],
           ),
 
-          SeccionSoporte(onQuejas: onAbrirQuejas),
+          SeccionSoporte(
+            extras: [
+              ItemMenu(
+                  icono: Icons.manage_accounts_outlined,
+                  titulo: 'Ajustes de cuenta',
+                  subtitulo: 'Tus datos y tu contraseña',
+                  onTap: onAbrirAjustes ?? () => mostrarProximamente(context)),
+            ],
+            onAyuda: onAbrirAyuda,
+            onQuejas: onAbrirQuejas,
+          ),
 
           // ══ CUENTA ══
           const TituloSeccion(titulo: 'CUENTA'),

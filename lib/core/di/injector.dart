@@ -1,5 +1,15 @@
 import 'package:get_it/get_it.dart';
 import 'package:smartcart/core/pagination/paginated_bloc.dart';
+import 'package:smartcart/features/ajustes/data/repository/ajustes_repository_impl.dart';
+import 'package:smartcart/features/ajustes/data/source/supabase_ajustes_data_source.dart';
+import 'package:smartcart/features/ajustes/domain/repository/ajustes_repository.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/actualizar_negocio_usecase.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/actualizar_perfil_usecase.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/avisos_usecases.dart';
+import 'package:smartcart/features/ajustes/domain/usecases/cambiar_contrasena_usecase.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
 import 'package:smartcart/features/orders/data/repository/ordenes_comercio_repository_impl.dart';
 import 'package:smartcart/features/orders/data/source/supabase_ordenes_comercio_data_source.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
@@ -322,6 +332,9 @@ void setupDependencies() {
   sl.registerLazySingleton<SupabaseQuejasDataSource>(
     () => SupabaseQuejasDataSource(client: sl()),
   );
+  sl.registerLazySingleton<SupabaseAjustesDataSource>(
+    () => SupabaseAjustesDataSource(client: sl()),
+  );
   sl.registerLazySingleton<SupabaseMisionesDataSource>(
     () => SupabaseMisionesDataSource(client: sl()),
   );
@@ -455,6 +468,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<QuejasRepository>(
     () => QuejasRepositoryImpl(dataSource: sl()),
+  );
+  sl.registerLazySingleton<AjustesRepository>(
+    () => AjustesRepositoryImpl(dataSource: sl()),
   );
   sl.registerLazySingleton<MisionesRepository>(
     () => MisionesRepositoryImpl(dataSource: sl()),
@@ -621,6 +637,21 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => GetMisionesUseCase(colaborador: sl(), misiones: sl()),
+  );
+  sl.registerLazySingleton(
+    () => ActualizarPerfilUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => CambiarContrasenaUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => ActualizarNegocioUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GetAvisosActivosUseCase(sesion: sl(), ajustes: sl()),
+  );
+  sl.registerLazySingleton(
+    () => GuardarAvisosUseCase(sesion: sl(), ajustes: sl()),
   );
   sl.registerLazySingleton(() => GetSesionActivaUseCase(auth: sl()));
   sl.registerLazySingleton(
@@ -887,6 +918,11 @@ void setupDependencies() {
   sl.registerFactory(() => CanjearBloc(canjear: sl()));
   sl.registerFactory(() => ModerarReporteBloc(moderar: sl()));
   sl.registerFactory(() => GuardarIncentivoBloc(guardar: sl()));
+  sl.registerFactory(
+    () => AjustesCuentaBloc(actualizarPerfil: sl(), cambiarContrasena: sl()),
+  );
+  sl.registerFactory(() => AjustesNegocioBloc(actualizar: sl()));
+  sl.registerFactory(() => AvisosBloc(consultar: sl(), guardar: sl()));
   sl.registerFactory(() => EnviarQuejaBloc(enviar: sl()));
   sl.registerFactory(() => GestionarQuejaBloc(gestionar: sl()));
 

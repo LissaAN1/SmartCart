@@ -71,6 +71,11 @@ abstract final class AppRoutes {
   /// Misiones del colaborador: productos que necesitan un reporte de precio.
   static const misiones = '/colaborador/misiones';
 
+  /// Ajustes de la cuenta, del negocio y ayuda.
+  static const ajustesCuenta = '/ajustes/cuenta';
+  static const ajustesNegocio = '/ajustes/negocio';
+  static const ayuda = '/ayuda';
+
   /// HU-15: reportes de la comunidad que el comercio confirma o corrige.
   static const reportesComunidad = '/comercio/reportes-comunidad';
 

@@ -3,6 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smartcart/core/domain/approval_status.dart';
 import 'package:smartcart/core/domain/user_role.dart';
 import 'package:smartcart/core/di/injector.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_cuenta_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/ajustes_negocio_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/bloc/avisos_bloc.dart';
+import 'package:smartcart/features/ajustes/presentation/pages/ajustes_cuenta_page.dart';
+import 'package:smartcart/features/ajustes/presentation/pages/ajustes_negocio_page.dart';
+import 'package:smartcart/features/ajustes/presentation/pages/ayuda_page.dart';
+import 'package:smartcart/features/comercio/domain/entities/comercio.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
 import 'package:smartcart/features/orders/presentation/bloc/orden_comercio_bloc.dart';
 import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
@@ -256,6 +263,27 @@ abstract final class AppRouter {
           ],
           child: MisQuejasPage(tema: args),
         ),
+      AppRoutes.ajustesCuenta when args is AjustesCuentaArgs =>
+          MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => sl<AjustesCuentaBloc>()),
+              BlocProvider(
+                create: (_) {
+                  final bloc = sl<AvisosBloc>();
+                  if (args.tema == RolTema.cliente) {
+                    bloc.add(AvisosConsultados());
+                  }
+                  return bloc;
+                },
+              ),
+            ],
+            child: AjustesCuentaPage(profile: args.profile, tema: args.tema),
+          ),
+      AppRoutes.ajustesNegocio when args is Comercio => BlocProvider(
+          create: (_) => sl<AjustesNegocioBloc>(),
+          child: AjustesNegocioPage(comercio: args),
+        ),
+      AppRoutes.ayuda when args is RolTema => AyudaPage(tema: args),
       AppRoutes.misiones => BlocProvider(
           create: (_) =>
               sl<PaginatedBloc<Mision>>()..add(PaginatedStarted()),

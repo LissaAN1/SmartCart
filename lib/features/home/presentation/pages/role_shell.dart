@@ -5,6 +5,7 @@ import 'package:smartcart/core/domain/approval_status.dart';
 import 'package:smartcart/core/routes/app_navigation.dart';
 import 'package:smartcart/core/routes/app_routes.dart';
 import 'package:smartcart/core/ui/roles/roles_ui.dart';
+import 'package:smartcart/features/ajustes/presentation/pages/ajustes_cuenta_page.dart';
 import 'package:smartcart/features/orders/domain/entities/orden_comercio.dart';
 import 'package:smartcart/features/orders/presentation/bloc/resumen_ordenes_bloc.dart';
 import 'package:smartcart/features/admin/admin.dart';
@@ -309,6 +310,26 @@ class _RolShellState extends State<RolShell> {
     _actualizarPerfil();
   }
 
+  Future<void> _abrirAjustesCuenta(Profile p) async {
+    await Navigator.of(context).pushNamed(
+      AppRoutes.ajustesCuenta,
+      arguments: AjustesCuentaArgs(profile: p, tema: _tema),
+    );
+    if (!mounted) return;
+    _actualizarPerfil();
+  }
+
+  Future<void> _abrirAjustesNegocio(Comercio comercio) async {
+    await Navigator.of(context)
+        .pushNamed(AppRoutes.ajustesNegocio, arguments: comercio);
+    if (!mounted) return;
+    context.read<ComercioBloc>().add(ComercioStarted());
+  }
+
+  Future<void> _abrirAyuda() async {
+    await Navigator.of(context).pushNamed(AppRoutes.ayuda, arguments: _tema);
+  }
+
   Future<void> _abrirQuejas() async {
     await Navigator.of(context).pushNamed(AppRoutes.quejas, arguments: _tema);
   }
@@ -555,6 +576,8 @@ class _RolShellState extends State<RolShell> {
               onAbrirFavoritos: _cliente == null ? null : _abrirFavoritos,
               onAbrirOrdenes: _abrirOrdenes,
               onAbrirUbicacion: _cliente == null ? null : _abrirMapa,
+              onAbrirAjustes: () => _abrirAjustesCuenta(p),
+              onAbrirAyuda: _abrirAyuda,
               onAbrirQuejas: _abrirQuejas)),
       (RolTema.colaborador, false) => _conMisReportes(),
       (RolTema.colaborador, true) => ColaboradorPerfilScreen(
@@ -564,6 +587,8 @@ class _RolShellState extends State<RolShell> {
           onVerPuntos: _abrirMisPuntos,
           onVerHistorial: _abrirMisReportes,
           onPorConfirmar: _abrirPorConfirmar,
+          onAbrirAjustes: () => _abrirAjustesCuenta(p),
+          onAbrirAyuda: _abrirAyuda,
           onAbrirQuejas: _abrirQuejas),
       // Aquí solo llega un repartidor aprobado (ver `build`).
       (RolTema.repartidor, false) => _conDisponibilidad(_panelRepartidor),
@@ -571,6 +596,7 @@ class _RolShellState extends State<RolShell> {
           onTab: _onTab,
           onCerrarSesion: _salir,
           profile: p,
+          onAbrirAyuda: _abrirAyuda,
           onAbrirQuejas: _abrirQuejas),
       (RolTema.comercio, false) => _conComercioHome(),
       (RolTema.comercio, true) => _conComercio((c) => ComercioPerfilScreen(
@@ -579,10 +605,17 @@ class _RolShellState extends State<RolShell> {
           profile: p,
           comercio: c,
           onReportesComunidad: _abrirReportesComunidad,
+          onAbrirAjustes: () => _abrirAjustesNegocio(c),
+          onAbrirAyuda: _abrirAyuda,
           onAbrirQuejas: _abrirQuejas)),
       (RolTema.admin, false) => _conEstadisticas(p.fullName),
       (RolTema.admin, true) =>
-        AdminPerfilScreen(onTab: _onTab, onCerrarSesion: _salir, profile: p),
+        AdminPerfilScreen(
+          onTab: _onTab,
+          onCerrarSesion: _salir,
+          onAbrirAyuda: _abrirAyuda,
+          profile: p,
+        ),
     };
   }
 

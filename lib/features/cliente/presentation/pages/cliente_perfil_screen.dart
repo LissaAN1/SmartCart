@@ -30,6 +30,8 @@ class ClientePerfilScreen extends StatelessWidget {
   final VoidCallback? onAbrirUbicacion;
 
   final VoidCallback? onAbrirQuejas;
+  final VoidCallback? onAbrirAjustes;
+  final VoidCallback? onAbrirAyuda;
 
   const ClientePerfilScreen({
     super.key,
@@ -43,6 +45,8 @@ class ClientePerfilScreen extends StatelessWidget {
 
     this.onAbrirUbicacion,
     this.onAbrirQuejas,
+    this.onAbrirAjustes,
+    this.onAbrirAyuda,
   });
 
   @override
@@ -128,7 +132,17 @@ class ClientePerfilScreen extends StatelessWidget {
             ],
           ),
 
-          SeccionSoporte(onQuejas: onAbrirQuejas),
+          SeccionSoporte(
+            extras: [
+              ItemMenu(
+                  icono: Icons.manage_accounts_outlined,
+                  titulo: 'Ajustes de cuenta',
+                  subtitulo: 'Tus datos, contraseña y avisos',
+                  onTap: onAbrirAjustes ?? () => mostrarProximamente(context)),
+            ],
+            onAyuda: onAbrirAyuda,
+            onQuejas: onAbrirQuejas,
+          ),
 
           // ══ PREFERENCIAS ══
           const TituloSeccion(titulo: 'PREFERENCIAS'),
