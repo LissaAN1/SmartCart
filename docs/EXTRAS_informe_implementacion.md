@@ -63,7 +63,7 @@ Antes de dar los extras por buenos los revisamos otra vez, con el código y los 
 
 **Pendiente o por decidir** (también en las limitaciones del README):
 
-- Los scripts 37 a 48 y su prueba en Android no se han ejecutado: lo revisado es estático.
+- Los scripts 37 a 48 ya se ejecutaron en Supabase con todas sus pruebas en `OK`, y los extras se probaron en Android (30 de noviembre de 2026).
 - Referidos sin tope de invitados: una persona puede crear cuentas nuevas para ganar los 25 puntos.
 - Apagar los avisos descarta todas las notificaciones del cliente, también los cambios de estado de sus órdenes.
 - El repartidor y el administrador no pueden cambiar su contraseña ni sus datos, y el cambio de contraseña no pide la actual.

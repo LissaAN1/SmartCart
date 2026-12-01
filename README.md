@@ -4,6 +4,8 @@
 
 Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi, 2026-2). Es una app móvil hecha con **Flutter** y **Supabase**. Lo desarrollamos en tres sprints, entre el 13 de octubre y el 30 de noviembre de 2026. Este README cuenta qué construimos y en qué estado quedó cada historia de usuario. También explica cómo instalar el proyecto y da un recorrido para probar los sprints 2 y 3 en un teléfono Android.
 
+> **Descargar la app (APK para Android):** [app-release.apk en Google Drive](https://drive.google.com/file/d/1UkHxz2w4KRWoqHDWh8EcOI1g9auGkyii/view?usp=sharing). Es la versión final del Sprint 3, ya con las notificaciones push configuradas. Los pasos para instalarla están en [Instalar la app en Android (APK)](#instalar-la-app-en-android-apk).
+
 **Contenido**
 
 1. [¿Qué es SmartCart?](#qué-es-smartcart)
@@ -24,8 +26,7 @@ Este es nuestro proyecto del curso **Aplicaciones Móviles** (Universidad Icesi,
 16. [Limitaciones conocidas y pendientes](#limitaciones-conocidas-y-pendientes)
 17. [Extras del prototipo](#extras-del-prototipo)
 18. [Trabajo futuro: fuentes de precios legales](#trabajo-futuro-fuentes-de-precios-legales)
-19. [Pendientes de probar en Android](#pendientes-de-probar-en-android)
-20. [Equipo](#equipo)
+19. [Equipo](#equipo)
 
 ## ¿Qué es SmartCart?
 
@@ -178,6 +179,22 @@ Además, `docs/sql/` tiene los scripts de la base, `supabase/functions/enviar-pu
 5. Supabase guarda la sesión en el dispositivo. Al abrir la app, `SessionBloc` la recupera.
 
 ## Instalación y ejecución
+
+### Instalar la app en Android (APK)
+
+Para probar SmartCart sin instalar Flutter, se puede instalar el APK de la versión final del Sprint 3:
+
+**[Descargar app-release.apk (Google Drive)](https://drive.google.com/file/d/1UkHxz2w4KRWoqHDWh8EcOI1g9auGkyii/view?usp=sharing)**
+
+1. Abrir el enlace desde el teléfono Android y tocar **Descargar**. Si Drive avisa que no puede buscar virus en el archivo, tocar **Descargar de todos modos**.
+2. Abrir el archivo descargado (desde la notificación o desde la app **Archivos → Descargas**).
+3. Si Android avisa que no permite instalar apps de esta fuente, tocar **Configuración**, activar **Permitir de esta fuente** y volver atrás.
+4. Tocar **Instalar**. Si Play Protect muestra una alerta de app no verificada, tocar **Instalar de todos modos**: sale porque el APK no viene de Google Play.
+5. Abrir **SmartCart** e iniciar sesión con una de las [cuentas de prueba](#cuentas-de-prueba).
+
+Al abrir la app por primera vez como cliente, hay que aceptar el permiso de notificaciones para recibir el push de las órdenes (HU-23). El APK trae la configuración de Firebase de nuestro proyecto y se conecta a nuestro Supabase, así que no necesita nada más. Está firmado con la clave de depuración de Flutter, que sirve para pruebas y entregas, pero no para publicarlo en Google Play.
+
+Para compilarlo uno mismo: `flutter build apk --release`. Con la versión de Gradle del proyecto, Flutter puede pedir agregar `--android-skip-build-dependency-validation`. El APK queda en `build/app/outputs/flutter-apk/app-release.apk`.
 
 ### Requisitos previos
 
@@ -395,14 +412,13 @@ La Paila, El Gringo y La Sazón De La Negra son los tres comercios de la [demost
 
 **Sprint 3: el flujo de compra completo.** Este sprint fue el que le dio sentido a todo lo anterior. Primero hicimos que el carrito mostrara precios y totales y lo comparara completo entre comercios con tres criterios (ahorro, calidad/precio y comodidad), reconociendo el mismo producto por código de barras o por nombre y marca. Le agregamos la ubicación del cliente, su radio de búsqueda y un mapa con los comercios cercanos. Sobre la alternativa elegida construimos la confirmación de la compra: el cliente elige recogida o entrega y se genera una orden por cada comercio. Para que la entrega tuviera un costo real definimos el domicilio contraentrega: el cliente lo ve y lo acepta antes de confirmar, queda guardado en la orden, lo paga al recibir y es lo que gana el repartidor. Después conectamos a los demás perfiles. El comercio recibe la orden, la acepta o la rechaza y la hace avanzar sin saltarse estados. El repartidor con disponibilidad activa la toma (solo uno puede hacerlo), ve la ruta y confirma la entrega con un código de 4 dígitos que tiene el cliente. El cliente sigue cada cambio de estado con una línea de tiempo y avisos, confirma la recogida o la recepción y califica al comercio y al repartidor. En paralelo cerramos la cadena de la comunidad: los reportes de precio se revisan solos al llegar, los dudosos esperan la confirmación de otro colaborador o del comercio, los validados publican el precio con la fuente "Comunidad", dan puntos y suben el nivel, y los puntos se pueden canjear por incentivos. Para el administrador reemplazamos las cifras inventadas del panel por estadísticas calculadas en la base y le dimos una bandeja para moderar los reportes disputados o sospechosos.
 
-**Lo que nos llevamos.** Al cerrar el proyecto quitamos los últimos datos de ejemplo: las ofertas del Home del cliente pasaron a ser promociones reales de los comercios, filtradas por categoría, y conectamos las pestañas y la campana de avisos que todavía decían "próximamente" a las pantallas que ya existían. Como el prototipo tenía más pantallas que historias, al final construimos ocho extras que no estaban en el Sprint Backlog (HU-29 a HU-36): los incentivos que configura el administrador, las quejas, las misiones del colaborador, los ajustes y la ayuda, los referidos, y el chat, la propina y los Puntos Smart del repartidor. Los separamos de las doce historias comprometidas porque su estado es distinto: tienen pruebas automáticas, pero su SQL y su prueba en Android siguen pendientes. Lo único del prototipo que dejamos sin construir son las cadenas registradas y las integraciones del administrador, que dependen de una fuente de datos que no existe. Mantuvimos la misma forma de trabajar en todas las historias: una rama por HU, reglas de negocio en Dart puro con sus pruebas, las reglas críticas repetidas en la base de datos y un informe por historia en `docs/`. Terminamos con más de 1.500 pruebas automáticas y 48 scripts SQL. Lo que no alcanzamos lo dejamos escrito en las [limitaciones](#limitaciones-conocidas-y-pendientes), sin maquillarlo.
+**Lo que nos llevamos.** Al cerrar el proyecto quitamos los últimos datos de ejemplo: las ofertas del Home del cliente pasaron a ser promociones reales de los comercios, filtradas por categoría, y conectamos las pestañas y la campana de avisos que todavía decían "próximamente" a las pantallas que ya existían. En un refinamiento del sprint planning vimos que el prototipo tenía más pantallas que historias, y construimos ocho extras que no estaban en el Sprint Backlog (HU-29 a HU-36): los incentivos que configura el administrador, las quejas, las misiones del colaborador, los ajustes y la ayuda, los referidos, y el chat, la propina y los Puntos Smart del repartidor. Los separamos de las doce historias comprometidas porque no cuentan en sus 37 puntos ni tienen estimación. Todos tienen pruebas automáticas, su SQL ejecutado con las pruebas en `OK` y su prueba en Android. Lo único del prototipo que dejamos sin construir son las cadenas registradas y las integraciones del administrador, que dependen de una fuente de datos que no existe. Mantuvimos la misma forma de trabajar en todas las historias: una rama por HU, reglas de negocio en Dart puro con sus pruebas, las reglas críticas repetidas en la base de datos y un informe por historia en `docs/`. Terminamos con más de 1.500 pruebas automáticas y 48 scripts SQL. Lo que no alcanzamos lo dejamos escrito en las [limitaciones](#limitaciones-conocidas-y-pendientes), sin maquillarlo.
 
 ## Estado final de las historias de usuario
 
 Clasificamos cada historia comparando lo que nos comprometimos a hacer en el Sprint Backlog con lo que hace el código. Usamos estas categorías:
 
-- **Completada y verificada:** cumple sus criterios, tiene pruebas automáticas y su SQL se ejecutó en Supabase con las pruebas en `OK`.
-- **Implementada, con validaciones pendientes:** el código y las pruebas automáticas están, pero falta ejecutar o comprobar algo en Supabase o en un servicio externo.
+- **Completada y verificada:** cumple sus criterios, tiene pruebas automáticas, su SQL se ejecutó en Supabase con las pruebas en `OK` y se probó en Android.
 - **Implementada con diferencias respecto a la planificación:** funciona, pero algo se hizo distinto de lo que dice el backlog.
 
 ### Sprint 1
@@ -439,18 +455,18 @@ El Sprint Backlog 3 comprometió 12 historias y 37 puntos. Estas son las doce:
 
 | HU | Título | Prioridad | Estado | Evidencia y observaciones |
 |---|---|---|---|---|
-| HU-18 | Alternativas de carrito según el criterio | Must | Completada y verificada | Los seis escenarios con pruebas automáticas; 10 pruebas SQL en `OK`. Calidad/precio usa las calificaciones de la HU-25. **Probada en Android** (30 de noviembre de 2026) con la demostración de tres comercios de [docs/ejemplos](docs/ejemplos/README.md): los tres criterios dieron los resultados esperados. Falta probar las ofertas del Home (paso 3b). [Implementación](docs/HU18_informe_implementacion.md) · [Pruebas](docs/HU18_informe_pruebas.md) |
+| HU-18 | Alternativas de carrito según el criterio | Must | Completada y verificada | Los seis escenarios con pruebas automáticas; 10 pruebas SQL en `OK`. Calidad/precio usa las calificaciones de la HU-25. **Probada en Android** (30 de noviembre de 2026) con la demostración de tres comercios de [docs/ejemplos](docs/ejemplos/README.md): los tres criterios dieron los resultados esperados. También se probaron en Android las ofertas del Home (paso 3b). [Implementación](docs/HU18_informe_implementacion.md) · [Pruebas](docs/HU18_informe_pruebas.md) |
 | HU-19 | Ubicación, radio de búsqueda y mapa | Must | Completada y verificada | Los tres escenarios con pruebas automáticas; 16 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU19_informe_implementacion.md) · [Pruebas](docs/HU19_informe_pruebas.md) |
-| HU-20 | Confirmación del carrito y generación de órdenes | Must | Completada y verificada | Los cuatro escenarios con pruebas automáticas; con el domicilio contraentrega (ver la HU-22), 52 pruebas SQL en `OK` (con la HU-25). [Implementación](docs/HU20_HU25_informe_implementacion.md) |
-| HU-21 | Gestión de órdenes del comercio | Must | Completada y verificada | Transiciones, rechazo, avisos y Home real con pruebas automáticas; 26 pruebas SQL en `OK` (transiciones, rechazo, un aviso por cambio, ventas de hoy y permisos). [Implementación](docs/HU21_informe_implementacion.md) · [Pruebas](docs/HU21_informe_pruebas.md) |
+| HU-20 | Confirmación del carrito y generación de órdenes | Must | Completada y verificada | Los cuatro escenarios con pruebas automáticas; con el domicilio contraentrega (ver la HU-22), 52 pruebas SQL en `OK` (con la HU-25). **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU20_HU25_informe_implementacion.md) |
+| HU-21 | Gestión de órdenes del comercio | Must | Completada y verificada | Transiciones, rechazo, avisos y Home real con pruebas automáticas; 26 pruebas SQL en `OK` (transiciones, rechazo, un aviso por cambio, ventas de hoy y permisos). **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU21_informe_implementacion.md) · [Pruebas](docs/HU21_informe_pruebas.md) |
 | HU-28 | Estadísticas reales del panel del administrador | Must | Completada y verificada | Sin cifras fijas ni "Estado del sistema"; 11 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU28_informe_implementacion.md) · [Pruebas](docs/HU28_informe_pruebas.md) |
-| HU-22 | Solicitud y entrega por el repartidor | Should | Implementada con diferencias respecto a la planificación | Disponibilidad, asignación a un solo repartidor, ruta en el mapa, recogida y entrega con código; 18 pruebas SQL en `OK`. **Diferencia justificada:** el backlog no muestra ganancias porque SmartCart no definía cómo se pagan las entregas. Nosotros lo definimos: domicilio contraentrega ($3.000 + $800 por km), que el cliente acepta al confirmar (HU-20), paga al recibir y el repartidor cobra. Con el domicilio, 20 pruebas SQL en `OK`. [Implementación](docs/HU22_informe_implementacion.md) |
-| HU-23 | Seguimiento y notificaciones de órdenes | Should | Implementada, con validaciones pendientes | Lista y detalle con línea de tiempo, el domicilio y el total a pagar, confirmar recogida o recepción y avisos dentro de la app; 16 pruebas SQL en `OK`. El push ya se comprobó en un teléfono real (30 de noviembre de 2026); falta probar el resto del flujo en Android (fila 7 de los pendientes). [Implementación](docs/HU23_informe_implementacion.md) |
-| HU-15 | Validación y estado de los reportes | Should | Completada y verificada | Revisión por ubicación, evidencia y coherencia (30 %), confirmación de otro colaborador o del comercio, precio con fuente Comunidad; 42 pruebas SQL en `OK` (con la HU-16). [Implementación](docs/HU15_HU16_informe_implementacion.md) |
-| HU-16 | Puntos, niveles y reputación | Should | Completada y verificada | Puntos solo al validar, niveles Nuevo, Frecuente y Experto, reputación e historial paginado; el Home ya no muestra misiones de ejemplo; las mismas 42 pruebas SQL en `OK`. [Implementación](docs/HU15_HU16_informe_implementacion.md) |
-| HU-25 | Calificaciones de comercios y repartidores | Could | Completada y verificada | Una calificación por orden, de 1 a 5, promedio en `usuario`, visible en el perfil del comercio y en las alternativas; pruebas SQL en `OK` (las mismas de la HU-20). [Implementación](docs/HU20_HU25_informe_implementacion.md) |
-| HU-26 | Canje de puntos por incentivos | Could | Completada y verificada | Catálogo desde la base, canje atómico, saldo insuficiente e historial; 23 pruebas SQL en `OK`. [Implementación](docs/HU26_informe_implementacion.md) |
-| HU-27 | Moderación de reportes de precios | Could | Completada y verificada | Bandeja paginada con reportes de colaboradores y de clientes; validar, rechazar, sancionar y marcar como revisado; 26 pruebas SQL en `OK`. [Implementación](docs/HU27_informe_implementacion.md) |
+| HU-22 | Solicitud y entrega por el repartidor | Should | Implementada con diferencias respecto a la planificación | Disponibilidad, asignación a un solo repartidor, ruta en el mapa, recogida y entrega con código; 18 pruebas SQL en `OK`. **Diferencia justificada:** el backlog no muestra ganancias porque SmartCart no definía cómo se pagan las entregas. Nosotros lo definimos: domicilio contraentrega ($3.000 + $800 por km), que el cliente acepta al confirmar (HU-20), paga al recibir y el repartidor cobra. Con el domicilio, 20 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU22_informe_implementacion.md) |
+| HU-23 | Seguimiento y notificaciones de órdenes | Should | Completada y verificada | Lista y detalle con línea de tiempo, el domicilio y el total a pagar, confirmar recogida o recepción y avisos dentro de la app; 16 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026), incluido el push en un teléfono real con el APK instalado. [Implementación](docs/HU23_informe_implementacion.md) |
+| HU-15 | Validación y estado de los reportes | Should | Completada y verificada | Revisión por ubicación, evidencia y coherencia (30 %), confirmación de otro colaborador o del comercio, precio con fuente Comunidad; 42 pruebas SQL en `OK` (con la HU-16). **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU15_HU16_informe_implementacion.md) |
+| HU-16 | Puntos, niveles y reputación | Should | Completada y verificada | Puntos solo al validar, niveles Nuevo, Frecuente y Experto, reputación e historial paginado; el Home ya no muestra misiones de ejemplo; las mismas 42 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU15_HU16_informe_implementacion.md) |
+| HU-25 | Calificaciones de comercios y repartidores | Could | Completada y verificada | Una calificación por orden, de 1 a 5, promedio en `usuario`, visible en el perfil del comercio y en las alternativas; pruebas SQL en `OK` (las mismas de la HU-20). **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU20_HU25_informe_implementacion.md) |
+| HU-26 | Canje de puntos por incentivos | Could | Completada y verificada | Catálogo desde la base, canje atómico, saldo insuficiente e historial; 23 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU26_informe_implementacion.md) |
+| HU-27 | Moderación de reportes de precios | Could | Completada y verificada | Bandeja paginada con reportes de colaboradores y de clientes; validar, rechazar, sancionar y marcar como revisado; 26 pruebas SQL en `OK`. **Probada en Android** (30 de noviembre de 2026). [Implementación](docs/HU27_informe_implementacion.md) |
 
 Ninguna historia del Sprint 3 quedó sin implementar ni a medias. Todas las pruebas SQL del Sprint 3 dieron sus filas en `OK` el 29 de noviembre de 2026, también las de la HU-20, la HU-22 y la HU-23 después de agregar el domicilio contraentrega. Los servicios externos están listos: Firebase está configurado y el push de la HU-23 se comprobó en un teléfono real.
 
@@ -464,14 +480,14 @@ Después de cerrar las doce historias construimos las funcionalidades del protot
 
 | HU | Título | Perfil | Estado | Evidencia y observaciones |
 |---|---|---|---|---|
-| HU-29 | Incentivos configurables por el administrador | Administrador | Implementada, con validaciones pendientes | Crear, editar y desactivar incentivos; sin borrarlos. Pruebas automáticas en `test/gestion_incentivos/`. Pasos 37 y 38 ejecutados (15 pruebas en `OK`); falta Android |
-| HU-30 | Quejas y reclamos | Cliente, colaborador, comercio y repartidor envían; el administrador gestiona | Implementada, con validaciones pendientes | Enviar, ver el estado, poner en revisión y responder con aviso al autor. Pruebas automáticas en `test/quejas/`. Pasos 39 y 40 ejecutados (20 pruebas en `OK`); falta Android |
-| HU-31 | Misiones del colaborador | Colaborador | Implementada, con validaciones pendientes | Productos sin precio o con precio de más de 7 días, con la recompensa de la HU-16. Pruebas automáticas en `test/misiones/`. Pasos 41 y 42 ejecutados (7 pruebas en `OK`); falta Android |
-| HU-32 | Ajustes de cuenta y del negocio, avisos y ayuda | Cliente, colaborador y comercio; la ayuda, todos | Implementada, con validaciones pendientes | Datos personales, contraseña, negocio, avisos activables y preguntas frecuentes por perfil. Pruebas automáticas en `test/ajustes/`. Pasos 43 y 44 ejecutados (16 pruebas en `OK`); falta Android |
-| HU-33 | Referir a un amigo | Colaborador | Implementada, con validaciones pendientes | Código propio, 25 y 10 puntos una sola vez por amigo. Pruebas automáticas en `test/referidos/`. Pasos 45 y 46 ejecutados (17 pruebas en `OK`); falta Android |
-| HU-34 | Chat de la entrega | Cliente y repartidor | Implementada, con validaciones pendientes | Mensajes de hasta 300 caracteres mientras la entrega está en curso; solo los ven los dos de esa orden. Pruebas automáticas en `test/chat_entrega/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); falta Android |
-| HU-35 | Propina al repartidor | Cliente | Implementada, con validaciones pendientes | Una propina por orden entregada, de $500 a $50.000, con aviso al repartidor. Pruebas automáticas en `test/propinas/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); falta Android |
-| HU-36 | Puntos Smart del repartidor | Repartidor | Implementada, con validaciones pendientes | 15 puntos por entrega confirmada con el código, en `perfil_repartidor.puntos_smart`; todavía no se canjean. Pruebas automáticas en `test/entregas/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); falta Android |
+| HU-29 | Incentivos configurables por el administrador | Administrador | Completada y verificada | Crear, editar y desactivar incentivos; sin borrarlos. Pruebas automáticas en `test/gestion_incentivos/`. Pasos 37 y 38 ejecutados (15 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
+| HU-30 | Quejas y reclamos | Cliente, colaborador, comercio y repartidor envían; el administrador gestiona | Completada y verificada | Enviar, ver el estado, poner en revisión y responder con aviso al autor. Pruebas automáticas en `test/quejas/`. Pasos 39 y 40 ejecutados (20 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
+| HU-31 | Misiones del colaborador | Colaborador | Completada y verificada | Productos sin precio o con precio de más de 7 días, con la recompensa de la HU-16. Pruebas automáticas en `test/misiones/`. Pasos 41 y 42 ejecutados (7 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
+| HU-32 | Ajustes de cuenta y del negocio, avisos y ayuda | Cliente, colaborador y comercio; la ayuda, todos | Completada y verificada | Datos personales, contraseña, negocio, avisos activables y preguntas frecuentes por perfil. Pruebas automáticas en `test/ajustes/`. Pasos 43 y 44 ejecutados (16 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
+| HU-33 | Referir a un amigo | Colaborador | Completada y verificada | Código propio, 25 y 10 puntos una sola vez por amigo. Pruebas automáticas en `test/referidos/`. Pasos 45 y 46 ejecutados (17 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
+| HU-34 | Chat de la entrega | Cliente y repartidor | Completada y verificada | Mensajes de hasta 300 caracteres mientras la entrega está en curso; solo los ven los dos de esa orden. Pruebas automáticas en `test/chat_entrega/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
+| HU-35 | Propina al repartidor | Cliente | Completada y verificada | Una propina por orden entregada, de $500 a $50.000, con aviso al repartidor. Pruebas automáticas en `test/propinas/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
+| HU-36 | Puntos Smart del repartidor | Repartidor | Completada y verificada | 15 puntos por entrega confirmada con el código, en `perfil_repartidor.puntos_smart`; todavía no se canjean. Pruebas automáticas en `test/entregas/`. Pasos 47 y 48 ejecutados (37 pruebas en `OK`); **probada en Android** (30 de noviembre de 2026) |
 
 ## Cómo navegar la app
 
@@ -698,6 +714,12 @@ En el emulador la ubicación se cambia en *Extended controls → Location*. El g
 
    También se puede hacer a mano: cargar el mismo CSV en dos comercios y cambiar los precios en Editar Producto (HU-11). Los productos con el mismo código de barras, o con el mismo nombre y marca, cuentan como el mismo producto.
 3. **Un repartidor aprobado.** `lina@gmail.com` es repartidora. Si en su cuenta aparece la pantalla **Mi registro** en vez del Panel del Mensajero, el administrador debe aprobarla (HU-24).
+
+**Consejos para no trabarse:**
+- Para cambiar de perfil: **Perfil → Cerrar sesión → Selecciona tu perfil**. Las contraseñas están en [Cuentas de prueba](#cuentas-de-prueba).
+- Los avisos (orden nueva, cambio de estado, reporte validado, mensaje del chat, propina, queja respondida) salen al entrar al Home o al tocar la **campana**.
+- En la comparación y la compra, dejar **Sin límite** en la distancia máxima: El Gringo y La Sazón están en Jamundí y La Paila en Cali.
+- Si algo no sale como dice el recorrido, anotar el paso y el mensaje que muestra la app, con una captura.
 
 ### 1. HU-28 · Estadísticas reales del panel del administrador
 
@@ -1069,7 +1091,7 @@ Hicimos tres tipos de verificación y los mantuvimos separados:
 | Pruebas automáticas de Flutter | Reglas de negocio, casos de uso, Blocs, pantallas (incluidas pantallas de 320 px), navegación, inyección de dependencias y paginado. Usan repositorios falsos (`test/support/`), no Supabase | `flutter test --concurrency=1` | **1539 pruebas, todas aprobadas** (30 de noviembre de 2026) |
 | Análisis estático | Errores, advertencias y estilo | `flutter analyze` | Sin problemas |
 | Pruebas SQL en Supabase | Políticas RLS, triggers y funciones contra la base real | Scripts `pruebas_*.sql` en el SQL Editor | Ver la columna "Resultado" de la [tabla de scripts](#scripts-de-la-base-sprints-2-y-3) |
-| Pruebas manuales en Android | El GPS, la cámara, el escáner, el mapa, el geocodificador y los flujos con la base real | El recorrido de este README | Sprint 2: las hizo el equipo (ver cada HU). Sprint 3: con el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3) |
+| Pruebas manuales en Android | El GPS, la cámara, el escáner, el mapa, el geocodificador y los flujos con la base real | El recorrido de este README | Sprint 2: las hizo el equipo (ver cada HU). Sprint 3: el equipo recorrió en Android las doce historias y los extras con el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3) (30 de noviembre de 2026) |
 
 ```powershell
 flutter analyze
@@ -1180,7 +1202,7 @@ La primera solo debe mostrar `injector.dart`; la segunda, solo `app_router.dart`
 - **Órdenes (HU-20 a HU-23):** no hay pagos dentro de la app; la compra se paga en el establecimiento o al recibir, y el domicilio, al recibir. Las ventas del comercio (HU-21) y las cifras del panel (HU-28) cuentan solo los productos. Las órdenes con entrega anteriores al domicilio no lo tienen guardado: al repartidor le aparece calculado con la misma fórmula. Un repartidor lleva una entrega a la vez. El código de recogida es `SC-<número de la orden>`. Si una cuenta fuera a la vez dueña de un comercio y repartidora, sus dos promedios de calificación se mezclarían (se guardan en `usuario`).
 - **Panel del administrador (HU-28):** "Usuarios registrados" va por rol (una cuenta con dos perfiles cuenta en ambos), y "Reportes de precio" pendientes cuenta la tabla `reporte_precio`; los reportes de precio incorrecto de los clientes se revisan en la moderación.
 - **Extras del prototipo (HU-29 a HU-36):**
-  - Tienen pruebas automáticas. Sus scripts SQL ya están ejecutados y todas sus pruebas dieron `OK`. Su prueba en Android sigue pendiente.
+  - Tienen pruebas automáticas. Sus scripts SQL ya están ejecutados y todas sus pruebas dieron `OK`. También se probaron en Android.
   - **Referidos (HU-33):** no hay tope de invitados, y una persona puede crear cuentas nuevas para ganar los 25 puntos. El backlog no define límites; para producción habría que acotarlos.
   - **Avisos (HU-32):** el cliente que los apaga deja de recibir todos, incluidos los cambios de estado de sus órdenes y el push. Solo el cliente ve esa opción.
   - **Ajustes (HU-32):** solo el cliente y el colaborador editan sus datos y su contraseña, y no se pide la contraseña actual. El comercio edita su negocio. El repartidor y el administrador no tienen pantalla de ajustes.
@@ -1228,47 +1250,6 @@ La fuente "Cadenas" del diseño original quedó sin implementar. Al cerrar el pr
 | **Open Prices** (del mismo proyecto Open Food Facts) | Precios reportados por la comunidad, con datos abiertos y API | Una fuente complementaria a nuestra comunidad colaboradora, mostrada con su propia fuente y su fecha (HU-13) | Probablemente tiene pocos datos de Colombia; no reemplaza a los comercios ni a nuestros colaboradores |
 
 **Cómo lo integraríamos sin romper la arquitectura.** Cada fuente sería un data source más en la capa de datos, detrás de un contrato del dominio, igual que hicimos con Supabase y Firebase. La app nunca llamaría directo a la API externa: una Edge Function de Supabase o un proceso programado traería los datos a nuestras tablas, con su fuente y su fecha. Así se conservan las reglas de confianza de la HU-13 y las políticas RLS. Antes de usar cualquiera de estas fuentes hay que revisar sus términos y su licencia vigentes.
-
-## Pendientes de probar en Android
-
-**Al 30 de noviembre de 2026 ya probamos en Android la HU-28, la HU-19 y la HU-18** (la comparación del carrito con los tres criterios). Faltan las historias de esta tabla, que incluye los **extras HU-29 a HU-36** (negrita). Conviene seguir **en este orden**, porque cada una deja los datos que necesita la siguiente. Los pasos completos de cada una están en el [recorrido del Sprint 3](#recorrido-para-probar-el-sprint-3).
-
-**Lo que ya está listo, no hay que repetirlo:**
-- En Supabase están ejecutados los scripts 1 a 48 y el 2a, y todas sus pruebas dieron `OK`.
-- Están cargados los datos de la demostración ([docs/ejemplos](docs/ejemplos/README.md)): **La Paila** (45 productos), **El Gringo** (32) y **La Sazón De La Negra** (29), con precios, calificaciones y tres promociones.
-- Firebase está configurado para el push (HU-23): proyecto, `google-services.json`, función `enviar-push` y webhook, y el push ya se comprobó en un teléfono real.
-
-**Los scripts 37 a 48 de los extras también están ejecutados**, y todas sus pruebas dieron `OK` (30 de noviembre de 2026). Si se prueba contra otra base de Supabase, hay que ejecutarlos en este orden, cada uno seguido de su prueba: `extras_incentivos_admin`, `extras_quejas`, `extras_misiones`, `extras_ajustes`, `extras_referidos` y `extras_repartidor`. Sin ellos, las pantallas de los extras muestran un error al abrirlas.
-
-| ✔ | Orden | Qué probar | Cuenta | Dónde están los pasos | Qué necesita antes |
-|---|---|---|---|---|---|
-| ☐ | 1 | **Ofertas del Home** (lo que falta de la HU-18) | Cliente `adri@gmail.com` | [Paso 3b](#3b-ofertas-del-home-del-cliente-cierre-del-sprint) | Nada: las promociones ya están (Yogur fresa en La Paila, Chocolate en El Gringo, Detergente en La Sazón) |
-| ☐ | 2 | **HU-20** · Confirmar la compra y el domicilio contraentrega | Cliente `adri@gmail.com` | [Paso 4](#4-hu-20--confirmación-del-carrito-y-generación-de-órdenes) | El carrito de demostración. Dejar creadas tres órdenes: una de **recogida**, una con **entrega** y otra para rechazar |
-| ☐ | 3 | **HU-21** · El comercio acepta, prepara y rechaza | La cuenta del comercio de cada orden (por ejemplo `paila@gmail.com`) | [Paso 5](#5-hu-21--gestión-de-órdenes-del-comercio) | Las órdenes de la fila 2. Llevar la de entrega hasta **Lista para recoger** |
-| ☐ | 4 | **HU-22** · El repartidor acepta, recoge y entrega con el código | Repartidor `lina@gmail.com` | [Paso 6](#6-hu-22--solicitud-y-entrega-por-el-repartidor) | La orden con entrega en **Lista para recoger** y el código de 4 dígitos que el cliente ve en su orden. Mejor con dos teléfonos: cliente y repartidor |
-| ☐ | 5 | **HU-34** · **Chat de la entrega** | Repartidor `lina@gmail.com` y el cliente de la orden | [Paso 17](#17-hu-34--chat-de-la-entrega) | **Se prueba dentro de la fila 4**: con la entrega aceptada y antes de confirmar la entrega. Scripts 47 y 48 (ya ejecutados) |
-| ☐ | 6 | **HU-36** · **Puntos Smart del repartidor** | Repartidor `lina@gmail.com` | [Paso 18](#18-hu-36--puntos-smart-del-repartidor) | **Se prueba al terminar la fila 4**: al confirmar la entrega con el código. Scripts 47 y 48 (ya ejecutados) |
-| ☐ | 7 | **HU-23** · Seguimiento, avisos, push y confirmar recogida o recepción | Cliente `adri@gmail.com` | [Paso 7](#7-hu-23--seguimiento-y-notificaciones-de-órdenes) | Las órdenes de las filas anteriores. El push ya se comprobó en un teléfono real; falta el resto de la HU-23 |
-| ☐ | 8 | **HU-35** · **Propina al repartidor** | Cliente `adri@gmail.com` y repartidor `lina@gmail.com` | [Paso 19](#19-hu-35--propina-al-repartidor) | Una orden con entrega **Entregada** (fila 4). Scripts 47 y 48 (ya ejecutados) |
-| ☐ | 9 | **HU-25** · Calificar al comercio y al repartidor | Cliente `adri@gmail.com` | [Paso 8](#8-hu-25--calificaciones-de-comercios-y-repartidores) | Una orden **Recogida** y otra **Entregada** |
-| ☐ | 10 | **HU-15** · Reporte validado, rechazado y por confirmar | Colaborador `catalina@gmail.com`, otro colaborador y el comercio | [Paso 9](#9-hu-15--validación-y-estado-de-los-reportes) | Estar a menos de 150 m del comercio (en el emulador, poner la ubicación en la del comercio). **Dejar un reporte pendiente sin confirmar** para la fila 16 |
-| ☐ | 11 | **HU-16** · Puntos, nivel y reputación | Colaborador `catalina@gmail.com` | [Paso 10](#10-hu-16--puntos-niveles-y-reputación) | Los reportes de la fila 10 |
-| ☐ | 12 | **HU-33** · **Referir a un amigo** | `catalina@gmail.com` y otra cuenta con el modo Colaborador | [Paso 16](#16-hu-33--referir-a-un-amigo) | Scripts 45 y 46 (ya ejecutados). Los 25 puntos que gana Catalina le sirven para la fila 15 |
-| ☐ | 13 | **HU-31** · **Misiones del colaborador** | Colaborador `catalina@gmail.com` | [Paso 15](#15-hu-31--misiones-del-colaborador) | Scripts 41 y 42 (ya ejecutados). Para ver una misión de "Precio desactualizado", la consulta del paso 15 |
-| ☐ | 14 | **HU-29** · **Incentivos configurables** | Administrador `admin@gmail.com` | [Paso 14](#14-hu-29--incentivos-configurables-por-el-administrador) | Scripts 37 y 38 (ya ejecutados). Crear un incentivo barato (por ejemplo 30 puntos) para la fila siguiente |
-| ☐ | 15 | **HU-26** · Canjear puntos e historial de canjes | Colaborador `catalina@gmail.com` | [Paso 11](#11-hu-26--canje-de-puntos-por-incentivos) | Puntos suficientes (reportes de la fila 10 y referidos de la fila 12). El paso 11 trae una consulta para dárselos si no alcanzan. Probar también el incentivo nuevo de la fila 14 |
-| ☐ | 16 | **HU-27** · Moderar reportes | Administrador `admin@gmail.com` | [Paso 12](#12-hu-27--moderación-de-reportes-de-precios) | El reporte pendiente de la fila 10 y un reporte de precio incorrecto de un cliente (HU-13) |
-| ☐ | 17 | **HU-30** · **Quejas y reclamos** | Cualquier perfil y administrador `admin@gmail.com` | [Paso 20](#20-hu-30--quejas-y-reclamos) | Scripts 39 y 40 (ya ejecutados) |
-| ☐ | 18 | **HU-32** · **Ajustes de cuenta, avisos y ayuda** | Cliente, colaborador y comercio | [Paso 21](#21-hu-32--ajustes-de-cuenta-avisos-y-ayuda) | Scripts 43 y 44 (ya ejecutados). No cambiar el nombre de los comercios de la demostración ni las contraseñas de las cuentas de prueba |
-| ☐ | 19 | **HU-28** · El panel al cierre | Administrador `admin@gmail.com` | [Paso 13](#13-hu-28--el-panel-al-cierre) | Lo anterior: las cifras deben mostrar las órdenes, los reportes y las quejas del recorrido |
-
-**Consejos para no trabarse:**
-- Para cambiar de perfil: **Perfil → Cerrar sesión → Selecciona tu perfil**. Las contraseñas están en [Cuentas de prueba](#cuentas-de-prueba).
-- Los avisos (orden nueva, cambio de estado, reporte validado, mensaje del chat, propina, queja respondida) salen al entrar al Home o al tocar la **campana**.
-- En la comparación y la compra, dejar **Sin límite** en la distancia máxima: El Gringo y La Sazón están en Jamundí y La Paila en Cali.
-- Si algo no sale como dice el recorrido, anotar el paso y el mensaje que muestra la app, con una captura.
-
-**Al terminar cada fila**, marcarla con ☑ en esta tabla y registrarla como "Probada en Android", con la fecha, en la [tabla de estado](#estado-final-de-las-historias-de-usuario) (las HU-29 a HU-36, en la de [extras](#extras-del-sprint-3-hu-29-a-hu-36)).
 
 ## Equipo
 
