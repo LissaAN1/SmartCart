@@ -402,7 +402,7 @@ Estas son las cuentas que tenemos creadas en nuestro proyecto de Supabase, una p
 | sazon@gmail.com | La Sazón De La Negra | Comercio (Jamundí) | Adri7979 |
 | catalina@gmail.com | Catalina | Colaborador | Adri7979 |
 
-La Paila, El Gringo y La Sazón De La Negra son los tres comercios de la [demostración de la comparación](docs/ejemplos/README.md). El perfil **Colaborador** se prueba con `catalina@gmail.com`. Como un mismo correo puede ser Cliente y Colaborador, también sirve registrar una cuenta nueva y activarle el modo (ver [HU-06](#probar-el-modo-colaborador-hu-06)). Para los flujos que necesitan **dos comercios**, **dos colaboradores** o **dos repartidores**, se registran cuentas nuevas desde la app con el perfil correspondiente y el administrador las aprueba (HU-07, HU-08 y HU-24).
+La Paila, El Gringo y La Sazón De La Negra son los tres comercios de la [demostración de la comparación](docs/ejemplos/README.md). El perfil **Colaborador** se prueba con `catalina@gmail.com`. Como un mismo correo puede ser Cliente y Colaborador, también sirve registrar una cuenta nueva y activarle el modo (ver [HU-06](#probar-el-modo-colaborador-hu-06)). Para los flujos que necesitan **dos comercios**, **dos colaboradores** o **dos repartidores**, se registran cuentas nuevas desde la app con el perfil correspondiente y el administrador las aprueba (HU-07, HU-08 y HU-24). **`lina@gmail.com` todavía no está aprobada:** al 30 de noviembre de 2026 seguía en "pendiente de aprobación". Antes de usarla para la HU-22 hay que aprobarla con `admin@gmail.com` (HU-24), o usar otra cuenta repartidora registrada desde la app y aprobada, que es como lo probamos en Android.
 
 ## Lo que construimos en los tres sprints
 
@@ -713,7 +713,7 @@ En el emulador la ubicación se cambia en *Extended controls → Location*. El g
    - Con su carrito de cinco productos, cada criterio da un resultado distinto: Mayor ahorro $ 47.100 en 3 comercios, Calidad/precio $ 50.100 en 2 y Comodidad $ 52.000 en 1.
 
    También se puede hacer a mano: cargar el mismo CSV en dos comercios y cambiar los precios en Editar Producto (HU-11). Los productos con el mismo código de barras, o con el mismo nombre y marca, cuentan como el mismo producto.
-3. **Un repartidor aprobado.** `lina@gmail.com` es repartidora. Si en su cuenta aparece la pantalla **Mi registro** en vez del Panel del Mensajero, el administrador debe aprobarla (HU-24).
+3. **Un repartidor aprobado.** `lina@gmail.com` está registrada como repartidora, pero al 30 de noviembre de 2026 seguía **pendiente de aprobación**: al entrar muestra **Mi registro** en vez del Panel del Mensajero. El administrador debe aprobarla (HU-24). También sirve registrar otra cuenta repartidora desde la app (**Repartidor → Regístrate aquí**, HU-08) y aprobarla, que es como lo probamos en Android.
 
 **Consejos para no trabarse:**
 - Para cambiar de perfil: **Perfil → Cerrar sesión → Selecciona tu perfil**. Las contraseñas están en [Cuentas de prueba](#cuentas-de-prueba).
@@ -829,7 +829,7 @@ En la orden **con entrega**, el comercio la lleva hasta **Lista para recoger**; 
 ### 6. HU-22 · Solicitud y entrega por el repartidor
 
 - **Preparación:** pasos 2a, 29 y 30 ejecutados (el 2a crea la función con la que el repartidor activa su disponibilidad); la orden con entrega en **Lista para recoger**.
-- **Cuenta:** `lina@gmail.com` (perfil Repartidor, aprobado).
+- **Cuenta:** un repartidor aprobado: `lina@gmail.com` después de aprobarla, u otra cuenta repartidora aprobada (paso 0).
 - **Ruta:** el **Panel del Mensajero** es su Home; la pestaña **Ruta** abre la entrega en curso.
 
 | Escenario | Qué hacer | Resultado esperado |
@@ -839,7 +839,7 @@ En la orden **con entrega**, el comercio la lleva hasta **Lista para recoger**; 
 | 2. Solicitud ya tomada | Con un segundo repartidor aprobado, intentar aceptar la misma solicitud | "Esta solicitud ya no está disponible." |
 | 3. Confirmar la entrega | **Confirmar recogida** (pasa a "En camino" y avisa al cliente) → **Confirmar entrega** → escribir el código de 4 dígitos que el cliente ve en su orden | Con el código correcto: "¡Entrega completada!" con la ganancia del viaje (el domicilio) y el resumen: **Productos**, **Domicilio (tu ganancia)** y **Cobrado al cliente**. La orden queda **Entregada** y el cliente recibe el aviso |
 
-**Cómo obtener el código sin interrumpir el flujo.** El código lo ve el cliente en **Historial → la orden → CÓDIGO PARA EL REPARTIDOR**. Lo más cómodo es tener dos teléfonos o emuladores: uno con el cliente y otro con el repartidor. Con un solo dispositivo, antes de entrar como repartidor se entra como cliente, se anota el código y se cierra sesión. **Resumen de hoy** cuenta las entregas confirmadas hoy. Un repartidor lleva una entrega a la vez: mientras tenga una en curso no ve otras. Cerrar sesión.
+**Cómo obtener el código sin interrumpir el flujo.** El código lo ve el cliente en **Historial → la orden → CÓDIGO PARA EL REPARTIDOR**, pero **solo después de que un repartidor acepta el pedido** y mientras la orden está en **Lista para recoger** o **En camino** (`codigo_entrega()`); antes no aparece. Lo más cómodo es tener dos teléfonos o emuladores: uno con el cliente y otro con el repartidor. Con un solo dispositivo: el repartidor acepta el pedido y confirma la recogida, cierra sesión; se entra como cliente, se anota el código y se cierra sesión; y el repartidor vuelve a entrar y confirma la entrega desde la pestaña **Ruta**. **Resumen de hoy** cuenta las entregas confirmadas hoy. Un repartidor lleva una entrega a la vez: mientras tenga una en curso no ve otras. Cerrar sesión.
 
 ### 7. HU-23 · Seguimiento y notificaciones de órdenes
 
@@ -1003,7 +1003,7 @@ Los puntos de referidos suman al saldo (se canjean en la HU-26) pero **no al niv
 ### 17. HU-34 · Chat de la entrega
 
 - **Preparación:** pasos 47 y 48 ejecutados. **Se prueba dentro del paso 6**: con la entrega ya aceptada y antes de tocar **Confirmar entrega**.
-- **Cuentas:** `lina@gmail.com` (repartidor) y el cliente de la orden. Mejor con dos teléfonos.
+- **Cuentas:** un repartidor aprobado (ver el paso 0 de la HU-22) y el cliente de la orden. Mejor con dos teléfonos.
 - **Ruta:** del repartidor, **Ruta en curso → Chat con el cliente**. Del cliente, **Historial → la orden → Chat con el repartidor**.
 
 1. Repartidor: abrir **Chat con el cliente**, escribir un mensaje y tocar **Enviar**.
@@ -1022,11 +1022,11 @@ El chat **no es en tiempo real**: se actualiza al abrirlo, al enviar y con **Act
 ### 18. HU-36 · Puntos Smart del repartidor
 
 - **Preparación:** pasos 47 y 48 ejecutados. **Se prueba al terminar el paso 6.**
-- **Cuenta:** `lina@gmail.com`.
+- **Cuenta:** el repartidor aprobado.
 
 1. Al escribir el código correcto en **Confirmar entrega**, la pantalla **¡Entrega completada!** muestra **+15 Puntos Smart**.
 2. En el **Panel del Mensajero**, el **Resumen de hoy** muestra **PUNTOS SMART** (el total acumulado) y **PROPINAS HOY**.
-3. En el SQL Editor: `select u.correo, r.puntos_smart from public.perfil_repartidor r join public.usuario u on u.id_usuario = r.id_usuario;` debe mostrar 15 puntos más para `lina@gmail.com`.
+3. En el SQL Editor: `select u.correo, r.puntos_smart from public.perfil_repartidor r join public.usuario u on u.id_usuario = r.id_usuario;` debe mostrar 15 puntos más para ese repartidor.
 
 Son 15 puntos por cada entrega confirmada con el código, una sola vez por entrega. Tienen su propio saldo y todavía no se canjean: el prototipo no define incentivos para repartidores.
 
@@ -1039,7 +1039,7 @@ Son 15 puntos por cada entrega confirmada con el código, una sola vez por entre
 1. Sin elegir un valor, tocar **Dejar propina**: "Elige cuánto quieres dejar.".
 2. En **ELIGE UN VALOR**, tocar $ 1.000, $ 2.000, $ 3.000 o $ 5.000 y **Dejar propina**: "Gracias, tu repartidor recibirá tu propina.".
 3. Volver a abrir la propina de la misma orden: "Dejaste una propina de $ …. ¡Gracias!". Solo se deja una por orden.
-4. Entrar con `lina@gmail.com`: llega el aviso "Recibiste una propina" y **PROPINAS HOY** en el Panel del Mensajero la suma.
+4. Entrar con el repartidor: llega el aviso "Recibiste una propina" y **PROPINAS HOY** en el Panel del Mensajero la suma.
 
 La base solo acepta propinas de $500 a $50.000, de órdenes con entrega ya entregadas y de su propio cliente. La app **no cobra**: la propina se entrega en efectivo como el resto de la compra. Esas reglas las comprueba `pruebas_extras_repartidor.sql`. Cerrar sesión.
 
